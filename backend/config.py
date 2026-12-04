@@ -45,13 +45,18 @@ class Settings(BaseSettings):
     )
 
     # Runtime AI API settings (never hardcoded; optional with full no-key degradation)
+    deepseek_api_key: str | None = Field(default=None, alias="DEEPSEEK_API_KEY")
+    deepseek_base_url: str | None = Field(default=None, alias="DEEPSEEK_BASE_URL")
+    deepseek_model: str | None = Field(default=None, alias="DEEPSEEK_MODEL")
+    deepseek_timeout_seconds: float | None = Field(default=None, alias="DEEPSEEK_TIMEOUT_SECONDS")
+
     llm_api_key: str | None = Field(default=None, alias="LLM_API_KEY")
     llm_base_url: str = Field(
-        default="https://api.openai.com/v1",
+        default="https://api.deepseek.com",
         alias="LLM_BASE_URL",
     )
-    llm_model: str = Field(default="gpt-4o-mini", alias="LLM_MODEL")
-    llm_timeout_seconds: float = Field(default=45.0, alias="LLM_TIMEOUT_SECONDS")
+    llm_model: str = Field(default="deepseek-flash", alias="LLM_MODEL")
+    llm_timeout_seconds: float = Field(default=60.0, alias="LLM_TIMEOUT_SECONDS")
 
     @property
     def resolved_db_path(self) -> Path:
@@ -60,19 +65,36 @@ class Settings(BaseSettings):
             return raw
         return (REPO_ROOT / raw).resolve()
 
+    def resolved_llm_model(self, runtime_model: str | None = None) -> str:
+        """Resolve effective model name consistent with DeepSeekClient priority."""
+        return (
+            (runtime_model or "").strip()
+            or (self.deepseek_model or "").strip()
+            or (self.llm_model or "").strip()
+            or "deepseek-flash"
+        )
+
     def has_configured_llm_key(self, runtime_api_key: str | None = None) -> bool:
-        """Return True if either a runtime key or environment key is non-empty."""
-        candidate = (runtime_api_key or self.llm_api_key or "").strip()
+        """Return True if a runtime key, DEEPSEEK_API_KEY, or LLM_API_KEY is non-empty."""
+        candidate = (
+            (runtime_api_key or "").strip()
+            or (self.deepseek_api_key or "").strip()
+            or (self.llm_api_key or "").strip()
+        )
         return bool(candidate)
 
-    def runtime_mode_summary(self, runtime_api_key: str | None = None) -> dict[str, object]:
+    def runtime_mode_summary(
+        self,
+        runtime_api_key: str | None = None,
+        runtime_model: str | None = None,
+    ) -> dict[str, object]:
         """Return sanitized runtime status metadata (never exposes secret keys)."""
         has_key = self.has_configured_llm_key(runtime_api_key)
         return {
             "ai_online": has_key,
             "mode": "ONLINE_AI" if has_key else "NO_KEY_DEMO",
             "mode_label": "在线 AI 模式" if has_key else "无 Key 样例模式",
-            "model": self.llm_model if has_key else None,
+            "model": self.resolved_llm_model(runtime_model) if has_key else None,
             "disclaimer": "系统只提供资格核验与决策辅助，不代表学校官方审核结果，不预测最终录取概率。",
         }
 

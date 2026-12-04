@@ -4,8 +4,8 @@ Design constraints:
 - P0 deterministic pipeline: NO LangChain / CrewAI / autonomous agent frameworks.
 - Lightweight cloud vision only: NO PaddleOCR / Tesseract / easyocr local OCR dependencies.
 - API key priority:
-  - Text/JSON: runtime api_key > DEEPSEEK_API_KEY
-  - Vision: runtime vision_api_key > VISION_API_KEY > runtime api_key > DEEPSEEK_API_KEY
+  - Text/JSON: runtime api_key > DEEPSEEK_API_KEY > LLM_API_KEY
+  - Vision: runtime vision_api_key > VISION_API_KEY > runtime api_key > DEEPSEEK_API_KEY > LLM_API_KEY
 - API keys are NEVER logged, serialized into responses, or exposed in error messages.
 - No fabricated live AI output when unavailable: raises AIUnavailableError explicitly.
 """
@@ -122,14 +122,15 @@ class ChatJSONResult:
 def _resolve_timeout(timeout_seconds: float | None) -> float:
     if timeout_seconds is not None and timeout_seconds > 0:
         return float(timeout_seconds)
-    raw = (os.getenv("DEEPSEEK_TIMEOUT_SECONDS") or "").strip()
-    if raw:
-        try:
-            parsed = float(raw)
-            if parsed > 0:
-                return parsed
-        except ValueError:
-            logger.warning("Invalid DEEPSEEK_TIMEOUT_SECONDS value; falling back to default.")
+    for env_name in ("DEEPSEEK_TIMEOUT_SECONDS", "LLM_TIMEOUT_SECONDS"):
+        raw = (os.getenv(env_name) or "").strip()
+        if raw:
+            try:
+                parsed = float(raw)
+                if parsed > 0:
+                    return parsed
+            except ValueError:
+                logger.warning("Invalid %s value; falling back to next source.", env_name)
     return DEFAULT_DEEPSEEK_TIMEOUT_SECONDS
 
 
@@ -183,12 +184,16 @@ class DeepSeekClient:
         vision_openai_client: Any | None = None,
     ) -> None:
         runtime_key = (api_key or "").strip()
-        env_key = (os.getenv("DEEPSEEK_API_KEY") or "").strip()
+        env_key = (
+            (os.getenv("DEEPSEEK_API_KEY") or "").strip()
+            or (os.getenv("LLM_API_KEY") or "").strip()
+        )
         self._api_key = runtime_key or env_key
 
         resolved_base_url = (
             (base_url or "").strip()
             or (os.getenv("DEEPSEEK_BASE_URL") or "").strip()
+            or (os.getenv("LLM_BASE_URL") or "").strip()
             or DEFAULT_DEEPSEEK_BASE_URL
         )
         self.base_url = resolved_base_url.rstrip("/")
@@ -196,6 +201,7 @@ class DeepSeekClient:
         self.model = (
             (model or "").strip()
             or (os.getenv("DEEPSEEK_MODEL") or "").strip()
+            or (os.getenv("LLM_MODEL") or "").strip()
             or DEFAULT_DEEPSEEK_MODEL
         )
         self.timeout_seconds = _resolve_timeout(timeout_seconds)
@@ -234,7 +240,7 @@ class DeepSeekClient:
         )
 
     def is_available(self) -> bool:
-        """Return True iff a non-empty runtime key or DEEPSEEK_API_KEY is configured."""
+        """Return True iff a non-empty runtime key, DEEPSEEK_API_KEY, or LLM_API_KEY is configured."""
         return bool(self._api_key)
 
     def is_vision_available(self) -> bool:
@@ -299,7 +305,7 @@ class DeepSeekClient:
         """
         if not self.is_available():
             raise AIUnavailableError(
-                "实时 AI 解析不可用，可使用预存样例（未检测到运行时 API Key 或环境变量 DEEPSEEK_API_KEY）。"
+                "实时 AI 解析不可用，可使用预存样例（未检测到运行时 API Key 或环境变量 DEEPSEEK_API_KEY / LLM_API_KEY）。"
             )
 
         client = self._get_client()

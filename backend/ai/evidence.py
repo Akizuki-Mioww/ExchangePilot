@@ -611,6 +611,36 @@ def verify_project_evidence(
         has_conflict = any(e.conflict_flag for e in ev_list)
 
         if has_conflict and non_empty_quotes:
+            if source_report is not None:
+                matched_recs = _matching_records_for_field(source_report.records, field_path)
+                has_exact = any(r.status == "VERIFIED" for r in matched_recs)
+                has_unverified = any(r.status == "UNVERIFIED" for r in matched_recs)
+                has_partial = any(r.status == "PARTIAL_MATCH" for r in matched_recs)
+                if not has_exact or has_unverified:
+                    unverified_count += 1
+                    if has_unverified:
+                        note_detail = (
+                            "冲突条款中存在未在源文档中命中的摘录（UNVERIFIED），疑似无依据生成，请人工核对。"
+                        )
+                    elif has_partial:
+                        note_detail = (
+                            "冲突条款的原文摘录仅为模糊命中（PARTIAL_MATCH），未达到精确原文命中，请人工复核。"
+                        )
+                    else:
+                        note_detail = "冲突条款缺少可回查的原文命中证据，请人工核对。"
+                    items.append(
+                        EvidenceVerificationItem(
+                            field_path=field_path,
+                            label=label,
+                            status="UNVERIFIED",
+                            has_evidence=False,
+                            has_missing_annotation=False,
+                            evidence_count=len(non_empty_quotes),
+                            note=note_detail,
+                        )
+                    )
+                    continue
+
             conflict_count += 1
             verified_count += 1
             items.append(

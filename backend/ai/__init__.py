@@ -28,6 +28,7 @@ from backend.ai.evidence import (
     verify_project_evidence,
 )
 from backend.ai.extractor import (
+    MAX_EXTRACTION_INPUT_CHARS,
     ExtractionPipelineResult,
     RawExtractionEnvelope,
     extract_notice,
@@ -51,6 +52,7 @@ __all__ = [
     "IMAGE_MIME_TYPES",
     "LLMClient",
     "LLMClientError",
+    "MAX_EXTRACTION_INPUT_CHARS",
     "NoAPIKeyError",
     "ParsedDocument",
     "PlannerOutput",

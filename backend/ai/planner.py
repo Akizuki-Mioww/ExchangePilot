@@ -285,6 +285,41 @@ def _build_offline_template_inferences(
             )
         )
 
+    expired_conflicts = [c for c in timeline_resp.conflicts if c.conflict_type == "SCORE_EXPIRED"]
+    if expired_conflicts:
+        inferences.append(
+            PlanItem(
+                item_id="tpl-inf-score-expired",
+                title="尽快重新安排外语考试或核实成绩有效期",
+                detail=(
+                    f"检测到 {len(expired_conflicts)} 条外语成绩已过期或将在申报/派出节点前过期，"
+                    "建议优先规划重考并预留成绩复核与寄送周期，避免错过申报窗口。"
+                ),
+                project_id=expired_conflicts[0].project_ids[0] if expired_conflicts[0].project_ids else None,
+                suggested_due_date=profile.expected_exam_date,
+                priority="HIGH",
+                source_tag="本地规则模板建议（offline_template）",
+                evidence_refs=["application_deadline", "language_deadline", "exchange_period"],
+            )
+        )
+
+    tight_conflicts = [c for c in timeline_resp.conflicts if c.conflict_type == "TIGHT_DEADLINE"]
+    if tight_conflicts:
+        inferences.append(
+            PlanItem(
+                item_id="tpl-inf-tight-deadline",
+                title="错峰准备临近截止志愿并预留时间缓冲",
+                detail=(
+                    f"检测到 {len(tight_conflicts)} 条时间紧凑风险（如志愿截止日相近、成绩临近过期或时间线顺序冲突），"
+                    "建议提前准备通用材料（成绩单、推荐信、学习计划）并明确主申/保底志愿顺序。"
+                ),
+                project_id=tight_conflicts[0].project_ids[0] if tight_conflicts[0].project_ids else None,
+                priority="MEDIUM",
+                source_tag="本地规则模板建议（offline_template）",
+                evidence_refs=["application_deadline", "language_deadline", "exchange_period"],
+            )
+        )
+
     overlap_conflicts = [c for c in timeline_resp.conflicts if c.conflict_type == "TERM_OVERLAP"]
     if overlap_conflicts:
         inferences.append(

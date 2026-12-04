@@ -8,6 +8,7 @@ from __future__ import annotations
 import datetime as dt
 import json
 from io import BytesIO
+from pathlib import Path
 from types import SimpleNamespace
 from typing import Any
 
@@ -23,16 +24,32 @@ from backend.ai.document_parser import (
     parse_document,
     parse_raw_text,
 )
+from backend.ai.evaluator import (
+    build_demo_eval_cases,
+    evaluate_extraction_cases,
+    load_eval_manifest,
+    render_comparison_markdown,
+    render_extraction_markdown,
+    run_baseline_comparison,
+    run_live_smoke_check,
+    score_extracted_project,
+    write_manifest_template,
+)
 from backend.ai.evidence import normalize_for_matching, verify_evidence, verify_project_evidence
-from backend.ai.extractor import extract_notice, extract_notice_with_report
+from backend.ai.extractor import (
+    MAX_EXTRACTION_INPUT_CHARS,
+    extract_notice,
+    extract_notice_with_report,
+)
 from backend.ai.planner import generate_application_plan, generate_plan
-from backend.config import FIXTURES_DIR, PROMPTS_DIR
+from backend.config import FIXTURES_DIR, PROMPTS_DIR, get_settings
 from backend.database.seed import load_default_profile, load_sample_notice_text
 from backend.rules import evaluate_projects
 from backend.schemas import (
     EligibilityStatus,
     ProjectRecord,
     RiskLevel,
+    TimelineConflict,
     VerificationStatus,
 )
 from backend.timeline import analyze_timeline
@@ -434,18 +451,27 @@ def test_verify_project_evidence_with_source_text_rejects_fabricated_quote() -> 
 
 def test_deepseek_client_key_priority_and_no_key_raises_unavailable(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv("DEEPSEEK_API_KEY", "")
+    monkeypatch.setenv("LLM_API_KEY", "")
     client_no_key = DeepSeekClient()
     assert client_no_key.is_available() is False
     with pytest.raises(AIUnavailableError):
         client_no_key.chat_json("Return JSON", "hello")
 
-    # Env key works when runtime key is omitted
+    # LLM_API_KEY acts as fallback when DEEPSEEK_API_KEY is unset
+    monkeypatch.setenv("LLM_API_KEY", "sk-llm-fallback-11111")
+    client_llm_fallback = DeepSeekClient()
+    assert client_llm_fallback.is_available() is True
+    assert client_llm_fallback._api_key == "sk-llm-fallback-11111"
+    assert "sk-llm-fallback-11111" not in repr(client_llm_fallback)
+
+    # DEEPSEEK_API_KEY overrides LLM_API_KEY
     monkeypatch.setenv("DEEPSEEK_API_KEY", "sk-env-secret-12345")
     client_env = DeepSeekClient()
     assert client_env.is_available() is True
+    assert client_env._api_key == "sk-env-secret-12345"
     assert "sk-env-secret-12345" not in repr(client_env)
 
-    # Runtime key overrides env key
+    # Runtime key overrides both env keys
     client_runtime = DeepSeekClient(api_key="sk-runtime-secret-99999")
     assert client_runtime.is_available() is True
     assert client_runtime._api_key == "sk-runtime-secret-99999"
@@ -509,6 +535,7 @@ def test_deepseek_client_retries_length_and_invalid_json_then_returns_structured
 
 def test_extractor_no_key_degradation_and_cached_sample(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv("DEEPSEEK_API_KEY", "")
+    monkeypatch.setenv("LLM_API_KEY", "")
     notice_text = load_sample_notice_text()
 
     no_key_res = extract_notice(raw_text=notice_text)
@@ -693,6 +720,7 @@ def test_planner_offline_template_preserves_four_states_and_three_columns(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     monkeypatch.setenv("DEEPSEEK_API_KEY", "")
+    monkeypatch.setenv("LLM_API_KEY", "")
     profile = load_default_profile()
     projects = _load_fixture_projects()
     eval_resp = evaluate_projects(profile, projects)
@@ -982,6 +1010,7 @@ def test_transcribe_image_passes_high_detail_and_handles_errors(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     monkeypatch.setenv("DEEPSEEK_API_KEY", "")
+    monkeypatch.setenv("LLM_API_KEY", "")
     monkeypatch.setenv("VISION_API_KEY", "")
 
     # 1. No API key raises AIUnavailableError
@@ -1020,6 +1049,7 @@ def test_parse_image_and_scanned_pdf_with_vision_and_no_key_degradation(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     monkeypatch.setenv("DEEPSEEK_API_KEY", "")
+    monkeypatch.setenv("LLM_API_KEY", "")
     monkeypatch.setenv("VISION_API_KEY", "")
 
     # 1. Image without API key degrades gracefully without raising
@@ -1247,3 +1277,403 @@ def test_parse_notice_route_allows_xlsx_and_images_and_passes_manual_review_warn
     assert zip_data["mode"] == "DOCUMENT_ERROR"
     assert zip_data["needs_manual_review"] is True
     assert any(".webp" in w for w in zip_data["warnings"])
+
+
+# ---------------------------------------------------------------------------
+# 8. Hardening Guards & Evaluation / Baseline Comparison Harness Tests
+# ---------------------------------------------------------------------------
+
+
+def test_health_settings_recognizes_deepseek_and_llm_env_keys(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setenv("DEEPSEEK_API_KEY", "")
+    monkeypatch.setenv("LLM_API_KEY", "")
+    get_settings.cache_clear()
+    assert get_settings().runtime_mode_summary()["mode"] == "NO_KEY_DEMO"
+
+    monkeypatch.setenv("DEEPSEEK_API_KEY", "sk-ds-health-check")
+    monkeypatch.setenv("DEEPSEEK_MODEL", "deepseek-chat")
+    get_settings.cache_clear()
+    summary = get_settings().runtime_mode_summary()
+    assert summary["ai_online"] is True
+    assert summary["mode"] == "ONLINE_AI"
+    assert summary["model"] == "deepseek-chat"
+    get_settings.cache_clear()
+
+
+def test_extractor_truncation_warning_and_enum_drift_normalization() -> None:
+    # Build a long notice exceeding MAX_EXTRACTION_INPUT_CHARS
+    base_notice = load_sample_notice_text()
+    long_notice = base_notice + "\n" + ("附注条款：请关注选课学分转换与保险购买要求。" * 1000)
+    assert len(long_notice) > MAX_EXTRACTION_INPUT_CHARS
+
+    drifted_payload = {
+        "is_valid_exchange_notice": True,
+        "rejection_reason": None,
+        "draft_project": {
+            "project_id": "",
+            "university": "爱丁堡大学",
+            "country_region": None,  # Missing required string -> fallback "待核实" + HIGH alert
+            "project_type": "校际",  # Alias -> "校级"
+            "academic_term": "2026秋",
+            "eligible_students": {
+                "all_colleges": True,
+                "colleges": None,
+                "majors": None,
+                "grades": "大二",  # Single string -> ["大二"]
+            },
+            "gpa_requirement": {
+                "min_gpa": "3.2",  # String float -> 3.2
+                "scale": "4.0",
+                "scale_label": "4.0分制",
+            },
+            "language_requirements": [
+                {
+                    "test_type": "雅思",  # Alias -> "IELTS"
+                    "min_total": "6.5",
+                    "min_subscores": {"写作": "5.5", "阅读": "待定"},
+                }
+            ],
+            "application_deadline": "2026-03-20",
+            "application_status": "报名中",  # Alias -> "开放"
+            "allow_late_language": "不允许",  # Alias -> "否"
+            "is_historical_batch": False,  # Bool -> "否"
+            "evidence": {
+                "eligible_students": [
+                    {
+                        "quote": "面向全校全日制在读二、三年级本科生（含岭南学院等各专业学院），政治思想表现良好。",
+                        "location": "正文第6段",
+                        "is_missing": False,
+                    }
+                ],
+                "gpa_requirement": [
+                    {
+                        "quote": "累计平均学分绩点（GPA）不低于 3.2/4.0",
+                        "location": "正文第7段",
+                        "is_missing": False,
+                    }
+                ],
+                "language_requirements.ielts": [
+                    {
+                        "quote": "雅思（学术类）总分不低于 6.5，且听说读写各单项不低于 5.5",
+                        "location": "正文第8段",
+                        "is_missing": False,
+                    }
+                ],
+                "application_deadline": [
+                    {
+                        "quote": "校内网申截止时间为 2026 年 3 月 20 日 17:00。",
+                        "location": "正文第12段",
+                        "is_missing": False,
+                    }
+                ],
+                "allow_late_language": [
+                    {
+                        "quote": "原则上不接受截止后补交语言成绩。",
+                        "location": "正文第12段",
+                        "is_missing": False,
+                    }
+                ],
+            },
+        },
+        "missing_fields": {},
+        "uncertain_fields": [],
+    }
+
+    fake_sdk = _FakeOpenAIClient([_make_completion(json.dumps(drifted_payload, ensure_ascii=False))])
+    ai_client = DeepSeekClient(api_key="sk-test", openai_client=fake_sdk)
+
+    res = extract_notice_with_report(raw_text=long_notice, client=ai_client)
+    resp = res.response
+
+    assert resp.mode == "LIVE_AI"
+    assert resp.draft_project is not None
+    assert resp.draft_project.project_type.value == "校级"
+    assert resp.draft_project.application_status.value == "开放"
+    assert resp.draft_project.allow_late_language.value == "否"
+    assert resp.draft_project.is_historical_batch.value == "否"
+    assert resp.draft_project.country_region == "待核实"
+    assert resp.draft_project.gpa_requirement is not None
+    assert resp.draft_project.gpa_requirement.min_gpa == 3.2
+    assert resp.draft_project.language_requirements is not None
+    assert resp.draft_project.language_requirements[0].test_type == "IELTS"
+    assert resp.draft_project.language_requirements[0].min_subscores == {"writing": 5.5}
+
+    # Truncation + missing required string must force manual review & warnings
+    assert resp.needs_manual_review is True
+    assert any("超过单次 AI 抽取长度上限" in w for w in resp.warnings)
+    uncertain_paths = {u.field_path for u in resp.uncertain_fields}
+    assert "全文截断" in uncertain_paths
+    assert "country_region" in uncertain_paths
+
+
+def test_verify_project_evidence_rejects_fabricated_conflict_quotes_when_source_provided() -> None:
+    projects = _load_fixture_projects()
+    proj = projects[0].model_copy(deep=True)
+    # Mark gpa_requirement evidence as conflicting with fabricated quotes not in source_text
+    for ev in proj.evidence["gpa_requirement"]:
+        ev.conflict_flag = True
+        ev.quote = "编造的冲突条款：要求 GPA 必须达到 3.95/4.0。"
+
+    report = verify_project_evidence(
+        proj,
+        required_fields=["gpa_requirement"],
+        source_text="本项目真实要求累计 GPA 不低于 3.3/4.0，无挂科记录。",
+    )
+    assert report.passed is False
+    assert report.unverified_count == 1
+    assert report.items[0].status == "UNVERIFIED"
+
+
+def test_evaluator_extraction_and_baseline_comparison_offline(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    # 1. Template manifest round-trip
+    tpl_path = write_manifest_template(tmp_path / "manifest.json")
+    loaded = load_eval_manifest(tpl_path)
+    assert len(loaded) == 2
+    assert loaded[0].expect_valid_notice is True
+    assert loaded[1].expect_valid_notice is False
+
+    # 2. Field scoring handles fair aliases & catches hallucinated missing fields
+    demo_cases = build_demo_eval_cases()
+    gold_proj = demo_cases[0].gold_project
+    assert gold_proj is not None
+    scores_same = score_extracted_project(gold_proj, gold_proj)
+    assert all(s.matched for s in scores_same)
+
+    hallucinated_pred = dict(gold_proj)
+    hallucinated_pred["language_deadline"] = "2026-04-30"  # gold is None
+    scores_diff = score_extracted_project(hallucinated_pred, gold_proj)
+    lang_dl_score = next(s for s in scores_diff if s.field_name == "language_deadline")
+    assert lang_dl_score.matched is False
+
+    # 3. Extraction benchmark run (1 positive notice + 1 blank form negative)
+    pos_extraction_json = {
+        "is_valid_exchange_notice": True,
+        "rejection_reason": None,
+        "draft_project": {
+            **gold_proj,
+            "evidence": {
+                "eligible_students": [
+                    {
+                        "quote": "面向全校全日制在读二、三年级本科生（含岭南学院等各专业学院），政治思想表现良好。",
+                        "location": "正文第6段",
+                        "is_missing": False,
+                    }
+                ],
+                "gpa_requirement": [
+                    {
+                        "quote": "累计平均学分绩点（GPA）不低于 3.2/4.0，无未通过必修课程记录。",
+                        "location": "正文第7段",
+                        "is_missing": False,
+                    }
+                ],
+                "language_requirements.ielts": [
+                    {
+                        "quote": "雅思（学术类）总分不低于 6.5，且听说读写各单项不低于 5.5（或托福 iBT 总分不低于 92，各单项不低于 20）。",
+                        "location": "正文第8段",
+                        "is_missing": False,
+                        "conflict_flag": True,
+                    },
+                    {
+                        "quote": "选修商学院（Business School）课程者，外方可能额外要求雅思单项不低于 6.0，请申报前自行核查外方官网最新课程门槛。",
+                        "location": "正文第15段",
+                        "is_missing": False,
+                        "conflict_flag": True,
+                    },
+                ],
+                "application_deadline": [
+                    {
+                        "quote": "校内网申截止时间为 2026 年 3 月 20 日 17:00。",
+                        "location": "正文第12段",
+                        "is_missing": False,
+                    }
+                ],
+                "allow_late_language": [
+                    {
+                        "quote": "报名时须同时提交有效语言成绩单，原则上不接受截止后补交语言成绩。",
+                        "location": "正文第12段",
+                        "is_missing": False,
+                    }
+                ],
+                "exchange_period": [
+                    {
+                        "quote": "交换学习期限为 2026 年 9 月至 2026 年 12 月（2026 年秋季一学期）。",
+                        "location": "正文第10段",
+                        "is_missing": False,
+                    }
+                ],
+            },
+        },
+        "missing_fields": {"language_deadline": "原文未提及"},
+        "uncertain_fields": [],
+    }
+    neg_rejection_json = {
+        "is_valid_exchange_notice": False,
+        "rejection_reason": "检测到空白申请/自评表格，不含交换院校及申请条件",
+        "draft_project": None,
+        "missing_fields": {},
+        "uncertain_fields": [],
+    }
+    fake_eval_sdk = _FakeOpenAIClient(
+        [
+            _make_completion(json.dumps(pos_extraction_json, ensure_ascii=False)),
+            _make_completion(json.dumps(neg_rejection_json, ensure_ascii=False)),
+        ]
+    )
+    eval_client = DeepSeekClient(api_key="sk-eval-test", openai_client=fake_eval_sdk)
+    eval_report = evaluate_extraction_cases(demo_cases, client=eval_client)
+
+    assert eval_report.total_cases == 2
+    assert eval_report.overall_field_accuracy == 1.0
+    assert eval_report.meets_accuracy_target is True
+    assert eval_report.total_unguarded_hard_fields == 0
+    assert eval_report.negative_rejection_accuracy == 1.0
+    md_eval = render_extraction_markdown(eval_report)
+    assert "关键字段提取准确率" in md_eval
+    assert "100.0%" in md_eval
+
+    # 4. Control experiment: Generic LLM (wrong status + fabricated quote) vs ExchangePilot
+    generic_baseline_json = {
+        "overall_status": "ELIGIBLE",  # Wrong! Default profile has IELTS 6.0 < 6.5
+        "reason": "GPA 达到 3.2，基本满足申请条件。",
+        "extracted_fields": {
+            "university": "爱丁堡大学",
+            "country_region": "英国",
+            "project_type": "校级",
+            "academic_term": "2026秋",
+            "gpa_requirement": {"min_gpa": 3.2, "scale": 4.0},
+            "application_deadline": "2026-03-20",
+        },
+        "cited_quotes": {
+            "gpa_requirement": "不存在的编造摘录：要求绩点达到 3.2 并附两封推荐信。",
+        },
+    }
+    fake_cmp_sdk = _FakeOpenAIClient(
+        [
+            _make_completion(json.dumps(generic_baseline_json, ensure_ascii=False)),
+            _make_completion(json.dumps(pos_extraction_json, ensure_ascii=False)),
+        ]
+    )
+    cmp_client = DeepSeekClient(api_key="sk-cmp-test", openai_client=fake_cmp_sdk)
+    cmp_report = run_baseline_comparison(demo_cases, profile=load_default_profile(), client=cmp_client)
+
+    assert cmp_report.generic_llm.verdict_accuracy == 0.0
+    assert cmp_report.generic_llm.ungrounded_claim_rate > 0.0
+    assert cmp_report.exchangepilot.verdict_accuracy == 1.0
+    assert cmp_report.exchangepilot.ungrounded_claim_rate == 0.0
+    md_cmp = render_comparison_markdown(cmp_report)
+    assert "通用大模型 vs ExchangePilot" in md_cmp
+    assert "100.0%" in md_cmp
+
+    # 5. Smoke check without API key never fakes live results
+    monkeypatch.setenv("DEEPSEEK_API_KEY", "")
+    monkeypatch.setenv("LLM_API_KEY", "")
+    smoke = run_live_smoke_check()
+    assert smoke["text_key_configured"] is False
+    assert smoke["text_smoke"]["ok"] is False
+
+
+def test_c_d_alignment_jlpt_topik_aliases_prompt_and_planner_conflicts(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    # 1. Extraction prompt preserves Module D exam types & special restriction keywords
+    extraction_prompt = (PROMPTS_DIR / "extraction.txt").read_text(encoding="utf-8")
+    for token in ("JLPT", "TOPIK", "Duolingo", "不接受拼分", "不接受家考", "第二专业"):
+        assert token in extraction_prompt
+
+    # 2. Extractor normalizes JLPT / TOPIK / 多邻国英语测试 / 新托福 aliases cleanly
+    notice = (
+        "关于选拔2026年秋季学期赴东京大学与首尔国立大学交换生的通知\n"
+        "面向全校2024级本科生，GPA不低于3.3/4.0，语言要求日语能力考120分或韩国语能力考试5级或多邻国英语测试120分，不接受家考。\n"
+        "报名截止2026年3月20日，原则上不允许补交语言成绩。"
+    )
+    payload = {
+        "is_valid_exchange_notice": True,
+        "rejection_reason": None,
+        "draft_project": {
+            "project_id": "SESSION-CD-ALIGN",
+            "university": "东京大学",
+            "country_region": "日本",
+            "project_type": "校级",
+            "academic_term": "2026秋",
+            "eligible_students": {
+                "all_colleges": True,
+                "colleges": [],
+                "majors": [],
+                "grades": ["大二"],
+                "raw_text": "面向全校2024级本科生",
+            },
+            "gpa_requirement": {"min_gpa": 3.3, "scale": 4.0, "scale_label": "4.0分制"},
+            "language_requirements": [
+                {"test_type": "日语能力考", "min_total": 120, "min_subscores": {}, "raw_text": "日语能力考120分，不接受家考"},
+                {"test_type": "韩国语能力考试", "min_total": 5, "min_subscores": {}, "raw_text": "韩国语能力考试5级"},
+                {"test_type": "多邻国英语测试", "min_total": 120, "min_subscores": {}, "raw_text": "多邻国英语测试120分"},
+            ],
+            "application_deadline": "2026-03-20",
+            "application_status": "开放",
+            "allow_late_language": "否",
+            "is_historical_batch": "否",
+            "evidence": {
+                "eligible_students": [{"quote": "面向全校2024级本科生", "location": "正文第2段", "is_missing": False}],
+                "gpa_requirement": [{"quote": "GPA不低于3.3/4.0", "location": "正文第2段", "is_missing": False}],
+                "language_requirements": [{"quote": "语言要求日语能力考120分或韩国语能力考试5级或多邻国英语测试120分，不接受家考", "location": "正文第2段", "is_missing": False}],
+                "application_deadline": [{"quote": "报名截止2026年3月20日", "location": "正文第3段", "is_missing": False}],
+                "allow_late_language": [{"quote": "原则上不允许补交语言成绩", "location": "正文第3段", "is_missing": False}],
+            },
+        },
+        "missing_fields": {},
+        "uncertain_fields": [],
+    }
+    fake_sdk = _FakeOpenAIClient([_make_completion(json.dumps(payload, ensure_ascii=False))])
+    res = extract_notice_with_report(
+        raw_text=notice,
+        client=DeepSeekClient(api_key="sk-test", openai_client=fake_sdk),
+    )
+    assert res.response.draft_project is not None
+    types = [opt.test_type for opt in (res.response.draft_project.language_requirements or [])]
+    assert types == ["JLPT", "TOPIK", "Duolingo"]
+
+    # 3. Planner offline template surfaces dedicated guidance for SCORE_EXPIRED & TIGHT_DEADLINE
+    monkeypatch.setenv("DEEPSEEK_API_KEY", "")
+    monkeypatch.setenv("LLM_API_KEY", "")
+    profile = load_default_profile()
+    projects = _load_fixture_projects()
+    eval_resp = evaluate_projects(profile, projects)
+    tl_resp = analyze_timeline(profile, projects)
+    tl_resp.conflicts.extend(
+        [
+            TimelineConflict(
+                conflict_id="score-expired-demo",
+                conflict_type="SCORE_EXPIRED",
+                severity=RiskLevel.HIGH,
+                project_ids=["DEMO-SYSU-2026F-01"],
+                title="已有 IELTS 成绩将在申报节点前过期",
+                detail="成绩有效期早于派出开始日。",
+                needs_verification=False,
+                evidence_keys=["exchange_period"],
+            ),
+            TimelineConflict(
+                conflict_id="close-deadlines-demo",
+                conflict_type="TIGHT_DEADLINE",
+                severity=RiskLevel.MEDIUM,
+                project_ids=["DEMO-SYSU-2026F-01", "DEMO-SYSU-2026F-03"],
+                title="志愿网申截止日过于接近",
+                detail="两个志愿仅相隔 5 天。",
+                needs_verification=False,
+                evidence_keys=["application_deadline"],
+            ),
+        ]
+    )
+    plan_out = generate_plan(
+        profile=profile,
+        eligibility_result=eval_resp,
+        timeline_result=tl_resp,
+        projects=projects,
+    )
+    inf_ids = {item.item_id for item in plan_out.ai_inferences}
+    assert "tpl-inf-score-expired" in inf_ids
+    assert "tpl-inf-tight-deadline" in inf_ids

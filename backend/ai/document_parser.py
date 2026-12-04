@@ -59,12 +59,11 @@ SUPPORTED_UPLOAD_EXTENSIONS: tuple[str, ...] = (
     ".pdf",
     ".docx",
     ".xlsx",
+    ".txt",
     ".png",
     ".jpg",
     ".jpeg",
     ".webp",
-    ".txt",
-    ".md",
 )
 
 SCANNED_PDF_MIN_TOTAL_CHARS = 50
