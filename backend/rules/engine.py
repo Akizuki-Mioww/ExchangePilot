@@ -6,6 +6,7 @@ eligibility judgments execute purely in Python — zero LLM involvement.
 
 from __future__ import annotations
 
+import re
 from datetime import datetime, timezone
 
 from backend.schemas import (
@@ -30,6 +31,207 @@ SUBSCORE_LABELS = {
 }
 
 EPSILON = 1e-9
+
+# Exam-type aliases are matched by normalized exact membership only, so that
+# e.g. CET-4 can never satisfy a CET-6 requirement through loose substring matching.
+TEST_TYPE_ALIASES: dict[str, tuple[str, ...]] = {
+    "IELTS": ("ielts", "雅思", "雅思学术类", "学术类雅思", "ieltsacademic"),
+    "TOEFL": ("toefl", "托福", "托福ibt", "新托福", "toeflibt"),
+    "CET-6": ("cet6", "六级", "大学英语六级", "英语六级", "大学英语六级考试", "英语六级考试", "cet6级"),
+    "TEM-4": ("tem4", "专四", "英语专业四级", "专业四级", "tem4级"),
+    "DUOLINGO": ("duolingo", "多邻国", "多邻国英语测试", "duolingoenglishtest", "det"),
+}
+
+_TEST_TYPE_LOOKUP: dict[str, str] = {
+    alias: canonical
+    for canonical, aliases in TEST_TYPE_ALIASES.items()
+    for alias in aliases
+}
+
+# Broad academic categories (大类) mapped to their split majors (分流专业).
+MAJOR_CATEGORY_MAP: dict[str, tuple[str, ...]] = {
+    "经济学类": ("经济学", "金融学", "财政学", "国际经济与贸易", "保险学", "投资学", "经济统计学"),
+    "金融学类": ("金融学", "金融工程", "保险学", "投资学", "信用管理"),
+    "计算机类": (
+        "计算机科学与技术",
+        "信息安全",
+        "软件工程",
+        "网络工程",
+        "人工智能",
+        "数据科学与大数据技术",
+        "物联网工程",
+    ),
+    "工商管理类": ("工商管理", "市场营销", "会计学", "财务管理", "人力资源管理", "审计学"),
+    "数学类": ("数学与应用数学", "信息与计算科学", "统计学", "应用统计学"),
+    "外国语言文学类": ("英语", "翻译", "商务英语", "日语", "法语", "德语"),
+}
+
+_MAJOR_ALIASES: dict[str, str] = {
+    "计科": "计算机科学与技术",
+    "软工": "软件工程",
+    "信安": "信息安全",
+    "金融": "金融学",
+    "国贸": "国际经济与贸易",
+    "财管": "财务管理",
+    "工管": "工商管理",
+}
+
+_MAJOR_SPLIT_PATTERN = re.compile(r"[、,，;；/|+]+|\s+")
+_MAJOR_LABEL_PATTERN = re.compile(
+    r"^(?:第一专业|第二专业|主修专业|主修|辅修专业|辅修|双学位|专业)\s*[:：]?\s*"
+)
+_ENROLLMENT_YEAR_PATTERN = re.compile(r"(20\d{2})\s*(?:级|年入学)")
+_ENROLLMENT_YEAR_RANGE_AFTER = re.compile(
+    r"(20\d{2})\s*(?:级|年入学)\s*(?:及以后|及之后|以后|之后)"
+)
+_ENROLLMENT_YEAR_RANGE_BEFORE = re.compile(
+    r"(20\d{2})\s*(?:级|年入学)\s*(?:及以前|及之前|以前|之前)"
+)
+
+_UNVERIFIABLE_RESTRICTIONS: tuple[tuple[str, tuple[str, ...]], ...] = (
+    ("性别限制", ("仅限男生", "仅招男生", "只招男生", "仅限女生", "仅招女生", "只招女生")),
+    (
+        "政治面貌限制",
+        ("须为中共党员", "必须为中共党员", "仅限中共党员", "须为党员", "必须为党员", "仅限党员"),
+    ),
+    ("定向/委培身份限制", ("定向培养", "定向生", "委培生", "国防生", "免费师范生")),
+    ("港澳台/留学生身份限制", ("港澳台学生", "留学生", "国际学生", "外籍学生")),
+    (
+        "考试形式或拼分限制",
+        (
+            "不接受拼分",
+            "不认可拼分",
+            "不接受家考",
+            "不认可家考",
+            "不接受线上考试",
+            "仅接受线下考试",
+            "仅接受考场版",
+        ),
+    ),
+)
+
+_SECOND_MAJOR_RESTRICTIONS = (
+    "不接受第二专业",
+    "第二专业不得",
+    "第二专业不予",
+    "仅限第一专业",
+    "仅限主修专业",
+)
+_AUXILIARY_MAJOR_RESTRICTIONS = ("不接受辅修", "辅修专业不得", "仅限主修")
+_GRADUATING_EXCLUSION_PATTERNS = (
+    "应届毕业生不得",
+    "毕业年级不得",
+    "大四学生不得",
+    "不接受应届毕业生",
+    "不接受毕业年级",
+)
+_GRADUATING_ONLY_PATTERNS = ("仅限应届毕业生", "只招收应届毕业生", "仅招收应届毕业生")
+_YEAR_RESTRICTION_MARKERS = ("仅限", "只限", "面向", "招收", "申请对象", "报名对象")
+
+_TEST_TYPE_NORMALIZE_CHARS = (
+    " ",
+    "　",
+    "-",
+    "_",
+    "/",
+    "\\",
+    "(",
+    ")",
+    "（",
+    "）",
+    "【",
+    "】",
+    "[",
+    "]",
+    "·",
+    ".",
+    "‐",
+    "‑",
+    "‒",
+    "–",
+    "—",
+    "－",
+)
+
+
+def _normalize_lookup_key(value: str) -> str:
+    """Lowercase and strip punctuation so aliases compare deterministically."""
+    text = _normalize_text(value)
+    for ch in _TEST_TYPE_NORMALIZE_CHARS:
+        text = text.replace(ch, "")
+    return text
+
+
+def canonical_test_type(value: str) -> str | None:
+    """Return the canonical exam family for an alias, or None when unrecognized."""
+    key = _normalize_lookup_key(value)
+    if not key:
+        return None
+    if key in _TEST_TYPE_LOOKUP:
+        return _TEST_TYPE_LOOKUP[key]
+    # Tolerate descriptive wrappers such as "多邻国（Duolingo）" while keeping
+    # "det" exact-only to avoid accidental substring hits.
+    for alias, canonical in _TEST_TYPE_LOOKUP.items():
+        if len(alias) >= 2 and alias != "det" and alias in key:
+            return canonical
+    return None
+
+
+def _split_major_tokens(raw: str) -> list[str]:
+    """Split a profile major string into primary/secondary majors (双专业)."""
+    tokens: list[str] = []
+    seen: set[str] = set()
+    for part in _MAJOR_SPLIT_PATTERN.split((raw or "").strip()):
+        token = _MAJOR_LABEL_PATTERN.sub("", part.strip()).strip("（）()【】[]")
+        if not token:
+            continue
+        key = _normalize_lookup_key(token)
+        if key in seen:
+            continue
+        seen.add(key)
+        tokens.append(token)
+    return tokens
+
+
+def _expand_major_token(token: str) -> set[str]:
+    """Expand one major token to aliases and broad-category counterparts."""
+    expanded: set[str] = set()
+    normalized = _normalize_lookup_key(token)
+    if not normalized:
+        return expanded
+    expanded.add(normalized)
+    alias = _MAJOR_ALIASES.get(normalized)
+    if alias:
+        expanded.add(_normalize_lookup_key(alias))
+    for candidate in list(expanded):
+        for category, members in MAJOR_CATEGORY_MAP.items():
+            category_key = _normalize_lookup_key(category)
+            member_keys = {_normalize_lookup_key(m) for m in members}
+            if candidate == category_key:
+                expanded.update(member_keys)
+            elif candidate in member_keys:
+                expanded.add(category_key)
+    return {item for item in expanded if item}
+
+
+def _majors_match(student_major_raw: str, allowed_majors: list[str]) -> tuple[bool, str | None]:
+    """Match any student major (dual-major OR semantics) against allowed majors.
+
+    A broad category on either side counts as compatible with its split majors.
+    """
+    student_tokens = _split_major_tokens(student_major_raw) or [student_major_raw]
+    allowed_tokens: list[str] = []
+    for item in allowed_majors:
+        allowed_tokens.extend(_split_major_tokens(item) or [item])
+
+    for student_token in student_tokens:
+        if _matches_any(student_token, allowed_tokens):
+            return True, student_token
+        student_expanded = _expand_major_token(student_token)
+        for allowed_token in allowed_tokens:
+            if student_expanded & _expand_major_token(allowed_token):
+                return True, student_token
+    return False, None
 
 
 def _collect_evidences(project: ProjectRecord, prefixes: list[str]) -> tuple[list[str], list[EvidenceItem]]:
@@ -94,14 +296,19 @@ def _check_eligible_students(
                 evidences=ev_items,
             )
 
+    matched_major: str | None = None
     if rule.majors:
-        if not _matches_any(profile.major, rule.majors):
+        major_matched, matched_major = _majors_match(profile.major, rule.majors)
+        if not major_matched:
             allowed_str = "、".join(rule.majors)
             return RequirementCheckItem(
                 dimension="eligible_students",
                 label="适用对象（学院/专业/年级）",
                 status=EligibilityStatus.NOT_APPLICABLE,
-                reason=f"该项目限定专业为「{allowed_str}」，与当前专业「{profile.major}」不匹配。",
+                reason=(
+                    f"该项目限定专业为「{allowed_str}」，与当前专业「{profile.major}」"
+                    "（含双专业/大类分流口径）均不匹配。"
+                ),
                 gap_value=f"限 {allowed_str}",
                 evidence_keys=ev_keys,
                 evidences=ev_items,
@@ -122,11 +329,14 @@ def _check_eligible_students(
 
     scope_desc = "全校不限学院" if rule.all_colleges else ("、".join(rule.colleges) or "学院未限")
     grade_desc = "、".join(rule.grades) if rule.grades else "年级未限"
+    major_desc = profile.major
+    if rule.majors and matched_major and len(_split_major_tokens(profile.major)) > 1:
+        major_desc = f"{profile.major}（双专业按「{matched_major}」匹配）"
     return RequirementCheckItem(
         dimension="eligible_students",
         label="适用对象（学院/专业/年级）",
         status=EligibilityStatus.ELIGIBLE,
-        reason=f"符合适用对象范围（{profile.college} · {profile.major} · {profile.grade}；项目范围：{scope_desc} / {grade_desc}）。",
+        reason=f"符合适用对象范围（{profile.college} · {major_desc} · {profile.grade}；项目范围：{scope_desc} / {grade_desc}）。",
         evidence_keys=ev_keys,
         evidences=ev_items,
     )
@@ -221,8 +431,14 @@ def _evaluate_single_language_option(
 
     Returns (status, reason, gap_value, failure_count).
     """
-    target_type = _normalize_text(option.test_type)
-    matched_scores = [s for s in scores if _normalize_text(s.test_type) == target_type]
+    option_family = canonical_test_type(option.test_type)
+    if option_family is not None:
+        matched_scores = [
+            s for s in scores if canonical_test_type(s.test_type) == option_family
+        ]
+    else:
+        target_type = _normalize_text(option.test_type)
+        matched_scores = [s for s in scores if _normalize_text(s.test_type) == target_type]
 
     if not matched_scores:
         req_desc = f"{option.test_type} 总分 ≥ {option.min_total:g}" if option.min_total is not None else option.test_type
@@ -378,6 +594,146 @@ def _check_language(
     )
 
 
+def _check_special_restrictions(
+    profile: StudentProfile,
+    project: ProjectRecord,
+) -> RequirementCheckItem:
+    """Detect special clauses that cannot be fully derived from structured fields.
+
+    Deterministic restrictions (enrollment year, graduating grade, second-major
+    scope) are evaluated directly. Clauses requiring data the privacy-minimized
+    profile never collects (gender, political status, targeted-student status,
+    score-combining/test-at-home rules) return NEEDS_VERIFICATION instead of guessing.
+    """
+    ev_keys, ev_items = _collect_evidences(project, ["eligible_students", "conflict_note"])
+
+    raw_parts: list[str] = []
+    if project.eligible_students and project.eligible_students.raw_text:
+        raw_parts.append(project.eligible_students.raw_text)
+    if project.conflict_note:
+        raw_parts.append(project.conflict_note)
+    text = " ".join(raw_parts).strip()
+
+    if not text:
+        return RequirementCheckItem(
+            dimension="special_restrictions",
+            label="特殊限制条款",
+            status=EligibilityStatus.ELIGIBLE,
+            reason="通知未提供特殊限制条款原文，暂未发现额外限制。",
+            evidence_keys=ev_keys,
+            evidences=ev_items,
+        )
+
+    # 1) Enrollment-year restrictions, e.g. "仅限2023级本科生".
+    years = {int(m.group(1)) for m in _ENROLLMENT_YEAR_PATTERN.finditer(text)}
+    min_year_match = _ENROLLMENT_YEAR_RANGE_AFTER.search(text)
+    max_year_match = _ENROLLMENT_YEAR_RANGE_BEFORE.search(text)
+    min_year = int(min_year_match.group(1)) if min_year_match else None
+    max_year = int(max_year_match.group(1)) if max_year_match else None
+
+    if (years or min_year is not None or max_year is not None) and any(
+        marker in text for marker in _YEAR_RESTRICTION_MARKERS
+    ):
+        enrollment_year = profile.enrollment_year
+        year_ok = True
+        if min_year is not None and enrollment_year < min_year:
+            year_ok = False
+        if max_year is not None and enrollment_year > max_year:
+            year_ok = False
+        if min_year is None and max_year is None and years and enrollment_year not in years:
+            year_ok = False
+
+        if not year_ok:
+            if min_year is not None and max_year is not None:
+                allowed_desc = f"{min_year}级至{max_year}级"
+            elif min_year is not None:
+                allowed_desc = f"{min_year}级及以后"
+            elif max_year is not None:
+                allowed_desc = f"{max_year}级及以前"
+            else:
+                allowed_desc = "、".join(f"{year}级" for year in sorted(years))
+            return RequirementCheckItem(
+                dimension="special_restrictions",
+                label="特殊限制条款",
+                status=EligibilityStatus.NOT_APPLICABLE,
+                reason=(
+                    f"通知限定入学年级为「{allowed_desc}」，您为 {enrollment_year} 级，"
+                    "不属于该项目适用对象。"
+                ),
+                gap_value=f"限 {allowed_desc}",
+                evidence_keys=ev_keys,
+                evidences=ev_items,
+            )
+
+    # 2) Graduating-class restrictions.
+    if any(pattern in text for pattern in _GRADUATING_EXCLUSION_PATTERNS):
+        if profile.grade in ("大四", "研三"):
+            return RequirementCheckItem(
+                dimension="special_restrictions",
+                label="特殊限制条款",
+                status=EligibilityStatus.NOT_APPLICABLE,
+                reason=f"通知明确应届/毕业年级不得申请，您当前为「{profile.grade}」，不适用。",
+                gap_value=f"限非毕业年级（当前 {profile.grade}）",
+                evidence_keys=ev_keys,
+                evidences=ev_items,
+            )
+    if any(pattern in text for pattern in _GRADUATING_ONLY_PATTERNS):
+        if profile.grade != "大四":
+            return RequirementCheckItem(
+                dimension="special_restrictions",
+                label="特殊限制条款",
+                status=EligibilityStatus.NOT_APPLICABLE,
+                reason=f"通知仅限应届毕业生申请，您当前为「{profile.grade}」，不适用。",
+                gap_value="限应届毕业生",
+                evidence_keys=ev_keys,
+                evidences=ev_items,
+            )
+
+    # 3) Clauses requiring manual confirmation.
+    verification_reasons: list[str] = []
+    major_tokens = _split_major_tokens(profile.major)
+
+    if any(pattern in text for pattern in _SECOND_MAJOR_RESTRICTIONS) and len(major_tokens) > 1:
+        verification_reasons.append(
+            f"通知限制第二专业申报，您填写了多个专业（{'、'.join(major_tokens)}），"
+            "需人工确认主修专业归属。"
+        )
+
+    if any(pattern in text for pattern in _AUXILIARY_MAJOR_RESTRICTIONS) and (
+        "辅修" in profile.major or "第二专业" in profile.major or len(major_tokens) > 1
+    ):
+        verification_reasons.append(
+            "通知限制辅修/第二专业申报，个人档案中的主修与辅修归属需人工确认。"
+        )
+
+    for label, patterns in _UNVERIFIABLE_RESTRICTIONS:
+        matched = next((pattern for pattern in patterns if pattern in text), None)
+        if matched:
+            verification_reasons.append(
+                f"原文包含{label}（“{matched}”），个人档案未收集对应字段，无法自动判断。"
+            )
+
+    if verification_reasons:
+        return RequirementCheckItem(
+            dimension="special_restrictions",
+            label="特殊限制条款",
+            status=EligibilityStatus.NEEDS_VERIFICATION,
+            reason="；".join(verification_reasons),
+            gap_value="存在待人工核实的特殊限制",
+            evidence_keys=ev_keys,
+            evidences=ev_items,
+        )
+
+    return RequirementCheckItem(
+        dimension="special_restrictions",
+        label="特殊限制条款",
+        status=EligibilityStatus.ELIGIBLE,
+        reason="未发现无法自动判定的特殊限制条款。",
+        evidence_keys=ev_keys,
+        evidences=ev_items,
+    )
+
+
 def _check_batch_and_status(project: ProjectRecord) -> RequirementCheckItem:
     ev_keys, ev_items = _collect_evidences(
         project,
@@ -462,6 +818,7 @@ def evaluate_project(
     """Evaluate one project deterministically and return a 4-state verdict."""
     checks = [
         _check_eligible_students(profile, project),
+        _check_special_restrictions(profile, project),
         _check_gpa(profile, project),
         _check_language(profile, project),
         _check_batch_and_status(project),

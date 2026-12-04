@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from backend.rules import evaluate_projects
+from backend.rules.engine import canonical_test_type
 from backend.schemas import (
     EligibilityStatus,
     LanguageScore,
@@ -29,14 +30,23 @@ def apply_overrides(profile: StudentProfile, overrides: WhatIfOverrides) -> Stud
         sim.expected_score_release_date = overrides.expected_score_release_date or None
 
     if overrides.language_total_score is not None or overrides.language_subscores is not None:
-        target_type = (overrides.language_test_type or "IELTS").strip().upper()
+        target_type = (overrides.language_test_type or "IELTS").strip()
+        target_family = canonical_test_type(target_type)
         existing = next(
-            (s for s in sim.language_scores if s.test_type.strip().upper() == target_type),
+            (
+                s
+                for s in sim.language_scores
+                if (
+                    canonical_test_type(s.test_type) == target_family
+                    if target_family is not None
+                    else s.test_type.strip().upper() == target_type.upper()
+                )
+            ),
             None,
         )
         if existing is None:
             existing = LanguageScore(
-                test_type=target_type,
+                test_type=target_family or target_type.upper(),
                 total_score=overrides.language_total_score,
                 subscores=dict(overrides.language_subscores or {}),
                 is_estimated=True,
