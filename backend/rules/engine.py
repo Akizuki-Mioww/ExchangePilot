@@ -607,11 +607,17 @@ def _check_special_restrictions(
     profile never collects (gender, political status, targeted-student status,
     score-combining/test-at-home rules) return NEEDS_VERIFICATION instead of guessing.
     """
-    ev_keys, ev_items = _collect_evidences(project, ["eligible_students", "conflict_note"])
+    ev_keys, ev_items = _collect_evidences(
+        project, ["eligible_students", "language_requirements", "conflict_note"]
+    )
 
     raw_parts: list[str] = []
     if project.eligible_students and project.eligible_students.raw_text:
         raw_parts.append(project.eligible_students.raw_text)
+    if project.language_requirements:
+        for opt in project.language_requirements:
+            if opt.raw_text:
+                raw_parts.append(opt.raw_text)
     if project.conflict_note:
         raw_parts.append(project.conflict_note)
     text = " ".join(raw_parts).strip()

@@ -836,3 +836,23 @@ def test_jlpt_and_topik_do_not_cross_match() -> None:
     topik_check = _check(evaluate_project(profile, topik_project), "language_requirements")
     assert topik_check.status == EligibilityStatus.NOT_ELIGIBLE
     assert "未录入 TOPIK" in topik_check.reason
+
+
+def test_test_mode_restriction_in_language_raw_text_returns_needs_verification() -> None:
+    """“不接受家考/不接受拼分”写在 language_requirements[].raw_text 中时也应触发待核实。"""
+    project = _project_copy(0)
+    project.language_requirements = [
+        LanguageOption(
+            test_type="TOEFL",
+            min_total=90.0,
+            raw_text="托福 iBT 总分不低于 90，不接受家考与拼分成绩。",
+        )
+    ]
+    profile = _eligible_nus_profile()
+    profile.language_scores = [LanguageScore(test_type="TOEFL", total_score=98.0)]
+
+    result = evaluate_project(profile, project)
+    check = _check(result, "special_restrictions")
+    assert check.status == EligibilityStatus.NEEDS_VERIFICATION
+    assert "考试形式或拼分限制" in check.reason
+    assert result.overall_status == EligibilityStatus.NEEDS_VERIFICATION
