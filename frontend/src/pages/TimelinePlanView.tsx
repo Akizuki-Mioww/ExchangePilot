@@ -1,0 +1,323 @@
+import {
+  AlertTriangle,
+  CalendarClock,
+  CheckCircle2,
+  ClipboardCheck,
+  HelpCircle,
+  RefreshCw,
+  ShieldCheck,
+  Sparkles,
+} from "lucide-react";
+import { RiskBadge } from "../components/StatusBadge";
+import type {
+  CheckTimelineResponse,
+  GeneratePlanResponse,
+  PlanItem,
+} from "../types";
+
+interface TimelinePlanViewProps {
+  timeline: CheckTimelineResponse | null;
+  plan: GeneratePlanResponse | null;
+  planLoading: boolean;
+  whatIfEnabled: boolean;
+  onRefreshPlan: () => Promise<void>;
+}
+
+const EVENT_TYPE_LABELS: Record<string, string> = {
+  APPLICATION_DEADLINE: "网申截止",
+  LANGUAGE_DEADLINE: "语言补交截止",
+  EXPECTED_EXAM: "预计考试",
+  EXPECTED_SCORE_RELEASE: "预计出分",
+  SCORE_EXPIRY: "成绩到期",
+  EXCHANGE_START: "交换开始",
+  EXCHANGE_END: "交换结束",
+};
+
+const CONFLICT_TYPE_LABELS: Record<string, string> = {
+  SCORE_AFTER_DEADLINE: "出分晚于截止",
+  LATE_LANGUAGE_UNKNOWN: "补交政策未知",
+  SCORE_EXPIRED: "成绩过期风险",
+  TERM_OVERLAP: "学期重叠预警",
+  MISSING_DATE: "日期缺失待核实",
+  TIGHT_DEADLINE: "时间余量过紧",
+};
+
+function PlanColumn({
+  title,
+  subtitle,
+  items,
+  headerClass,
+  icon,
+}: {
+  title: string;
+  subtitle: string;
+  items: PlanItem[];
+  headerClass: string;
+  icon: React.ReactNode;
+}) {
+  return (
+    <div className="flex flex-col rounded-xl border border-slate-200 bg-white shadow-sm">
+      <div className={`rounded-t-xl border-b px-4 py-3 ${headerClass}`}>
+        <div className="flex items-center justify-between">
+          <h3 className="flex items-center gap-1.5 text-sm font-bold">{icon}{title}</h3>
+          <span className="rounded-full bg-white/80 px-2 py-0.5 text-xs font-semibold">
+            {items.length} 条
+          </span>
+        </div>
+        <p className="mt-0.5 text-[11px] opacity-85">{subtitle}</p>
+      </div>
+
+      <div className="flex-1 space-y-2.5 p-3.5 text-xs">
+        {items.length === 0 ? (
+          <p className="py-4 text-center text-slate-400">当前无此类条目。</p>
+        ) : (
+          items.map((item) => (
+            <div
+              key={item.item_id}
+              className="rounded-lg border border-slate-200 bg-slate-50/50 p-3"
+            >
+              <div className="flex items-start justify-between gap-2">
+                <div className="font-semibold text-slate-900">{item.title}</div>
+                <span
+                  className={`shrink-0 rounded px-1.5 py-0.5 text-[10px] font-semibold ${
+                    item.priority === "HIGH"
+                      ? "bg-rose-100 text-rose-800"
+                      : item.priority === "MEDIUM"
+                        ? "bg-amber-100 text-amber-800"
+                        : "bg-slate-200 text-slate-700"
+                  }`}
+                >
+                  {item.priority}
+                </span>
+              </div>
+              <p className="mt-1.5 leading-relaxed text-slate-600">{item.detail}</p>
+              <div className="mt-2 flex flex-wrap items-center justify-between gap-1 text-[11px] text-slate-500">
+                <span className="rounded bg-white px-1.5 py-0.5 border border-slate-200">
+                  {item.source_tag}
+                </span>
+                {item.suggested_due_date && (
+                  <span>关键日期：{item.suggested_due_date}</span>
+                )}
+              </div>
+            </div>
+          ))
+        )}
+      </div>
+    </div>
+  );
+}
+
+export function TimelinePlanView({
+  timeline,
+  plan,
+  planLoading,
+  whatIfEnabled,
+  onRefreshPlan,
+}: TimelinePlanViewProps) {
+  return (
+    <div className="space-y-5">
+      {/* Top Action Header */}
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3 shadow-sm">
+        <div>
+          <h2 className="flex items-center gap-1.5 text-sm font-bold text-slate-900">
+            <CalendarClock className="h-4 w-4 text-sysu-600" />
+            排期时间轴、冲突预警与三栏申请行动清单
+          </h2>
+          <p className="mt-0.5 text-xs text-slate-500">
+            {whatIfEnabled
+              ? "当前排期与规划基于 What-if 模拟档案计算；日期比较与学期重叠全部由确定性程序执行。"
+              : "基于当前个人申请档案与项目截止日、补交规则、交换起止年月自动计算。"}
+          </p>
+        </div>
+
+        <div className="flex items-center gap-2">
+          {plan && (
+            <span className="rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-xs font-medium text-slate-700">
+              {plan.mode_label}
+            </span>
+          )}
+          <button
+            type="button"
+            onClick={() => void onRefreshPlan()}
+            disabled={planLoading}
+            className="inline-flex items-center gap-1.5 rounded-lg bg-sysu-600 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-sysu-700 disabled:opacity-60"
+          >
+            <RefreshCw className={`h-3.5 w-3.5 ${planLoading ? "animate-spin" : ""}`} />
+            {planLoading ? "生成中..." : "刷新排期与规划报告"}
+          </button>
+        </div>
+      </div>
+
+      {/* Section 1: Conflicts & Overlap Alerts */}
+      <section className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+        <div className="mb-3 flex items-center justify-between">
+          <h3 className="flex items-center gap-1.5 text-sm font-semibold text-slate-900">
+            <AlertTriangle className="h-4 w-4 text-amber-600" />
+            出分冲突与学期重叠预警（{timeline?.conflicts.length ?? 0} 条）
+          </h3>
+        </div>
+
+        {!timeline || timeline.conflicts.length === 0 ? (
+          <div className="flex items-center gap-2 rounded-lg border border-emerald-200 bg-emerald-50 p-3 text-xs text-emerald-900">
+            <CheckCircle2 className="h-4 w-4 text-emerald-600" />
+            <span>暂未检测到预计出分晚于截止或同批学期重叠冲突。</span>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+            {timeline.conflicts.map((c) => (
+              <div
+                key={c.conflict_id}
+                className={`rounded-lg border p-3 text-xs ${
+                  c.severity === "HIGH"
+                    ? "border-rose-200 bg-rose-50/70 text-rose-950"
+                    : "border-amber-200 bg-amber-50/70 text-amber-950"
+                }`}
+              >
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="font-semibold">{c.title}</span>
+                  <div className="flex items-center gap-1.5">
+                    <span className="rounded bg-white/80 px-1.5 py-0.5 text-[10px] font-medium">
+                      {CONFLICT_TYPE_LABELS[c.conflict_type] || c.conflict_type}
+                    </span>
+                    <RiskBadge level={c.severity} />
+                  </div>
+                </div>
+                <p className="mt-1.5 leading-relaxed opacity-90">{c.detail}</p>
+              </div>
+            ))}
+          </div>
+        )}
+      </section>
+
+      {/* Section 2: Project Deadlines Table + Chronological Timeline */}
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
+        <section className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm lg:col-span-7">
+          <h3 className="mb-3 text-sm font-semibold text-slate-900">
+            各项目关键时间与补交政策一览
+          </h3>
+          <div className="overflow-x-auto">
+            <table className="w-full border-collapse text-left text-xs">
+              <thead>
+                <tr className="border-b border-slate-200 text-slate-500">
+                  <th className="py-2 pr-3 font-medium">项目</th>
+                  <th className="py-2 pr-3 font-medium">网申截止</th>
+                  <th className="py-2 pr-3 font-medium">允许补交</th>
+                  <th className="py-2 pr-3 font-medium">交换起止</th>
+                  <th className="py-2 font-medium">风险</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100">
+                {(timeline?.project_timelines ?? []).map((pt) => (
+                  <tr key={pt.project_id} className="align-top">
+                    <td className="py-2.5 pr-3">
+                      <div className="font-semibold text-slate-900">{pt.university}</div>
+                      <div className="text-[11px] text-slate-500">{pt.academic_term}</div>
+                    </td>
+                    <td className="py-2.5 pr-3 font-mono text-slate-700">
+                      {pt.application_deadline ?? "未知"}
+                      {pt.language_deadline && (
+                        <div className="text-[10px] text-slate-500">
+                          语言：{pt.language_deadline}
+                        </div>
+                      )}
+                    </td>
+                    <td className="py-2.5 pr-3">{pt.allow_late_language}</td>
+                    <td className="py-2.5 pr-3 font-mono text-slate-700">
+                      {pt.exchange_period?.start_ym && pt.exchange_period?.end_ym
+                        ? `${pt.exchange_period.start_ym} ~ ${pt.exchange_period.end_ym}`
+                        : "未知"}
+                    </td>
+                    <td className="py-2.5">
+                      <RiskBadge level={pt.risk_level} />
+                      <p className="mt-1 max-w-xs text-[11px] leading-snug text-slate-500">
+                        {pt.risk_summary}
+                      </p>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm lg:col-span-5">
+          <h3 className="mb-3 text-sm font-semibold text-slate-900">
+            合并排期时间线（按日期排序）
+          </h3>
+          <ol className="relative space-y-3 border-l-2 border-slate-200 pl-4 text-xs">
+            {(timeline?.events ?? []).map((ev) => (
+              <li key={ev.event_id} className="relative">
+                <span
+                  className={`absolute -left-[21px] top-1 h-2.5 w-2.5 rounded-full border-2 border-white ${
+                    ev.event_type === "EXPECTED_SCORE_RELEASE" ||
+                    ev.event_type === "EXPECTED_EXAM"
+                      ? "bg-indigo-600"
+                      : ev.event_type === "APPLICATION_DEADLINE"
+                        ? "bg-rose-500"
+                        : "bg-sysu-600"
+                  }`}
+                />
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="font-mono font-semibold text-slate-900">{ev.date}</span>
+                  <span className="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-medium text-slate-600">
+                    {EVENT_TYPE_LABELS[ev.event_type] || ev.event_type}
+                  </span>
+                </div>
+                <div className="mt-0.5 font-medium text-slate-800">{ev.title}</div>
+                {ev.note && <div className="text-[11px] text-slate-500">{ev.note}</div>}
+              </li>
+            ))}
+          </ol>
+        </section>
+      </div>
+
+      {/* Section 3: Strict Three-Column Action Plan */}
+      <section className="space-y-3">
+        {plan?.overview && (
+          <div className="rounded-xl border border-sysu-600/20 bg-sysu-50/60 px-4 py-3 text-xs text-sysu-800">
+            <strong>总体规划摘要：</strong>
+            {plan.overview}
+          </div>
+        )}
+
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
+          <PlanColumn
+            title="原文事实"
+            subtitle="严格来自确定性规则核验与原文日期记录"
+            items={plan?.source_facts ?? []}
+            headerClass="border-emerald-200 bg-emerald-50 text-emerald-950"
+            icon={<ClipboardCheck className="h-4 w-4 text-emerald-700" />}
+          />
+
+          <PlanColumn
+            title="AI 推断"
+            subtitle={
+              plan?.mode === "LIVE_AI"
+                ? "在线大模型生成的优先级与备考建议（不修改硬核验结论）"
+                : "无 Key 模式下由确定性规则模板生成并明确标注"
+            }
+            items={plan?.ai_inferences ?? []}
+            headerClass="border-indigo-200 bg-indigo-50 text-indigo-950"
+            icon={<Sparkles className="h-4 w-4 text-indigo-700" />}
+          />
+
+          <PlanColumn
+            title="待核实项"
+            subtitle="历史批次、原文缺失字段、未知补交规则与条款冲突"
+            items={plan?.items_to_verify ?? []}
+            headerClass="border-amber-200 bg-amber-50 text-amber-950"
+            icon={<HelpCircle className="h-4 w-4 text-amber-700" />}
+          />
+        </div>
+
+        <div className="flex items-center gap-1.5 text-[11px] text-slate-500">
+          <ShieldCheck className="h-3.5 w-3.5 text-sysu-600" />
+          <span>
+            {plan?.disclaimer ??
+              "系统只提供资格核验与决策辅助，不代表学校官方审核结果，不预测最终录取概率。"}
+          </span>
+        </div>
+      </section>
+    </div>
+  );
+}

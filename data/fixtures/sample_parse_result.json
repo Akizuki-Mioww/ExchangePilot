@@ -1,0 +1,169 @@
+{
+  "mode": "CACHED_SAMPLE",
+  "is_live_ai": false,
+  "is_cached_sample": true,
+  "source_label": "预存样例解析结果（演示样例，非实时 AI 抽取）",
+  "message": "已加载明确标注的预存样例解析结果（爱丁堡大学 2026 秋演示通知）。请人工复核高亮的不确定项与冲突说明后，再决定是否加入本次会话比对（不会写入公共项目库）。",
+  "file_name": "sample_notice.txt",
+  "extracted_text_preview": "【演示样例通知 · 非最终官方核验库】关于选拔 2026 年秋季学期赴英国爱丁堡大学校级交换生的通知：面向全校大二、大三本科生，GPA 不低于 3.2/4.0，雅思总分 6.5（单项 5.5），网申截止 2026-03-20，不接受补交语言成绩……",
+  "draft_project": {
+    "project_id": "SESSION-DEMO-EDIN-2026F",
+    "university": "爱丁堡大学（演示样例）",
+    "project_name": "爱丁堡大学 2026 秋季校级交换项目（预存样例解析）",
+    "country_region": "英国",
+    "project_type": "校级",
+    "academic_term": "2026秋",
+    "eligible_students": {
+      "all_colleges": true,
+      "colleges": [],
+      "majors": [],
+      "grades": ["大二", "大三"],
+      "raw_text": "全校全日制在读二、三年级本科生（含岭南学院等各专业学院）"
+    },
+    "gpa_requirement": {
+      "min_gpa": 3.2,
+      "scale": 4.0,
+      "scale_label": "4.0分制",
+      "raw_text": "累计平均学分绩点（GPA）不低于 3.2/4.0"
+    },
+    "language_requirements": [
+      {
+        "test_type": "IELTS",
+        "min_total": 6.5,
+        "min_subscores": {
+          "listening": 5.5,
+          "reading": 5.5,
+          "writing": 5.5,
+          "speaking": 5.5
+        },
+        "raw_text": "雅思总分不低于 6.5，各单项不低于 5.5（附件备注商学院课程可能要求单项 6.0，待核实）"
+      },
+      {
+        "test_type": "TOEFL",
+        "min_total": 92.0,
+        "min_subscores": {
+          "listening": 20.0,
+          "reading": 20.0,
+          "writing": 20.0,
+          "speaking": 20.0
+        },
+        "raw_text": "托福 iBT 总分不低于 92，各单项不低于 20"
+      }
+    ],
+    "application_deadline": "2026-03-20",
+    "language_deadline": "2026-03-20",
+    "required_documents": [
+      "中英文官方成绩单",
+      "有效雅思/托福成绩单",
+      "个人英文陈述（Personal Statement）",
+      "院系推荐表"
+    ],
+    "source_url": "https://jwb.sysu.edu.cn/demo-fixture/2026f-edinburgh-sample",
+    "application_status": "开放",
+    "allow_late_language": "否",
+    "exchange_period": {
+      "start_ym": "2026-09",
+      "end_ym": "2026-12",
+      "raw_text": "2026年9月至2026年12月（2026年秋季一学期）"
+    },
+    "is_historical_batch": "否",
+    "conflict_note": "存在条款补充/潜在冲突：正文规定雅思各单项不低于 5.5，但附件《一览表》第 7 行备注选修商学院课程者外方可能要求单项不低于 6.0，两条证据已并列保留，请人工复核选课范围。",
+    "evidence": {
+      "eligible_students": [
+        {
+          "quote": "面向全校全日制在读二、三年级本科生（含岭南学院等各专业学院），政治思想表现良好。",
+          "location": "正文第1部分第1条",
+          "source_url": "https://jwb.sysu.edu.cn/demo-fixture/2026f-edinburgh-sample",
+          "notice_version": "预存样例通知 v1.0",
+          "is_missing": false,
+          "missing_reason": null,
+          "conflict_flag": false
+        }
+      ],
+      "gpa_requirement": [
+        {
+          "quote": "学业要求：累计平均学分绩点（GPA）不低于 3.2/4.0，无未通过必修课程记录。",
+          "location": "正文第1部分第2条",
+          "source_url": "https://jwb.sysu.edu.cn/demo-fixture/2026f-edinburgh-sample",
+          "notice_version": "预存样例通知 v1.0",
+          "is_missing": false,
+          "missing_reason": null,
+          "conflict_flag": false
+        }
+      ],
+      "language_requirements.ielts": [
+        {
+          "quote": "雅思（学术类）总分不低于 6.5，且听说读写各单项不低于 5.5（或托福 iBT 总分不低于 92，各单项不低于 20）。",
+          "location": "正文第1部分第3条",
+          "source_url": "https://jwb.sysu.edu.cn/demo-fixture/2026f-edinburgh-sample",
+          "notice_version": "预存样例通知 v1.0（正文）",
+          "is_missing": false,
+          "missing_reason": null,
+          "conflict_flag": true
+        },
+        {
+          "quote": "选修商学院（Business School）课程者，外方可能额外要求雅思单项不低于 6.0，请申报前自行核查外方官网最新课程门槛。",
+          "location": "附件《2026秋校级交换院校一览表》第7行备注",
+          "source_url": "https://jwb.sysu.edu.cn/demo-fixture/2026f-edinburgh-sample",
+          "notice_version": "预存样例通知 v1.0（附件一览表）",
+          "is_missing": false,
+          "missing_reason": null,
+          "conflict_flag": true
+        }
+      ],
+      "application_deadline": [
+        {
+          "quote": "校内网申截止时间为 2026 年 3 月 20 日 17:00。",
+          "location": "正文第3部分第1条",
+          "source_url": "https://jwb.sysu.edu.cn/demo-fixture/2026f-edinburgh-sample",
+          "notice_version": "预存样例通知 v1.0",
+          "is_missing": false,
+          "missing_reason": null,
+          "conflict_flag": false
+        }
+      ],
+      "allow_late_language": [
+        {
+          "quote": "报名时须同时提交有效语言成绩单，原则上不接受截止后补交语言成绩。",
+          "location": "正文第3部分第1条",
+          "source_url": "https://jwb.sysu.edu.cn/demo-fixture/2026f-edinburgh-sample",
+          "notice_version": "预存样例通知 v1.0",
+          "is_missing": false,
+          "missing_reason": null,
+          "conflict_flag": false
+        }
+      ],
+      "exchange_period": [
+        {
+          "quote": "交换学习期限为 2026 年 9 月至 2026 年 12 月（2026 年秋季一学期）。",
+          "location": "正文第2部分",
+          "source_url": "https://jwb.sysu.edu.cn/demo-fixture/2026f-edinburgh-sample",
+          "notice_version": "预存样例通知 v1.0",
+          "is_missing": false,
+          "missing_reason": null,
+          "conflict_flag": false
+        }
+      ]
+    },
+    "missing_reasons": {},
+    "verification_status": "AI待复核",
+    "verified_at": null,
+    "is_demo_fixture": true,
+    "is_session_only": true
+  },
+  "uncertain_fields": [
+    {
+      "field_path": "language_requirements.ielts",
+      "reason": "正文要求雅思各单项 ≥ 5.5，但附件备注选修商学院课程可能要求单项 ≥ 6.0，已并列保留两条证据，需人工核对是否选修商科课程。",
+      "severity": "HIGH"
+    },
+    {
+      "field_path": "required_documents",
+      "reason": "请确认“无未通过必修课程记录”是否需要教务系统额外证明。",
+      "severity": "MEDIUM"
+    }
+  ],
+  "warnings": [
+    "本结果为明确标注的预存样例解析结果，仅用于无 API Key / 离线演示；复核确认后仅加入本次会话比对，不会写入公共数据库。"
+  ]
+}

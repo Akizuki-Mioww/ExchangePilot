@@ -1,0 +1,386 @@
+[
+  {
+    "project_id": "DEMO-SYSU-2026F-01",
+    "university": "新加坡国立大学（演示样例）",
+    "project_name": "新加坡国立大学 2026 秋季校级本科交换项目（演示样例）",
+    "country_region": "新加坡",
+    "project_type": "校级",
+    "academic_term": "2026秋",
+    "eligible_students": {
+      "all_colleges": true,
+      "colleges": [],
+      "majors": [],
+      "grades": ["大二", "大三"],
+      "raw_text": "全校全日制在读大二、大三本科生（不限学院，具体以选课匹配为准）"
+    },
+    "gpa_requirement": {
+      "min_gpa": 3.3,
+      "scale": 4.0,
+      "scale_label": "4.0分制",
+      "raw_text": "累计平均学分绩点（GPA）不低于 3.3/4.0"
+    },
+    "language_requirements": [
+      {
+        "test_type": "IELTS",
+        "min_total": 6.5,
+        "min_subscores": {
+          "writing": 6.0
+        },
+        "raw_text": "雅思学术类总分不低于 6.5，且写作单项不低于 6.0"
+      },
+      {
+        "test_type": "TOEFL",
+        "min_total": 90.0,
+        "min_subscores": {
+          "writing": 22.0
+        },
+        "raw_text": "或托福 iBT 总分不低于 90（写作单项不低于 22）"
+      }
+    ],
+    "application_deadline": "2026-03-25",
+    "language_deadline": "2026-04-10",
+    "required_documents": [
+      "中英文官方成绩单",
+      "有效雅思或托福成绩单",
+      "个人英文学习计划（Study Plan）",
+      "院系推荐意见表"
+    ],
+    "source_url": "https://jwb.sysu.edu.cn/demo-fixture/2026f-nus-exchange",
+    "application_status": "开放",
+    "allow_late_language": "是",
+    "exchange_period": {
+      "start_ym": "2026-08",
+      "end_ym": "2026-12",
+      "raw_text": "2026年8月至2026年12月（一学期）"
+    },
+    "is_historical_batch": "否",
+    "conflict_note": null,
+    "evidence": {
+      "eligible_students": [
+        {
+          "quote": "选拔对象为我校全日制在读二、三年级本科生，各学院符合条件者均可申报。",
+          "location": "正文第1段",
+          "source_url": "https://jwb.sysu.edu.cn/demo-fixture/2026f-nus-exchange",
+          "notice_version": "演示样例 v1.0（非最终核验库）",
+          "is_missing": false,
+          "missing_reason": null,
+          "conflict_flag": false
+        }
+      ],
+      "gpa_requirement": [
+        {
+          "quote": "学习成绩优良，累计平均学分绩点（GPA）不低于 3.3/4.0。",
+          "location": "正文第2段第1条",
+          "source_url": "https://jwb.sysu.edu.cn/demo-fixture/2026f-nus-exchange",
+          "notice_version": "演示样例 v1.0（非最终核验库）",
+          "is_missing": false,
+          "missing_reason": null,
+          "conflict_flag": false
+        }
+      ],
+      "language_requirements.ielts": [
+        {
+          "quote": "英语能力需达到雅思（学术类）总分 6.5 及以上，或托福 iBT 总分 90 及以上。",
+          "location": "正文第2段第2条",
+          "source_url": "https://jwb.sysu.edu.cn/demo-fixture/2026f-nus-exchange",
+          "notice_version": "演示样例 v1.0（非最终核验库）",
+          "is_missing": false,
+          "missing_reason": null,
+          "conflict_flag": false
+        }
+      ],
+      "language_requirements.ielts.writing": [
+        {
+          "quote": "其中雅思写作单项须不低于 6.0，托福写作单项须不低于 22。",
+          "location": "附件1《项目一览表》第3行备注列",
+          "source_url": "https://jwb.sysu.edu.cn/demo-fixture/2026f-nus-exchange",
+          "notice_version": "演示样例 v1.0 / 附件1（非最终核验库）",
+          "is_missing": false,
+          "missing_reason": null,
+          "conflict_flag": false
+        }
+      ],
+      "application_deadline": [
+        {
+          "quote": "校内网申截止时间为 2026 年 3 月 25 日 17:00，逾期不予补报。",
+          "location": "正文第4段",
+          "source_url": "https://jwb.sysu.edu.cn/demo-fixture/2026f-nus-exchange",
+          "notice_version": "演示样例 v1.0（非最终核验库）",
+          "is_missing": false,
+          "missing_reason": null,
+          "conflict_flag": false
+        }
+      ],
+      "allow_late_language": [
+        {
+          "quote": "报名时暂未出分者可先上传准考证，须于 2026 年 4 月 10 日前补交合格语言成绩单。",
+          "location": "正文第4段备注",
+          "source_url": "https://jwb.sysu.edu.cn/demo-fixture/2026f-nus-exchange",
+          "notice_version": "演示样例 v1.0（非最终核验库）",
+          "is_missing": false,
+          "missing_reason": null,
+          "conflict_flag": false
+        }
+      ],
+      "exchange_period": [
+        {
+          "quote": "派出交换时间预计为 2026 年 8 月至 2026 年 12 月。",
+          "location": "附件1《项目一览表》第3行",
+          "source_url": "https://jwb.sysu.edu.cn/demo-fixture/2026f-nus-exchange",
+          "notice_version": "演示样例 v1.0 / 附件1（非最终核验库）",
+          "is_missing": false,
+          "missing_reason": null,
+          "conflict_flag": false
+        }
+      ]
+    },
+    "missing_reasons": {},
+    "verification_status": "演示样例（非最终核验库）",
+    "verified_at": "2026-12-04T20:00:00+08:00",
+    "is_demo_fixture": true,
+    "is_session_only": false
+  },
+  {
+    "project_id": "DEMO-SYSU-2025F-02",
+    "university": "慕尼黑大学（演示样例）",
+    "project_name": "慕尼黑大学经管类院级交换项目（2025秋历史批次样例）",
+    "country_region": "德国（欧洲）",
+    "project_type": "院级",
+    "academic_term": "2025秋",
+    "eligible_students": {
+      "all_colleges": false,
+      "colleges": ["岭南学院"],
+      "majors": ["金融学", "经济学", "财政学"],
+      "grades": ["大二", "大三"],
+      "raw_text": "面向岭南学院大二、大三本科生（金融学、经济学、财政学专业优先）"
+    },
+    "gpa_requirement": {
+      "min_gpa": 3.0,
+      "scale": 4.0,
+      "scale_label": "4.0分制",
+      "raw_text": "在校累计 GPA 不低于 3.0（4.0 分制）"
+    },
+    "language_requirements": null,
+    "application_deadline": "2025-03-15",
+    "language_deadline": null,
+    "required_documents": [
+      "中英文成绩单",
+      "院级交换申请表",
+      "英文简历（CV）"
+    ],
+    "source_url": "https://lingnan.sysu.edu.cn/demo-fixture/2025f-lmu-exchange",
+    "application_status": "状态待核实",
+    "allow_late_language": "未知",
+    "exchange_period": {
+      "start_ym": "2025-10",
+      "end_ym": "2026-02",
+      "raw_text": "2025年10月至2026年2月（2025冬季学期）"
+    },
+    "is_historical_batch": "是",
+    "conflict_note": "当前收录记录来自 2025 秋历史批次通知，2026 秋新一轮简章与开放状态尚未确认，且原文未写明具体语言考试分数线。",
+    "evidence": {
+      "eligible_students": [
+        {
+          "quote": "本项目面向岭南学院二、三年级本科生（金融学、经济学、财政学）。",
+          "location": "正文第1段",
+          "source_url": "https://lingnan.sysu.edu.cn/demo-fixture/2025f-lmu-exchange",
+          "notice_version": "2025秋历史批次样例 v1.0（非最终核验库）",
+          "is_missing": false,
+          "missing_reason": null,
+          "conflict_flag": false
+        }
+      ],
+      "gpa_requirement": [
+        {
+          "quote": "申请者 GPA 原则上不低于 3.0（按学校 4.0 分制计算）。",
+          "location": "正文第2段",
+          "source_url": "https://lingnan.sysu.edu.cn/demo-fixture/2025f-lmu-exchange",
+          "notice_version": "2025秋历史批次样例 v1.0（非最终核验库）",
+          "is_missing": false,
+          "missing_reason": null,
+          "conflict_flag": false
+        }
+      ],
+      "language_requirements": [
+        {
+          "quote": null,
+          "location": "全文检索未发现明确分数线",
+          "source_url": "https://lingnan.sysu.edu.cn/demo-fixture/2025f-lmu-exchange",
+          "notice_version": "2025秋历史批次样例 v1.0（非最终核验库）",
+          "is_missing": true,
+          "missing_reason": "原文未提及具体语言考试类型与最低分要求，仅提示需具备全英文授课听课能力，请核查最新简章或外方官网。",
+          "conflict_flag": false
+        }
+      ],
+      "is_historical_batch": [
+        {
+          "quote": "关于选拔 2025 年秋季学期赴德国慕尼黑大学交换生的通知（发布时间：2025年2月）。",
+          "location": "通知标题与落款",
+          "source_url": "https://lingnan.sysu.edu.cn/demo-fixture/2025f-lmu-exchange",
+          "notice_version": "2025秋历史批次样例 v1.0（非最终核验库）",
+          "is_missing": false,
+          "missing_reason": null,
+          "conflict_flag": false
+        }
+      ],
+      "application_deadline": [
+        {
+          "quote": "请于 2025 年 3 月 15 日前提交院级申请材料。",
+          "location": "正文第4段",
+          "source_url": "https://lingnan.sysu.edu.cn/demo-fixture/2025f-lmu-exchange",
+          "notice_version": "2025秋历史批次样例 v1.0（非最终核验库）",
+          "is_missing": false,
+          "missing_reason": null,
+          "conflict_flag": false
+        }
+      ],
+      "exchange_period": [
+        {
+          "quote": "派出交流期限为 2025 年 10 月至 2026 年 2 月（2025 冬季学期）。",
+          "location": "正文第3段",
+          "source_url": "https://lingnan.sysu.edu.cn/demo-fixture/2025f-lmu-exchange",
+          "notice_version": "2025秋历史批次样例 v1.0（非最终核验库）",
+          "is_missing": false,
+          "missing_reason": null,
+          "conflict_flag": false
+        }
+      ]
+    },
+    "missing_reasons": {
+      "language_requirements": "原文未提及具体语言考试类型与最低分要求，请核查最新简章或外方官网。",
+      "language_deadline": "原文未提及语言成绩补交截止时间。",
+      "allow_late_language": "原文未提及是否允许补交语言成绩。"
+    },
+    "verification_status": "演示样例（非最终核验库）",
+    "verified_at": "2026-12-04T20:00:00+08:00",
+    "is_demo_fixture": true,
+    "is_session_only": false
+  },
+  {
+    "project_id": "DEMO-SYSU-2026F-03",
+    "university": "苏黎世联邦理工学院（演示样例）",
+    "project_name": "苏黎世联邦理工学院计算机类院级交换项目（演示样例）",
+    "country_region": "瑞士（欧洲）",
+    "project_type": "院级",
+    "academic_term": "2026秋",
+    "eligible_students": {
+      "all_colleges": false,
+      "colleges": ["计算机学院"],
+      "majors": ["计算机科学与技术", "信息安全"],
+      "grades": ["大三"],
+      "raw_text": "仅限计算机学院在读大三本科生申请"
+    },
+    "gpa_requirement": {
+      "min_gpa": 3.5,
+      "scale": 4.0,
+      "scale_label": "4.0分制",
+      "raw_text": "累计 GPA 须达到 3.5/4.0 及以上"
+    },
+    "language_requirements": [
+      {
+        "test_type": "IELTS",
+        "min_total": 6.5,
+        "min_subscores": {
+          "listening": 6.0,
+          "reading": 6.0,
+          "writing": 6.0,
+          "speaking": 6.0
+        },
+        "raw_text": "雅思总分不低于 6.5，且听说读写各项均不低于 6.0"
+      }
+    ],
+    "application_deadline": "2026-03-10",
+    "language_deadline": null,
+    "required_documents": [
+      "中英文成绩单",
+      "有效语言成绩单",
+      "专业课教师推荐信（1封）"
+    ],
+    "source_url": "https://cse.sysu.edu.cn/demo-fixture/2026f-eth-exchange",
+    "application_status": "开放",
+    "allow_late_language": "未知",
+    "exchange_period": {
+      "start_ym": "2026-09",
+      "end_ym": "2027-01",
+      "raw_text": "2026年9月至2027年1月"
+    },
+    "is_historical_batch": "否",
+    "conflict_note": "通知原文未说明是否允许在网申截止日后补交语言成绩，若出分晚于 2026-03-10 需向院外事秘书确认。",
+    "evidence": {
+      "eligible_students": [
+        {
+          "quote": "本项目为院级对口协议项目，仅限计算机学院大三本科生报名。",
+          "location": "正文第1段",
+          "source_url": "https://cse.sysu.edu.cn/demo-fixture/2026f-eth-exchange",
+          "notice_version": "演示样例 v1.0（非最终核验库）",
+          "is_missing": false,
+          "missing_reason": null,
+          "conflict_flag": false
+        }
+      ],
+      "gpa_requirement": [
+        {
+          "quote": "学业成绩要求：GPA 不低于 3.5/4.0。",
+          "location": "正文第2段第1条",
+          "source_url": "https://cse.sysu.edu.cn/demo-fixture/2026f-eth-exchange",
+          "notice_version": "演示样例 v1.0（非最终核验库）",
+          "is_missing": false,
+          "missing_reason": null,
+          "conflict_flag": false
+        }
+      ],
+      "language_requirements.ielts": [
+        {
+          "quote": "申请者须提供有效雅思成绩，总分 6.5 及以上且各单项不低于 6.0。",
+          "location": "正文第2段第2条",
+          "source_url": "https://cse.sysu.edu.cn/demo-fixture/2026f-eth-exchange",
+          "notice_version": "演示样例 v1.0（非最终核验库）",
+          "is_missing": false,
+          "missing_reason": null,
+          "conflict_flag": false
+        }
+      ],
+      "application_deadline": [
+        {
+          "quote": "院内报名截止时间为 2026 年 3 月 10 日 17:00。",
+          "location": "正文第3段",
+          "source_url": "https://cse.sysu.edu.cn/demo-fixture/2026f-eth-exchange",
+          "notice_version": "演示样例 v1.0（非最终核验库）",
+          "is_missing": false,
+          "missing_reason": null,
+          "conflict_flag": false
+        }
+      ],
+      "allow_late_language": [
+        {
+          "quote": null,
+          "location": "正文与附件均未提及语言成绩补交政策",
+          "source_url": "https://cse.sysu.edu.cn/demo-fixture/2026f-eth-exchange",
+          "notice_version": "演示样例 v1.0（非最终核验库）",
+          "is_missing": true,
+          "missing_reason": "原文未提及是否允许补交语言成绩，按“未知”处理并提示人工核实。",
+          "conflict_flag": false
+        }
+      ],
+      "exchange_period": [
+        {
+          "quote": "交换学习时间为 2026 年 9 月至 2027 年 1 月。",
+          "location": "附件表第1行",
+          "source_url": "https://cse.sysu.edu.cn/demo-fixture/2026f-eth-exchange",
+          "notice_version": "演示样例 v1.0 / 附件表（非最终核验库）",
+          "is_missing": false,
+          "missing_reason": null,
+          "conflict_flag": false
+        }
+      ]
+    },
+    "missing_reasons": {
+      "allow_late_language": "原文未提及是否允许补交语言成绩。",
+      "language_deadline": "原文未提及语言成绩补交截止时间。"
+    },
+    "verification_status": "演示样例（非最终核验库）",
+    "verified_at": "2026-12-04T20:00:00+08:00",
+    "is_demo_fixture": true,
+    "is_session_only": false
+  }
+]

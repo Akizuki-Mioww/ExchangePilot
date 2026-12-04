@@ -1,0 +1,30 @@
+{
+  "college": "岭南学院",
+  "major": "金融学",
+  "enrollment_year": 2024,
+  "grade": "大二",
+  "gpa": 3.2,
+  "gpa_scale": 4.0,
+  "language_scores": [
+    {
+      "test_type": "IELTS",
+      "total_score": 6.0,
+      "subscores": {
+        "listening": 6.0,
+        "reading": 6.5,
+        "writing": 5.5,
+        "speaking": 6.0
+      },
+      "score_valid_until": "2027-08-31",
+      "is_estimated": false
+    }
+  ],
+  "expected_exam_date": "2026-03-14",
+  "expected_score_release_date": "2026-03-28",
+  "target_term": "2026秋",
+  "preferred_regions": [
+    "新加坡",
+    "英国",
+    "欧洲"
+  ]
+}
