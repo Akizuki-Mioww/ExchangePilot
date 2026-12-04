@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from pathlib import Path
+
 from fastapi import APIRouter, HTTPException, Request, UploadFile
 
 from backend.ai import extract_notice, verify_project_evidence
@@ -16,6 +18,19 @@ from backend.schemas import (
 
 router = APIRouter(prefix="/api", tags=["parse-and-evidence"])
 
+# Explicit upload suffix allowlist aligned with backend/ai/document_parser.py and frontend NoticeParserView
+ALLOWED_UPLOAD_EXTENSIONS: tuple[str, ...] = (
+    ".pdf",
+    ".docx",
+    ".xlsx",
+    ".txt",
+    ".png",
+    ".jpg",
+    ".jpeg",
+    ".webp",
+)
+_ALLOWED_UPLOAD_EXTENSION_SET: frozenset[str] = frozenset(ALLOWED_UPLOAD_EXTENSIONS)
+
 
 def _to_bool(value: object) -> bool:
     if isinstance(value, bool):
@@ -25,13 +40,49 @@ def _to_bool(value: object) -> bool:
     return str(value).strip().lower() in ("true", "1", "yes", "on")
 
 
+def _validate_upload_extension(file_name: str) -> ParseNoticeResponse | None:
+    """Validate uploaded file suffix against ALLOWED_UPLOAD_EXTENSIONS."""
+    suffix = Path(file_name).suffix.lower()
+    if suffix in _ALLOWED_UPLOAD_EXTENSION_SET:
+        return None
+
+    if suffix == ".xls":
+        warning = "暂不支持旧版 .xls 格式，请另存为 .xlsx 后重新上传"
+        return ParseNoticeResponse(
+            mode="DOCUMENT_ERROR",
+            is_live_ai=False,
+            is_cached_sample=False,
+            source_label="不支持的文件格式（需转换格式）",
+            message=warning,
+            file_name=file_name,
+            draft_project=None,
+            needs_manual_review=True,
+            warnings=[warning],
+        )
+
+    allowed_display = "、".join(ALLOWED_UPLOAD_EXTENSIONS)
+    warning = f"暂不支持的文件格式「{suffix or '无后缀'}」，仅允许上传：{allowed_display}。"
+    return ParseNoticeResponse(
+        mode="DOCUMENT_ERROR",
+        is_live_ai=False,
+        is_cached_sample=False,
+        source_label="不支持的文件格式",
+        message=warning,
+        file_name=file_name,
+        draft_project=None,
+        needs_manual_review=True,
+        warnings=[warning],
+    )
+
+
 @router.post("/parse-notice", response_model=ParseNoticeResponse)
 async def parse_notice(request: Request) -> ParseNoticeResponse:
-    """Parse an uploaded PDF/Word/text notice or load explicitly labeled cached sample.
+    """Parse an uploaded PDF/Word/Excel/Image/text notice or load explicitly labeled cached sample.
 
     Supports both:
     - multipart/form-data (file upload + optional form fields)
     - application/json (ParseNoticeRequest)
+    Allowed upload suffixes: .pdf, .docx, .xlsx, .txt, .png, .jpg, .jpeg, .webp.
     Runtime API key may be passed via body/form field or X-LLM-API-Key header
     and is never logged or persisted.
     """
@@ -43,11 +94,19 @@ async def parse_notice(request: Request) -> ParseNoticeResponse:
     if "multipart/form-data" in content_type:
         form = await request.form()
         upload = form.get("file")
+        use_cached_sample = _to_bool(form.get("use_cached_sample"))
+
         file_name: str | None = None
         file_bytes: bytes | None = None
         if isinstance(upload, UploadFile) or hasattr(upload, "read"):
-            file_name = getattr(upload, "filename", None) or "uploaded_notice"
+            raw_filename = getattr(upload, "filename", None)
             file_bytes = await upload.read()
+            if raw_filename and (file_bytes or not use_cached_sample):
+                file_name = str(raw_filename)
+                if not use_cached_sample:
+                    rejection = _validate_upload_extension(file_name)
+                    if rejection is not None:
+                        return rejection
             if not file_bytes:
                 file_bytes = None
 
@@ -55,7 +114,6 @@ async def parse_notice(request: Request) -> ParseNoticeResponse:
         raw_text = str(raw_text_val) if raw_text_val is not None and str(raw_text_val).strip() else None
         source_url = str(form.get("source_url")) if form.get("source_url") else None
         notice_version = str(form.get("notice_version")) if form.get("notice_version") else None
-        use_cached_sample = _to_bool(form.get("use_cached_sample"))
         runtime_api_key = (
             str(form.get("runtime_api_key")) if form.get("runtime_api_key") else header_api_key
         )

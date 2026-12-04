@@ -52,10 +52,10 @@
   ```
 
 ### 2.2 `POST /api/parse-notice`（对应 `parse_notice`）
-解析用户上传的 PDF/Word/纯文本通知，或在无 Key 模式下按需加载明确标注的预存样例解析结果。
+解析用户上传的 PDF/Word/Excel/图片/纯文本通知，或在无 Key 模式下按需加载明确标注的预存样例解析结果。
 
 - **请求方式 A（`multipart/form-data`）**：
-  - `file`：上传文件（`.pdf` / `.docx` / `.txt`）
+  - `file`：上传文件（放行白名单：`.pdf` / `.docx` / `.xlsx` / `.txt` / `.png` / `.jpg` / `.jpeg` / `.webp`）
   - `raw_text`：可选纯文本
   - `source_url`、`notice_version`：可选来源元数据
   - `use_cached_sample`：`"true"` / `"false"`
@@ -72,8 +72,9 @@
   - `mode`：`"LIVE_AI"` | `"CACHED_SAMPLE"` | `"UNAVAILABLE_NO_KEY"` | `"DOCUMENT_ERROR"`
   - `is_live_ai`、`is_cached_sample`、`source_label`、`message`
   - `draft_project`：`ProjectRecord | null`（无 Key 实时解析时固定为 `null`，绝不伪造）
+  - `needs_manual_review`：`boolean`（图片/扫描件视觉识别、解析异常或硬性条件未命中原文证据时强制为 `true`）
   - `uncertain_fields`：`UncertainFieldItem[]`（高亮不确定项与冲突条款）
-  - `warnings`：`string[]`
+  - `warnings`：`string[]`（透传文档解析与证据回查预警提示）
 
 ### 2.3 `POST /api/check-eligibility`（对应 `check_eligibility`）
 执行确定性硬性条件核验，返回四态结果、逐维度缺口和关联字段级原文证据。
