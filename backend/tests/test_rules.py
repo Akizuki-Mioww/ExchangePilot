@@ -792,3 +792,47 @@ def test_what_if_cet6_alias_creates_canonical_score_and_marks_eligible() -> None
         score.test_type == "CET-6" for score in simulation.simulated_profile.language_scores
     )
     assert project.project_id in simulation.newly_eligible_ids
+
+
+def test_jlpt_chinese_alias_satisfies_jlpt_requirement() -> None:
+    """JLPT 要求应能识别“日语能力考”中文别名成绩。"""
+    project = _project_copy(0)
+    project.language_requirements = [LanguageOption(test_type="JLPT", min_total=100.0)]
+    profile = _eligible_nus_profile()
+    profile.language_scores = [LanguageScore(test_type="日语能力考", total_score=120.0)]
+
+    check = _check(evaluate_project(profile, project), "language_requirements")
+    assert check.status == EligibilityStatus.ELIGIBLE
+    assert "JLPT" in check.reason
+
+
+def test_topik_chinese_alias_satisfies_topik_requirement() -> None:
+    """TOPIK 要求应能识别“韩语能力考/韩国语能力考试”中文别名成绩。"""
+    project = _project_copy(0)
+    project.language_requirements = [LanguageOption(test_type="TOPIK", min_total=5.0)]
+    profile = _eligible_nus_profile()
+    profile.language_scores = [LanguageScore(test_type="韩语能力考", total_score=6.0)]
+
+    check = _check(evaluate_project(profile, project), "language_requirements")
+    assert check.status == EligibilityStatus.ELIGIBLE
+    assert "TOPIK" in check.reason
+
+
+def test_jlpt_and_topik_do_not_cross_match() -> None:
+    """JLPT 与 TOPIK 别名必须彼此隔离，也不得误命中其他证书。"""
+    jlpt_project = _project_copy(0)
+    jlpt_project.language_requirements = [LanguageOption(test_type="JLPT", min_total=100.0)]
+    profile = _eligible_nus_profile()
+    profile.language_scores = [LanguageScore(test_type="韩语能力考", total_score=6.0)]
+
+    jlpt_check = _check(evaluate_project(profile, jlpt_project), "language_requirements")
+    assert jlpt_check.status == EligibilityStatus.NOT_ELIGIBLE
+    assert "未录入 JLPT" in jlpt_check.reason
+
+    topik_project = _project_copy(0)
+    topik_project.language_requirements = [LanguageOption(test_type="TOPIK", min_total=5.0)]
+    profile.language_scores = [LanguageScore(test_type="日语能力考", total_score=120.0)]
+
+    topik_check = _check(evaluate_project(profile, topik_project), "language_requirements")
+    assert topik_check.status == EligibilityStatus.NOT_ELIGIBLE
+    assert "未录入 TOPIK" in topik_check.reason

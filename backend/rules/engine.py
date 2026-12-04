@@ -40,6 +40,8 @@ TEST_TYPE_ALIASES: dict[str, tuple[str, ...]] = {
     "CET-6": ("cet6", "六级", "大学英语六级", "英语六级", "大学英语六级考试", "英语六级考试", "cet6级"),
     "TEM-4": ("tem4", "专四", "英语专业四级", "专业四级", "tem4级"),
     "DUOLINGO": ("duolingo", "多邻国", "多邻国英语测试", "duolingoenglishtest", "det"),
+    "JLPT": ("jlpt", "日语能力考"),
+    "TOPIK": ("topik", "韩语能力考", "韩国语能力考试"),
 }
 
 _TEST_TYPE_LOOKUP: dict[str, str] = {
