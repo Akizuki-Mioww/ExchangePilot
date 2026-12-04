@@ -54,6 +54,15 @@ def _format_ym(month_idx: int) -> str:
     return f"{year:04d}-{month:02d}"
 
 
+def _date_from_month_index(month_idx: int) -> date:
+    """Convert a monotonic YYYY-MM index back to the first day of that month."""
+    return date(month_idx // 12, (month_idx % 12) + 1, 1)
+
+
+SCORE_EXPIRY_WARNING_DAYS = 30
+CLOSE_DEADLINE_DAYS = 7
+
+
 def _event_sort_key(event: TimelineEvent) -> str:
     # Normalize YYYY-MM to YYYY-MM-01 for deterministic chronological sorting
     if len(event.date) == 7:
@@ -64,11 +73,18 @@ def _event_sort_key(event: TimelineEvent) -> str:
 def analyze_timeline(
     profile: StudentProfile,
     projects: list[ProjectRecord],
+    reference_date: date | None = None,
 ) -> CheckTimelineResponse:
-    """Generate chronological events and detect date/term conflicts."""
+    """Generate chronological events and detect date/term conflicts.
+
+    ``reference_date`` defaults to today and is used only for deterministic
+    "already expired / already ended" checks; tests can pin it.
+    """
     events: list[TimelineEvent] = []
     conflicts: list[TimelineConflict] = []
     project_timelines: list[ProjectTimelineSummary] = []
+    ref_date = reference_date or date.today()
+    ref_month = ref_date.year * 12 + (ref_date.month - 1)
 
     exam_date = _parse_iso_date(profile.expected_exam_date)
     release_date = _parse_iso_date(profile.expected_score_release_date)
@@ -116,12 +132,53 @@ def analyze_timeline(
                     note="须确保在项目要求的时间节点内保持有效。",
                 )
             )
+            if expiry < ref_date:
+                conflicts.append(
+                    TimelineConflict(
+                        conflict_id=f"score-already-expired-{idx}-{score.test_type}",
+                        conflict_type="SCORE_EXPIRED",
+                        severity=RiskLevel.HIGH,
+                        project_ids=[],
+                        title=f"已有 {score.test_type} 成绩已过期",
+                        detail=(
+                            f"该成绩有效期至 {expiry.isoformat()}，早于当前参考日期 "
+                            f"{ref_date.isoformat()}，不能用于新的申请。"
+                        ),
+                        needs_verification=False,
+                        evidence_keys=[],
+                    )
+                )
+        else:
+            raw_valid_until = (score.score_valid_until or "").strip()
+            detail = (
+                "原文未填写成绩有效期，无法校验成绩在项目截止日/派出日是否仍有效。"
+                if not raw_valid_until
+                else "成绩有效期格式不合法（需为 YYYY-MM-DD），无法自动校验。"
+            )
+            conflicts.append(
+                TimelineConflict(
+                    conflict_id=f"missing-score-expiry-{idx}-{score.test_type}",
+                    conflict_type="MISSING_DATE",
+                    severity=RiskLevel.MEDIUM,
+                    project_ids=[],
+                    title=f"已有 {score.test_type} 成绩有效期未知",
+                    detail=detail,
+                    needs_verification=True,
+                    evidence_keys=[],
+                )
+            )
 
     parsed_periods: list[tuple[ProjectRecord, int, int]] = []
+    preference_facts: list[
+        tuple[ProjectRecord, date | None, date | None, int | None, int | None]
+    ] = []
 
     for proj in projects:
         app_dl = _parse_iso_date(proj.application_deadline)
         lang_dl = _parse_iso_date(proj.language_deadline)
+        period = proj.exchange_period
+        start_idx = _parse_ym(period.start_ym) if period else None
+        end_idx = _parse_ym(period.end_ym) if period else None
         proj_risk = RiskLevel.LOW
         risk_notes: list[str] = []
 
@@ -165,6 +222,32 @@ def analyze_timeline(
                     title=f"{proj.university} 语言成绩提交/补交截止",
                     risk_level=RiskLevel.LOW,
                     note=f"允许补交：{proj.allow_late_language.value}",
+                )
+            )
+
+        if (
+            app_dl
+            and lang_dl
+            and lang_dl < app_dl
+            and proj.is_historical_batch != TriState.YES
+        ):
+            if proj_risk == RiskLevel.LOW:
+                proj_risk = RiskLevel.MEDIUM
+            msg = (
+                f"语言成绩补交截止日（{lang_dl.isoformat()}）早于网申截止日"
+                f"（{app_dl.isoformat()}），日期顺序异常，请核对原始通知。"
+            )
+            risk_notes.append(msg)
+            conflicts.append(
+                TimelineConflict(
+                    conflict_id=f"deadline-order-{proj.project_id}",
+                    conflict_type="TIGHT_DEADLINE",
+                    severity=RiskLevel.MEDIUM,
+                    project_ids=[proj.project_id],
+                    title=f"{proj.university}：语言补交截止日早于网申截止日",
+                    detail=msg,
+                    needs_verification=True,
+                    evidence_keys=["application_deadline", "language_deadline"],
                 )
             )
 
@@ -279,34 +362,92 @@ def analyze_timeline(
                         )
                     )
 
-        # Check existing score validity against project deadline
-        if app_dl and proj.is_historical_batch != TriState.YES:
+        # Check existing score validity against every actionable time node
+        if proj.is_historical_batch != TriState.YES:
+            period_start_date = (
+                _date_from_month_index(start_idx) if start_idx is not None else None
+            )
             for score in profile.language_scores:
                 expiry = _parse_iso_date(score.score_valid_until)
-                if expiry and expiry < app_dl:
+                # Missing / already-expired scores are reported once at profile level.
+                if expiry is None or expiry < ref_date:
+                    continue
+
+                targets: list[tuple[str, date]] = []
+                if app_dl:
+                    targets.append(("报名截止日", app_dl))
+                if lang_dl and (app_dl is None or lang_dl > app_dl):
+                    targets.append(("语言成绩补交截止日", lang_dl))
+                if period_start_date is not None:
+                    targets.append(("派出开始日", period_start_date))
+                if not targets:
+                    continue
+
+                failures = [(label, target) for label, target in targets if expiry < target]
+                if failures:
                     proj_risk = RiskLevel.HIGH
+                    failure_desc = "；".join(
+                        f"早于{label}（{target.isoformat()}）" for label, target in failures
+                    )
                     msg = (
                         f"已有 {score.test_type} 成绩有效期至 {expiry.isoformat()}，"
-                        f"早于该项目报名截止日（{app_dl.isoformat()}），可能无法用于本次申报。"
+                        f"{failure_desc}，可能无法用于本次申报。"
                     )
                     risk_notes.append(msg)
                     conflicts.append(
                         TimelineConflict(
-                            conflict_id=f"score-expired-{proj.project_id}-{score.test_type}",
+                            conflict_id=(
+                                f"score-expired-{proj.project_id}-"
+                                f"{score.test_type}-{expiry.isoformat()}"
+                            ),
                             conflict_type="SCORE_EXPIRED",
                             severity=RiskLevel.HIGH,
                             project_ids=[proj.project_id],
-                            title=f"{proj.university}：已有 {score.test_type} 成绩将在截止前过期",
+                            title=f"{proj.university}：已有 {score.test_type} 成绩将在申报节点前过期",
                             detail=msg,
                             needs_verification=False,
-                            evidence_keys=["application_deadline"],
+                            evidence_keys=[
+                                "application_deadline",
+                                "language_deadline",
+                                "exchange_period",
+                            ],
                         )
                     )
+                else:
+                    margin, nearest_label, nearest_target = min(
+                        ((expiry - target).days, label, target)
+                        for label, target in targets
+                    )
+                    if margin <= SCORE_EXPIRY_WARNING_DAYS:
+                        if proj_risk == RiskLevel.LOW:
+                            proj_risk = RiskLevel.MEDIUM
+                        msg = (
+                            f"已有 {score.test_type} 成绩有效期至 {expiry.isoformat()}，"
+                            f"距{nearest_label}（{nearest_target.isoformat()}）仅余 {margin} 天，"
+                            "如遇成绩复核或递送延迟可能过期。"
+                        )
+                        risk_notes.append(msg)
+                        conflicts.append(
+                            TimelineConflict(
+                                conflict_id=(
+                                    f"score-expiring-{proj.project_id}-"
+                                    f"{score.test_type}-{expiry.isoformat()}"
+                                ),
+                                conflict_type="TIGHT_DEADLINE",
+                                severity=RiskLevel.MEDIUM,
+                                project_ids=[proj.project_id],
+                                title=f"{proj.university}：已有 {score.test_type} 成绩临近过期",
+                                detail=msg,
+                                needs_verification=False,
+                                evidence_keys=[
+                                    "application_deadline",
+                                    "language_deadline",
+                                    "exchange_period",
+                                ],
+                            )
+                        )
 
-        # Collect exchange period for overlap detection
-        period = proj.exchange_period
-        start_idx = _parse_ym(period.start_ym) if period else None
-        end_idx = _parse_ym(period.end_ym) if period else None
+        # Exchange period events and legality checks
         if period and period.start_ym and start_idx is not None:
             events.append(
                 TimelineEvent(
@@ -334,22 +475,112 @@ def analyze_timeline(
                 )
             )
 
-        if start_idx is not None and end_idx is not None and start_idx <= end_idx:
-            if proj.is_historical_batch != TriState.YES:
-                parsed_periods.append((proj, start_idx, end_idx))
-        elif proj.is_historical_batch != TriState.YES:
-            conflicts.append(
-                TimelineConflict(
-                    conflict_id=f"missing-period-{proj.project_id}",
-                    conflict_type="MISSING_DATE",
-                    severity=RiskLevel.LOW,
-                    project_ids=[proj.project_id],
-                    title=f"{proj.university}：交换起止年月缺失",
-                    detail="原文未完整提供交换起止年月，程序不强行判断学期重叠，请人工核实。",
-                    needs_verification=True,
-                    evidence_keys=["exchange_period"],
+        if proj.is_historical_batch != TriState.YES:
+            if start_idx is not None and end_idx is not None:
+                if start_idx > end_idx:
+                    proj_risk = RiskLevel.HIGH
+                    msg = (
+                        f"交换起止年月不合法：开始 {period.start_ym} 晚于结束 "
+                        f"{period.end_ym}，请核对原始通知后人工修正。"
+                    )
+                    risk_notes.append(msg)
+                    conflicts.append(
+                        TimelineConflict(
+                            conflict_id=f"invalid-exchange-period-{proj.project_id}",
+                            conflict_type="MISSING_DATE",
+                            severity=RiskLevel.HIGH,
+                            project_ids=[proj.project_id],
+                            title=f"{proj.university}：交换起止年月顺序异常",
+                            detail=msg,
+                            needs_verification=True,
+                            evidence_keys=["exchange_period"],
+                        )
+                    )
+                else:
+                    parsed_periods.append((proj, start_idx, end_idx))
+                    start_date = _date_from_month_index(start_idx)
+                    if app_dl and start_date <= app_dl:
+                        proj_risk = RiskLevel.HIGH
+                        msg = (
+                            f"派出日期合法性异常：交换开始（{start_date.isoformat()}）"
+                            f"不晚于网申截止日（{app_dl.isoformat()}），报名与派出顺序不合理。"
+                        )
+                        risk_notes.append(msg)
+                        conflicts.append(
+                            TimelineConflict(
+                                conflict_id=f"dispatch-before-deadline-{proj.project_id}",
+                                conflict_type="TIGHT_DEADLINE",
+                                severity=RiskLevel.HIGH,
+                                project_ids=[proj.project_id],
+                                title=f"{proj.university}：派出开始日早于网申截止日",
+                                detail=msg,
+                                needs_verification=True,
+                                evidence_keys=["exchange_period", "application_deadline"],
+                            )
+                        )
+                    if lang_dl and start_date <= lang_dl:
+                        proj_risk = RiskLevel.HIGH
+                        msg = (
+                            f"派出日期合法性异常：交换开始（{start_date.isoformat()}）"
+                            f"不晚于语言成绩补交截止日（{lang_dl.isoformat()}），"
+                            "派出时语言成绩可能尚未补交完成。"
+                        )
+                        risk_notes.append(msg)
+                        conflicts.append(
+                            TimelineConflict(
+                                conflict_id=f"dispatch-before-lang-dl-{proj.project_id}",
+                                conflict_type="TIGHT_DEADLINE",
+                                severity=RiskLevel.HIGH,
+                                project_ids=[proj.project_id],
+                                title=f"{proj.university}：派出开始日早于语言补交截止日",
+                                detail=msg,
+                                needs_verification=True,
+                                evidence_keys=["exchange_period", "language_deadline"],
+                            )
+                        )
+                    if end_idx < ref_month:
+                        if proj_risk == RiskLevel.LOW:
+                            proj_risk = RiskLevel.MEDIUM
+                        msg = (
+                            f"交换结束年月（{period.end_ym}）早于当前参考月份"
+                            f"（{ref_date.strftime('%Y-%m')}），项目可能已结束，"
+                            "请核实是否仍为当期有效批次。"
+                        )
+                        risk_notes.append(msg)
+                        conflicts.append(
+                            TimelineConflict(
+                                conflict_id=f"exchange-ended-{proj.project_id}",
+                                conflict_type="MISSING_DATE",
+                                severity=RiskLevel.MEDIUM,
+                                project_ids=[proj.project_id],
+                                title=f"{proj.university}：交换时段已结束",
+                                detail=msg,
+                                needs_verification=True,
+                                evidence_keys=["exchange_period"],
+                            )
+                        )
+            else:
+                raw_period_present = bool(period and (period.start_ym or period.end_ym))
+                detail = (
+                    "交换起止年月不完整或格式不合法（需为 YYYY-MM），"
+                    "程序不强行推断，请人工核实。"
+                    if raw_period_present
+                    else "原文未完整提供交换起止年月，程序不强行判断学期重叠，请人工核实。"
                 )
-            )
+                conflicts.append(
+                    TimelineConflict(
+                        conflict_id=f"missing-period-{proj.project_id}",
+                        conflict_type="MISSING_DATE",
+                        severity=RiskLevel.LOW,
+                        project_ids=[proj.project_id],
+                        title=f"{proj.university}：交换起止年月缺失或格式不合法",
+                        detail=detail,
+                        needs_verification=True,
+                        evidence_keys=["exchange_period"],
+                    )
+                )
+
+            preference_facts.append((proj, app_dl, lang_dl, start_idx, end_idx))
 
         if proj.is_historical_batch == TriState.YES:
             proj_risk = RiskLevel.UNKNOWN
@@ -393,6 +624,114 @@ def analyze_timeline(
                         evidence_keys=["exchange_period"],
                     )
                 )
+
+    # Pairwise preference timeline comparison: close deadlines and infeasible ordering
+    for i in range(len(preference_facts)):
+        proj_a, app_a, lang_a, start_a, _ = preference_facts[i]
+        for j in range(i + 1, len(preference_facts)):
+            proj_b, app_b, lang_b, start_b, _ = preference_facts[j]
+
+            if app_a and app_b:
+                gap = abs((app_a - app_b).days)
+                if gap <= CLOSE_DEADLINE_DAYS:
+                    conflicts.append(
+                        TimelineConflict(
+                            conflict_id=(
+                                f"close-app-deadlines-{proj_a.project_id}-{proj_b.project_id}"
+                            ),
+                            conflict_type="TIGHT_DEADLINE",
+                            severity=RiskLevel.MEDIUM,
+                            project_ids=[proj_a.project_id, proj_b.project_id],
+                            title=(
+                                f"志愿网申截止日过于接近："
+                                f"{proj_a.university} / {proj_b.university}"
+                            ),
+                            detail=(
+                                f"两个志愿的网申截止日仅相隔 {gap} 天"
+                                f"（{app_a.isoformat()} vs {app_b.isoformat()}），"
+                                "材料准备时间高度重叠，建议错峰准备或明确志愿优先级。"
+                            ),
+                            needs_verification=False,
+                            evidence_keys=["application_deadline"],
+                        )
+                    )
+
+            if lang_a and lang_b:
+                gap = abs((lang_a - lang_b).days)
+                if gap <= CLOSE_DEADLINE_DAYS:
+                    conflicts.append(
+                        TimelineConflict(
+                            conflict_id=(
+                                f"close-lang-deadlines-{proj_a.project_id}-{proj_b.project_id}"
+                            ),
+                            conflict_type="TIGHT_DEADLINE",
+                            severity=RiskLevel.MEDIUM,
+                            project_ids=[proj_a.project_id, proj_b.project_id],
+                            title=(
+                                f"志愿语言补交截止日过于接近："
+                                f"{proj_a.university} / {proj_b.university}"
+                            ),
+                            detail=(
+                                f"两个志愿的语言成绩补交截止日仅相隔 {gap} 天"
+                                f"（{lang_a.isoformat()} vs {lang_b.isoformat()}），"
+                                "补交准备时间重叠，建议预留充足缓冲。"
+                            ),
+                            needs_verification=False,
+                            evidence_keys=["language_deadline"],
+                        )
+                    )
+
+            if start_a is not None and app_b is not None:
+                start_a_date = _date_from_month_index(start_a)
+                if start_a_date <= app_b:
+                    conflicts.append(
+                        TimelineConflict(
+                            conflict_id=(
+                                f"timeline-order-{proj_a.project_id}-{proj_b.project_id}"
+                            ),
+                            conflict_type="TIGHT_DEADLINE",
+                            severity=RiskLevel.MEDIUM,
+                            project_ids=[proj_a.project_id, proj_b.project_id],
+                            title=(
+                                f"志愿时间线顺序冲突："
+                                f"{proj_a.university} → {proj_b.university}"
+                            ),
+                            detail=(
+                                f"若选择 {proj_a.university}，派出开始"
+                                f"（{start_a_date.isoformat()}）不晚于 "
+                                f"{proj_b.university} 的网申截止日"
+                                f"（{app_b.isoformat()}），{proj_b.university} 志愿在时间上不可行。"
+                            ),
+                            needs_verification=False,
+                            evidence_keys=["exchange_period", "application_deadline"],
+                        )
+                    )
+
+            if start_b is not None and app_a is not None:
+                start_b_date = _date_from_month_index(start_b)
+                if start_b_date <= app_a:
+                    conflicts.append(
+                        TimelineConflict(
+                            conflict_id=(
+                                f"timeline-order-{proj_b.project_id}-{proj_a.project_id}"
+                            ),
+                            conflict_type="TIGHT_DEADLINE",
+                            severity=RiskLevel.MEDIUM,
+                            project_ids=[proj_b.project_id, proj_a.project_id],
+                            title=(
+                                f"志愿时间线顺序冲突："
+                                f"{proj_b.university} → {proj_a.university}"
+                            ),
+                            detail=(
+                                f"若选择 {proj_b.university}，派出开始"
+                                f"（{start_b_date.isoformat()}）不晚于 "
+                                f"{proj_a.university} 的网申截止日"
+                                f"（{app_a.isoformat()}），{proj_a.university} 志愿在时间上不可行。"
+                            ),
+                            needs_verification=False,
+                            evidence_keys=["exchange_period", "application_deadline"],
+                        )
+                    )
 
     events.sort(key=_event_sort_key)
 
