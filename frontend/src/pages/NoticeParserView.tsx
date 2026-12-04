@@ -7,6 +7,7 @@ import {
   Info,
   PlusCircle,
   Sparkles,
+  X,
 } from "lucide-react";
 import { EvidenceCard } from "../components/EvidenceCard";
 import { RiskBadge } from "../components/StatusBadge";
@@ -17,6 +18,24 @@ import type {
   SampleNoticeFixture,
   TriState,
 } from "../types";
+
+const ALLOWED_UPLOAD_EXTENSIONS = [
+  ".pdf",
+  ".docx",
+  ".xlsx",
+  ".txt",
+  ".png",
+  ".jpg",
+  ".jpeg",
+  ".webp",
+] as const;
+
+const ACCEPT_FILE_EXTENSIONS = ALLOWED_UPLOAD_EXTENSIONS.join(",");
+
+function getFileExtension(fileName: string): string {
+  const dotIdx = fileName.lastIndexOf(".");
+  return dotIdx >= 0 ? fileName.slice(dotIdx).toLowerCase() : "";
+}
 
 interface NoticeParserViewProps {
   sampleNotice: SampleNoticeFixture | null;
@@ -44,6 +63,7 @@ export function NoticeParserView({
   onAddSessionProject,
 }: NoticeParserViewProps) {
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
+  const [fileValidationError, setFileValidationError] = useState<string | null>(null);
   const [rawText, setRawText] = useState<string>(sampleNotice?.raw_text ?? "");
   const [sourceUrl, setSourceUrl] = useState<string>(sampleNotice?.source_url ?? "");
   const [noticeVersion, setNoticeVersion] = useState<string>(
@@ -69,9 +89,40 @@ export function NoticeParserView({
     const fixture = await fetchSampleNotice();
     setSampleNotice(fixture);
     setSelectedFile(null);
+    setFileValidationError(null);
     setRawText(fixture.raw_text);
     setSourceUrl(fixture.source_url);
     setNoticeVersion(fixture.notice_version);
+  };
+
+  const handleFileChange = (file: File | null) => {
+    if (!file) {
+      setSelectedFile(null);
+      setFileValidationError(null);
+      return;
+    }
+
+    const ext = getFileExtension(file.name);
+    if (ext === ".xls") {
+      setSelectedFile(null);
+      setFileValidationError("暂不支持旧版 .xls 格式，请先另存为 .xlsx 后重新上传。");
+      return;
+    }
+
+    if (
+      !ALLOWED_UPLOAD_EXTENSIONS.includes(
+        ext as (typeof ALLOWED_UPLOAD_EXTENSIONS)[number]
+      )
+    ) {
+      setSelectedFile(null);
+      setFileValidationError(
+        `不支持的文件格式「${ext || "无后缀"}」，仅允许上传：${ALLOWED_UPLOAD_EXTENSIONS.join(" / ")}。`
+      );
+      return;
+    }
+
+    setFileValidationError(null);
+    setSelectedFile(file);
   };
 
   return (
@@ -102,7 +153,7 @@ export function NoticeParserView({
           <div className="flex items-center justify-between">
             <h2 className="flex items-center gap-1.5 text-sm font-semibold text-slate-900">
               <FileUp className="h-4 w-4 text-sysu-600" />
-              上传新通知（PDF / Word / 文本）
+              上传新通知（PDF / Word / Excel / 图片 / 文本）
             </h2>
             <button
               type="button"
@@ -118,21 +169,43 @@ export function NoticeParserView({
             <span className="mt-2 text-xs font-semibold text-slate-700">
               {selectedFile
                 ? `已选择文件：${selectedFile.name}`
-                : "点击选择 PDF (.pdf) / Word (.docx) / 文本 (.txt) 文件"}
+                : "点击选择 PDF / Word / Excel (.xlsx) / 图片 / 文本文件"}
             </span>
-            <span className="mt-1 text-[11px] text-slate-500">
-              扫描图片 PDF 或无关文件将自动预警并提示人工复核
+            <span className="mt-1 text-[11px] leading-relaxed text-slate-500">
+              支持 .pdf、.docx、.xlsx、.txt、.png、.jpg、.jpeg、.webp；图片与扫描件 PDF 经云端视觉识别后须人工复核 GPA、语言小分及截止日期
             </span>
             <input
               type="file"
-              accept=".pdf,.docx,.txt,.md"
+              accept={ACCEPT_FILE_EXTENSIONS}
               className="hidden"
               onChange={(e) => {
                 const file = e.target.files?.[0] ?? null;
-                setSelectedFile(file);
+                handleFileChange(file);
+                e.target.value = "";
               }}
             />
           </label>
+
+          {selectedFile && (
+            <div className="flex items-center justify-between rounded-lg border border-sysu-200 bg-sysu-50/60 px-3 py-1.5 text-xs text-sysu-900">
+              <span className="truncate font-mono text-[11px]">待解析文件：{selectedFile.name}</span>
+              <button
+                type="button"
+                onClick={() => handleFileChange(null)}
+                className="ml-2 inline-flex shrink-0 items-center gap-0.5 rounded px-1.5 py-0.5 text-[11px] font-medium text-slate-600 hover:bg-white hover:text-slate-900"
+              >
+                <X className="h-3 w-3" />
+                清除
+              </button>
+            </div>
+          )}
+
+          {fileValidationError && (
+            <div className="flex items-start gap-2 rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-xs text-amber-900">
+              <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-600" />
+              <span>{fileValidationError}</span>
+            </div>
+          )}
 
           <div className="grid grid-cols-1 gap-2.5 text-xs sm:grid-cols-2">
             <div>
@@ -221,7 +294,7 @@ export function NoticeParserView({
               {/* Parse Mode Banner */}
               <div
                 className={`rounded-lg border p-3 text-xs ${
-                  parseResult.mode === "LIVE_AI"
+                  parseResult.mode === "LIVE_AI" && !parseResult.needs_manual_review
                     ? "border-emerald-200 bg-emerald-50 text-emerald-900"
                     : parseResult.mode === "CACHED_SAMPLE"
                       ? "border-indigo-200 bg-indigo-50 text-indigo-950"
@@ -230,7 +303,7 @@ export function NoticeParserView({
               >
                 <div className="flex flex-wrap items-center justify-between gap-2 font-semibold">
                   <span className="inline-flex items-center gap-1.5">
-                    {parseResult.mode === "LIVE_AI" ? (
+                    {parseResult.mode === "LIVE_AI" && !parseResult.needs_manual_review ? (
                       <CheckCircle2 className="h-4 w-4 text-emerald-600" />
                     ) : parseResult.mode === "CACHED_SAMPLE" ? (
                       <Info className="h-4 w-4 text-indigo-600" />
@@ -239,11 +312,18 @@ export function NoticeParserView({
                     )}
                     {parseResult.source_label}
                   </span>
-                  {parseResult.file_name && (
-                    <span className="font-mono text-[11px] opacity-80">
-                      {parseResult.file_name}
-                    </span>
-                  )}
+                  <div className="flex items-center gap-2">
+                    {parseResult.needs_manual_review && (
+                      <span className="rounded-full bg-amber-200/80 px-2 py-0.5 text-[10px] font-bold text-amber-950">
+                        需人工重点复核
+                      </span>
+                    )}
+                    {parseResult.file_name && (
+                      <span className="font-mono text-[11px] opacity-80">
+                        {parseResult.file_name}
+                      </span>
+                    )}
+                  </div>
                 </div>
                 <p className="mt-1.5 leading-relaxed">{parseResult.message}</p>
 

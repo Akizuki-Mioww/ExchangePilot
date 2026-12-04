@@ -259,6 +259,7 @@ export interface ParseNoticeResponse {
   file_name: string | null;
   extracted_text_preview: string | null;
   draft_project: ProjectRecord | null;
+  needs_manual_review: boolean;
   uncertain_fields: UncertainFieldItem[];
   warnings: string[];
 }

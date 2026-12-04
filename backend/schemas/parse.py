@@ -47,5 +47,9 @@ class ParseNoticeResponse(BaseModel):
     file_name: str | None = None
     extracted_text_preview: str | None = None
     draft_project: ProjectRecord | None = None
+    needs_manual_review: bool = Field(
+        default=False,
+        description="是否需要人工重点复核（如图片/扫描件视觉识别、文档解析异常或硬性条件缺少精确原文证据）",
+    )
     uncertain_fields: list[UncertainFieldItem] = Field(default_factory=list)
     warnings: list[str] = Field(default_factory=list)

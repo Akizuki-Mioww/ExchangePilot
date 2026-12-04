@@ -18,6 +18,8 @@ def isolated_env(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     monkeypatch.setenv("EXCHANGEPILOT_DB_PATH", str(db_path))
     monkeypatch.setenv("EXCHANGEPILOT_LOAD_FIXTURES", "true")
     monkeypatch.setenv("LLM_API_KEY", "")
+    monkeypatch.setenv("DEEPSEEK_API_KEY", "")
+    monkeypatch.setenv("VISION_API_KEY", "")
     get_settings.cache_clear()
     seed_database(db_path=db_path, include_fixtures=True)
     yield db_path
