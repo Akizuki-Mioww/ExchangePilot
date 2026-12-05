@@ -1,0 +1,397 @@
+{
+  "project_id": "SYSU-LN-2025F-SPRINGFIELD",
+  "university": "美国春田学院",
+  "project_name": "美国春田学院2025秋交换项目",
+  "country_region": "美国",
+  "project_type": "院级",
+  "academic_term": "2025秋",
+  "eligible_students": {
+    "all_colleges": false,
+    "colleges": [
+      "岭南学院"
+    ],
+    "majors": [],
+    "grades": [
+      "2023级"
+    ],
+    "raw_text": "岭南学院本科生；选派年级为2023级本科生；另须满足通知所列品行、学习表现、身心健康等条件。"
+  },
+  "gpa_requirement": {
+    "min_gpa": null,
+    "scale": null,
+    "scale_label": null,
+    "raw_text": "学习成绩优良，重考或重修后无不及格成绩。"
+  },
+  "language_requirements": null,
+  "application_deadline": null,
+  "language_deadline": null,
+  "required_documents": [
+    "填写岭南学院院内海外交换在线申请表"
+  ],
+  "source_url": "https://lingnan.sysu.edu.cn/article/3037",
+  "application_status": "截止",
+  "allow_late_language": "未知",
+  "exchange_period": {
+    "start_ym": null,
+    "end_ym": null,
+    "raw_text": "2025年秋季学期"
+  },
+  "is_historical_batch": "是",
+  "conflict_note": "两份官方通知对同一项目的院内报名截止日写法不同：2025-03-07通知为3月14日17:00前，2025-03-27春田学院专项通知为4月3日12:00前；双方证据均保留且标记冲突，application_deadline暂置null，未裁定覆盖关系。",
+  "evidence": {
+    "university": [
+      {
+        "quote": "5、美国春田学院",
+        "location": "正文第一部分“项目信息”（一）学校名称清单",
+        "source_url": "https://lingnan.sysu.edu.cn/article/3037",
+        "notice_version": "岭南学院通知《关于选派我院本科生于2025学年秋季赴海外交流学习的通知》；发布日期2025-03-07",
+        "is_missing": false,
+        "missing_reason": null,
+        "conflict_flag": false
+      },
+      {
+        "quote": "美国春田学院",
+        "location": "通知导语及第一部分“项目信息”（一）学校名称",
+        "source_url": "https://lingnan.sysu.edu.cn/article/3074",
+        "notice_version": "岭南学院通知《关于选派我院本科生赴美国春田学院交流学习的通知》；发布日期2025-03-27",
+        "is_missing": false,
+        "missing_reason": null,
+        "conflict_flag": false
+      }
+    ],
+    "country_region": [
+      {
+        "quote": "美国春田学院",
+        "location": "正文第一部分“项目信息”（一）；名称含“美国”",
+        "source_url": "https://lingnan.sysu.edu.cn/article/3037",
+        "notice_version": "岭南学院通知《关于选派我院本科生于2025学年秋季赴海外交流学习的通知》；发布日期2025-03-07",
+        "is_missing": false,
+        "missing_reason": null,
+        "conflict_flag": false
+      },
+      {
+        "quote": "美国春田学院",
+        "location": "通知导语及第一部分“项目信息”（一）",
+        "source_url": "https://lingnan.sysu.edu.cn/article/3074",
+        "notice_version": "岭南学院通知《关于选派我院本科生赴美国春田学院交流学习的通知》；发布日期2025-03-27",
+        "is_missing": false,
+        "missing_reason": null,
+        "conflict_flag": false
+      }
+    ],
+    "project_type": [
+      {
+        "quote": "岭南学院本科生2025学年秋季院级海外交换申请表",
+        "location": "正文第三部分（一）学生报名；表名直接标注院级",
+        "source_url": "https://lingnan.sysu.edu.cn/article/3037",
+        "notice_version": "岭南学院通知《关于选派我院本科生于2025学年秋季赴海外交流学习的通知》；发布日期2025-03-07",
+        "is_missing": false,
+        "missing_reason": null,
+        "conflict_flag": false
+      }
+    ],
+    "academic_term": [
+      {
+        "quote": "拟选派我院本科生于2025学年秋季学期赴以下合作院校交流学习",
+        "location": "通知导语",
+        "source_url": "https://lingnan.sysu.edu.cn/article/3037",
+        "notice_version": "岭南学院通知《关于选派我院本科生于2025学年秋季赴海外交流学习的通知》；发布日期2025-03-07",
+        "is_missing": false,
+        "missing_reason": null,
+        "conflict_flag": false
+      },
+      {
+        "quote": "拟选派我院本科生于2025学年秋季学期赴美国春田学院交流学习",
+        "location": "通知导语",
+        "source_url": "https://lingnan.sysu.edu.cn/article/3074",
+        "notice_version": "岭南学院通知《关于选派我院本科生赴美国春田学院交流学习的通知》；发布日期2025-03-27",
+        "is_missing": false,
+        "missing_reason": null,
+        "conflict_flag": false
+      }
+    ],
+    "eligible_students": [
+      {
+        "quote": "拟选派我院本科生",
+        "location": "通知导语；学院范围",
+        "source_url": "https://lingnan.sysu.edu.cn/article/3037",
+        "notice_version": "岭南学院通知《关于选派我院本科生于2025学年秋季赴海外交流学习的通知》；发布日期2025-03-07",
+        "is_missing": false,
+        "missing_reason": null,
+        "conflict_flag": false
+      },
+      {
+        "quote": "选派年级：2023级本科生",
+        "location": "正文第二部分（一）选派年级",
+        "source_url": "https://lingnan.sysu.edu.cn/article/3037",
+        "notice_version": "岭南学院通知《关于选派我院本科生于2025学年秋季赴海外交流学习的通知》；发布日期2025-03-07",
+        "is_missing": false,
+        "missing_reason": null,
+        "conflict_flag": false
+      },
+      {
+        "quote": "选派年级：2023级本科生",
+        "location": "正文第二部分（一）选派年级",
+        "source_url": "https://lingnan.sysu.edu.cn/article/3074",
+        "notice_version": "岭南学院通知《关于选派我院本科生赴美国春田学院交流学习的通知》；发布日期2025-03-27",
+        "is_missing": false,
+        "missing_reason": null,
+        "conflict_flag": false
+      }
+    ],
+    "gpa_requirement": [
+      {
+        "quote": "学习成绩优良，重考或重修后无不及格成绩",
+        "location": "正文第二部分（三）学习成绩条款",
+        "source_url": "https://lingnan.sysu.edu.cn/article/3037",
+        "notice_version": "岭南学院通知《关于选派我院本科生于2025学年秋季赴海外交流学习的通知》；发布日期2025-03-07",
+        "is_missing": false,
+        "missing_reason": null,
+        "conflict_flag": false
+      },
+      {
+        "quote": "学习成绩优良，重考或重修后无不及格成绩",
+        "location": "正文第二部分（三）学习成绩条款",
+        "source_url": "https://lingnan.sysu.edu.cn/article/3074",
+        "notice_version": "岭南学院通知《关于选派我院本科生赴美国春田学院交流学习的通知》；发布日期2025-03-27",
+        "is_missing": false,
+        "missing_reason": null,
+        "conflict_flag": false
+      },
+      {
+        "quote": null,
+        "location": "未给出GPA最低数值",
+        "source_url": "https://lingnan.sysu.edu.cn/article/3037",
+        "notice_version": "岭南学院通知《关于选派我院本科生于2025学年秋季赴海外交流学习的通知》；发布日期2025-03-07",
+        "is_missing": true,
+        "missing_reason": "原文未提及GPA最低数值",
+        "conflict_flag": false
+      },
+      {
+        "quote": null,
+        "location": "未给出GPA分制",
+        "source_url": "https://lingnan.sysu.edu.cn/article/3037",
+        "notice_version": "岭南学院通知《关于选派我院本科生于2025学年秋季赴海外交流学习的通知》；发布日期2025-03-07",
+        "is_missing": true,
+        "missing_reason": "原文未提及GPA分制",
+        "conflict_flag": false
+      }
+    ],
+    "language_requirements": [
+      {
+        "quote": null,
+        "location": "通知全文未见语言门槛",
+        "source_url": "https://lingnan.sysu.edu.cn/article/3037",
+        "notice_version": "岭南学院通知《关于选派我院本科生于2025学年秋季赴海外交流学习的通知》；发布日期2025-03-07",
+        "is_missing": true,
+        "missing_reason": "原文未提及语言考试类型、分数或其他语言门槛",
+        "conflict_flag": false
+      },
+      {
+        "quote": null,
+        "location": "通知全文未见语言门槛",
+        "source_url": "https://lingnan.sysu.edu.cn/article/3074",
+        "notice_version": "岭南学院通知《关于选派我院本科生赴美国春田学院交流学习的通知》；发布日期2025-03-27",
+        "is_missing": true,
+        "missing_reason": "原文未提及语言考试类型、分数或其他语言门槛",
+        "conflict_flag": false
+      }
+    ],
+    "application_deadline": [
+      {
+        "quote": "3月14日下午17：00前（逾期不受理）",
+        "location": "正文第三部分（一）学生报名；3月7日通知",
+        "source_url": "https://lingnan.sysu.edu.cn/article/3037",
+        "notice_version": "岭南学院通知《关于选派我院本科生于2025学年秋季赴海外交流学习的通知》；发布日期2025-03-07",
+        "is_missing": false,
+        "missing_reason": null,
+        "conflict_flag": true
+      },
+      {
+        "quote": "4月3日中午12：00前（逾期不受理）",
+        "location": "正文第三部分（一）学生报名；3月27日春田专项通知",
+        "source_url": "https://lingnan.sysu.edu.cn/article/3074",
+        "notice_version": "岭南学院通知《关于选派我院本科生赴美国春田学院交流学习的通知》；发布日期2025-03-27",
+        "is_missing": false,
+        "missing_reason": null,
+        "conflict_flag": true
+      }
+    ],
+    "application_status": [
+      {
+        "quote": "3月14日下午17：00前（逾期不受理）",
+        "location": "正文第三部分（一）；按当前日期2026-12-05判断截止",
+        "source_url": "https://lingnan.sysu.edu.cn/article/3037",
+        "notice_version": "岭南学院通知《关于选派我院本科生于2025学年秋季赴海外交流学习的通知》；发布日期2025-03-07",
+        "is_missing": false,
+        "missing_reason": null,
+        "conflict_flag": false
+      },
+      {
+        "quote": "4月3日中午12：00前（逾期不受理）",
+        "location": "正文第三部分（一）；按当前日期2026-12-05判断截止",
+        "source_url": "https://lingnan.sysu.edu.cn/article/3074",
+        "notice_version": "岭南学院通知《关于选派我院本科生赴美国春田学院交流学习的通知》；发布日期2025-03-27",
+        "is_missing": false,
+        "missing_reason": null,
+        "conflict_flag": false
+      }
+    ],
+    "language_deadline": [
+      {
+        "quote": null,
+        "location": "未见语言成绩单独截止日",
+        "source_url": "https://lingnan.sysu.edu.cn/article/3037",
+        "notice_version": "岭南学院通知《关于选派我院本科生于2025学年秋季赴海外交流学习的通知》；发布日期2025-03-07",
+        "is_missing": true,
+        "missing_reason": "原文未提及语言成绩截止日期",
+        "conflict_flag": false
+      },
+      {
+        "quote": null,
+        "location": "未见语言成绩单独截止日",
+        "source_url": "https://lingnan.sysu.edu.cn/article/3074",
+        "notice_version": "岭南学院通知《关于选派我院本科生赴美国春田学院交流学习的通知》；发布日期2025-03-27",
+        "is_missing": true,
+        "missing_reason": "原文未提及语言成绩截止日期",
+        "conflict_flag": false
+      }
+    ],
+    "required_documents": [
+      {
+        "quote": "或扫码填写岭南学院本科生2025学年秋季院级海外交换申请表",
+        "location": "正文第三部分（一）学生报名",
+        "source_url": "https://lingnan.sysu.edu.cn/article/3037",
+        "notice_version": "岭南学院通知《关于选派我院本科生于2025学年秋季赴海外交流学习的通知》；发布日期2025-03-07",
+        "is_missing": false,
+        "missing_reason": null,
+        "conflict_flag": false
+      },
+      {
+        "quote": "或扫码填写岭南学院本科生2025学年秋季赴美国春田学院交换申请表",
+        "location": "正文第三部分（一）学生报名",
+        "source_url": "https://lingnan.sysu.edu.cn/article/3074",
+        "notice_version": "岭南学院通知《关于选派我院本科生赴美国春田学院交流学习的通知》；发布日期2025-03-27",
+        "is_missing": false,
+        "missing_reason": null,
+        "conflict_flag": false
+      }
+    ],
+    "allow_late_language": [
+      {
+        "quote": null,
+        "location": "未见语言成绩补交规则",
+        "source_url": "https://lingnan.sysu.edu.cn/article/3037",
+        "notice_version": "岭南学院通知《关于选派我院本科生于2025学年秋季赴海外交流学习的通知》；发布日期2025-03-07",
+        "is_missing": true,
+        "missing_reason": "原文未提及是否允许补交语言成绩",
+        "conflict_flag": false
+      },
+      {
+        "quote": null,
+        "location": "未见语言成绩补交规则",
+        "source_url": "https://lingnan.sysu.edu.cn/article/3074",
+        "notice_version": "岭南学院通知《关于选派我院本科生赴美国春田学院交流学习的通知》；发布日期2025-03-27",
+        "is_missing": true,
+        "missing_reason": "原文未提及是否允许补交语言成绩",
+        "conflict_flag": false
+      }
+    ],
+    "exchange_period": [
+      {
+        "quote": "学习时间：2025年秋季学期",
+        "location": "正文第一部分（二）学习时间",
+        "source_url": "https://lingnan.sysu.edu.cn/article/3037",
+        "notice_version": "岭南学院通知《关于选派我院本科生于2025学年秋季赴海外交流学习的通知》；发布日期2025-03-07",
+        "is_missing": false,
+        "missing_reason": null,
+        "conflict_flag": false
+      },
+      {
+        "quote": "学习时间：2025年秋季学期",
+        "location": "正文第一部分（二）学习时间",
+        "source_url": "https://lingnan.sysu.edu.cn/article/3074",
+        "notice_version": "岭南学院通知《关于选派我院本科生赴美国春田学院交流学习的通知》；发布日期2025-03-27",
+        "is_missing": false,
+        "missing_reason": null,
+        "conflict_flag": false
+      }
+    ],
+    "exchange_period.start_ym": [
+      {
+        "quote": null,
+        "location": "只写秋季学期，未给出开始年月",
+        "source_url": "https://lingnan.sysu.edu.cn/article/3037",
+        "notice_version": "岭南学院通知《关于选派我院本科生于2025学年秋季赴海外交流学习的通知》；发布日期2025-03-07",
+        "is_missing": true,
+        "missing_reason": "原文未提及交换开始年月",
+        "conflict_flag": false
+      }
+    ],
+    "exchange_period.end_ym": [
+      {
+        "quote": null,
+        "location": "只写秋季学期，未给出结束年月",
+        "source_url": "https://lingnan.sysu.edu.cn/article/3037",
+        "notice_version": "岭南学院通知《关于选派我院本科生于2025学年秋季赴海外交流学习的通知》；发布日期2025-03-07",
+        "is_missing": true,
+        "missing_reason": "原文未提及交换结束年月",
+        "conflict_flag": false
+      }
+    ],
+    "is_historical_batch": [
+      {
+        "quote": "学习时间：2025年秋季学期",
+        "location": "正文第一部分（二）；截至2026-12-05批次已过",
+        "source_url": "https://lingnan.sysu.edu.cn/article/3037",
+        "notice_version": "岭南学院通知《关于选派我院本科生于2025学年秋季赴海外交流学习的通知》；发布日期2025-03-07",
+        "is_missing": false,
+        "missing_reason": null,
+        "conflict_flag": false
+      },
+      {
+        "quote": "学习时间：2025年秋季学期",
+        "location": "正文第一部分（二）；截至2026-12-05批次已过",
+        "source_url": "https://lingnan.sysu.edu.cn/article/3074",
+        "notice_version": "岭南学院通知《关于选派我院本科生赴美国春田学院交流学习的通知》；发布日期2025-03-27",
+        "is_missing": false,
+        "missing_reason": null,
+        "conflict_flag": false
+      }
+    ],
+    "conflict_note": [
+      {
+        "quote": "3月14日下午17：00前（逾期不受理）",
+        "location": "3月7日通知截止日期",
+        "source_url": "https://lingnan.sysu.edu.cn/article/3037",
+        "notice_version": "岭南学院通知《关于选派我院本科生于2025学年秋季赴海外交流学习的通知》；发布日期2025-03-07",
+        "is_missing": false,
+        "missing_reason": null,
+        "conflict_flag": true
+      },
+      {
+        "quote": "4月3日中午12：00前（逾期不受理）",
+        "location": "3月27日专项通知截止日期",
+        "source_url": "https://lingnan.sysu.edu.cn/article/3074",
+        "notice_version": "岭南学院通知《关于选派我院本科生赴美国春田学院交流学习的通知》；发布日期2025-03-27",
+        "is_missing": false,
+        "missing_reason": null,
+        "conflict_flag": true
+      }
+    ]
+  },
+  "missing_reasons": {
+    "gpa_requirement.min_gpa": "原文未提及GPA最低数值",
+    "gpa_requirement.scale": "原文未提及GPA分制",
+    "language_requirements": "两份原文均未提及语言门槛",
+    "application_deadline": "两份官方通知截止日期存在未裁定差异，暂不选定单一日期",
+    "language_deadline": "两份原文均未提及语言成绩截止日期",
+    "allow_late_language": "两份原文均未提及是否允许补交语言成绩",
+    "exchange_period.start_ym": "原文未提及交换开始年月",
+    "exchange_period.end_ym": "原文未提及交换结束年月"
+  },
+  "verification_status": "AI待复核",
+  "verified_at": null,
+  "is_demo_fixture": false,
+  "is_session_only": false
+}

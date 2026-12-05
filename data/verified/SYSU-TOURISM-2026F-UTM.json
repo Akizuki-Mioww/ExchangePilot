@@ -1,0 +1,289 @@
+{
+  "project_id": "SYSU-TOURISM-2026F-UTM",
+  "university": "澳门旅游大学",
+  "project_name": "澳门旅游大学交换项目",
+  "country_region": "澳门",
+  "project_type": "院级",
+  "academic_term": "2026秋",
+  "eligible_students": {
+    "all_colleges": false,
+    "colleges": [
+      "旅游学院"
+    ],
+    "majors": [],
+    "grades": [],
+    "raw_text": "旅游学院全日制本科生、全日制研究生（在开始交换前，在中大至少已完成两个学期的学习）"
+  },
+  "gpa_requirement": {
+    "min_gpa": null,
+    "scale": null,
+    "scale_label": null,
+    "raw_text": "学习成绩优良，重考或重修后无不及格成绩，具有较强的学习能力、实践能力和创新能力。"
+  },
+  "language_requirements": [
+    {
+      "test_type": "CET-4",
+      "min_total": 530,
+      "min_subscores": {},
+      "raw_text": "CET4 530"
+    },
+    {
+      "test_type": "CET-6",
+      "min_total": 430,
+      "min_subscores": {},
+      "raw_text": "CET6 430"
+    },
+    {
+      "test_type": "IELTS Overall",
+      "min_total": 6.0,
+      "min_subscores": {},
+      "raw_text": "IELTS 6.0 overall"
+    },
+    {
+      "test_type": "TOEFL iBT",
+      "min_total": 80,
+      "min_subscores": {},
+      "raw_text": "TOEFL IBT: 80"
+    },
+    {
+      "test_type": "TOEFL CBT",
+      "min_total": 213,
+      "min_subscores": {},
+      "raw_text": "TOEFL CBT: 213"
+    },
+    {
+      "test_type": "TOEFL PBT",
+      "min_total": 550,
+      "min_subscores": {},
+      "raw_text": "TOEFL PBT: 550"
+    },
+    {
+      "test_type": "TOEIC",
+      "min_total": 750,
+      "min_subscores": {},
+      "raw_text": "TOEIC 750"
+    }
+  ],
+  "application_deadline": "2026-04-10",
+  "language_deadline": null,
+  "required_documents": [
+    "申请表（附件1）",
+    "个人简历",
+    "在校期间成绩单",
+    "英语水平公开考试成绩证明",
+    "身份证扫描件"
+  ],
+  "source_url": "https://stm.sysu.edu.cn/article/4955",
+  "application_status": "截止",
+  "allow_late_language": "未知",
+  "exchange_period": {
+    "start_ym": "2026-08",
+    "end_ym": "2027-01",
+    "raw_text": "2026/2027学年第一学期：2026年8月18日至2027年1月6日"
+  },
+  "is_historical_batch": "否",
+  "conflict_note": "中大通知列院内英语标准。接收校2026/2027简章（RAR内PDF第1页）列第一学期提名截止2026-04-30、录取通知书发送2026-06-30、学生网申截止2026-06-30；与中大院内截止2026-04-10非同一流程。附件课程日期2026-08-24至2026-12-18（含考试），与中大项目时间范围用途不同，不标冲突。",
+  "evidence": {
+    "university": [
+      {
+        "quote": "根据我校与澳门旅游大学合作协议，拟选派我校学生于2026年秋季学期赴澳门旅游大学交流学习",
+        "location": "通知导语",
+        "source_url": "https://stm.sysu.edu.cn/article/4955",
+        "notice_version": "旅游学院通知；发布日期2026-03-20",
+        "is_missing": false,
+        "missing_reason": null,
+        "conflict_flag": false
+      }
+    ],
+    "country_region": [
+      {
+        "quote": "根据我校与澳门旅游大学合作协议，拟选派我校学生于2026年秋季学期赴澳门旅游大学交流学习",
+        "location": "通知导语",
+        "source_url": "https://stm.sysu.edu.cn/article/4955",
+        "notice_version": "旅游学院通知；发布日期2026-03-20",
+        "is_missing": false,
+        "missing_reason": null,
+        "conflict_flag": false
+      }
+    ],
+    "project_type": [
+      {
+        "quote": "旅游学院全日制本科生、全日制研究生（在开始交换前，在中大至少已完成两个学期的学习）",
+        "location": "通知“二、选派对象及报名条件”第（一）项；依据已确认口径映射为院级，通知未直接标注级别",
+        "source_url": "https://stm.sysu.edu.cn/article/4955",
+        "notice_version": "旅游学院通知；发布日期2026-03-20；分类映射",
+        "is_missing": false,
+        "missing_reason": null,
+        "conflict_flag": false
+      }
+    ],
+    "academic_term": [
+      {
+        "quote": "根据我校与澳门旅游大学合作协议，拟选派我校学生于2026年秋季学期赴澳门旅游大学交流学习",
+        "location": "通知导语/标题的学期表述",
+        "source_url": "https://stm.sysu.edu.cn/article/4955",
+        "notice_version": "旅游学院通知；发布日期2026-03-20",
+        "is_missing": false,
+        "missing_reason": null,
+        "conflict_flag": false
+      }
+    ],
+    "eligible_students": [
+      {
+        "quote": "旅游学院全日制本科生、全日制研究生（在开始交换前，在中大至少已完成两个学期的学习）",
+        "location": "通知“二、选派对象及报名条件”第（一）项",
+        "source_url": "https://stm.sysu.edu.cn/article/4955",
+        "notice_version": "旅游学院通知；发布日期2026-03-20",
+        "is_missing": false,
+        "missing_reason": null,
+        "conflict_flag": false
+      },
+      {
+        "quote": "选派专业：旅游管理、酒店管理、会展经济与管理。",
+        "location": "通知“二、选派对象及报名条件”第（一）项选派专业",
+        "source_url": "https://stm.sysu.edu.cn/article/4955",
+        "notice_version": "旅游学院通知；发布日期2026-03-20",
+        "is_missing": false,
+        "missing_reason": null,
+        "conflict_flag": false
+      }
+    ],
+    "gpa_requirement": [
+      {
+        "quote": "学习成绩优良，重考或重修后无不及格成绩，具有较强的学习能力、实践能力和创新能力。",
+        "location": "通知“二、选派对象及报名条件”第（三）项",
+        "source_url": "https://stm.sysu.edu.cn/article/4955",
+        "notice_version": "旅游学院通知；发布日期2026-03-20",
+        "is_missing": false,
+        "missing_reason": null,
+        "conflict_flag": false
+      },
+      {
+        "quote": null,
+        "location": "同一条件段未列GPA数值或分制",
+        "source_url": "https://stm.sysu.edu.cn/article/4955",
+        "notice_version": "旅游学院通知；发布日期2026-03-20",
+        "is_missing": true,
+        "missing_reason": "原文未提及GPA数值门槛",
+        "conflict_flag": false
+      }
+    ],
+    "language_requirements": [
+      {
+        "quote": "CET4 530 CET6 430 IELTS 6.0overall TOEFL IBT: 80 CBT: 213 PBT: 550 TOEIC 750",
+        "location": "通知“二、选派对象及报名条件”第（五）项及公开考试表；中大院内条件",
+        "source_url": "https://stm.sysu.edu.cn/article/4955",
+        "notice_version": "旅游学院通知；发布日期2026-03-20；中大院内",
+        "is_missing": false,
+        "missing_reason": null,
+        "conflict_flag": false
+      }
+    ],
+    "application_deadline": [
+      {
+        "quote": "报名截止时间：2026年4月10日前",
+        "location": "通知页面首段及“三、选派程序和时间安排”第（一）项；中大院内报名截止",
+        "source_url": "https://stm.sysu.edu.cn/article/4955",
+        "notice_version": "旅游学院通知；发布日期2026-03-20；中大院内",
+        "is_missing": false,
+        "missing_reason": null,
+        "conflict_flag": false
+      }
+    ],
+    "application_status": [
+      {
+        "quote": "报名截止时间：2026年4月10日前",
+        "location": "通知页面首段及“三、选派程序和时间安排”第（一）项；按2026-12-05判断",
+        "source_url": "https://stm.sysu.edu.cn/article/4955",
+        "notice_version": "旅游学院通知；发布日期2026-03-20",
+        "is_missing": false,
+        "missing_reason": null,
+        "conflict_flag": false
+      }
+    ],
+    "language_deadline": [
+      {
+        "quote": null,
+        "location": "通知导语；未见语言成绩单独截止日",
+        "source_url": "https://stm.sysu.edu.cn/article/4955",
+        "notice_version": "旅游学院通知；发布日期2026-03-20",
+        "is_missing": true,
+        "missing_reason": "原文未提及语言成绩单独截止日期",
+        "conflict_flag": false
+      }
+    ],
+    "required_documents": [
+      {
+        "quote": "填写申请表（附件1），连同个人简历、在校期间成绩单、英语水平公开考试成绩证明以及身份证扫描件",
+        "location": "通知“三、选派程序和时间安排”第（一）项学生报名",
+        "source_url": "https://stm.sysu.edu.cn/article/4955",
+        "notice_version": "旅游学院通知；发布日期2026-03-20",
+        "is_missing": false,
+        "missing_reason": null,
+        "conflict_flag": false
+      }
+    ],
+    "allow_late_language": [
+      {
+        "quote": null,
+        "location": "通知导语；未见补交语言成绩条款",
+        "source_url": "https://stm.sysu.edu.cn/article/4955",
+        "notice_version": "旅游学院通知；发布日期2026-03-20",
+        "is_missing": true,
+        "missing_reason": "原文未提及是否允许补交语言成绩",
+        "conflict_flag": false
+      }
+    ],
+    "exchange_period": [
+      {
+        "quote": "第一学期：2026年8月18日至2027年1月6日",
+        "location": "通知“一、项目信息”（二）学习时间；取第一学期对应2026秋批次",
+        "source_url": "https://stm.sysu.edu.cn/article/4955",
+        "notice_version": "旅游学院通知；发布日期2026-03-20",
+        "is_missing": false,
+        "missing_reason": null,
+        "conflict_flag": false
+      }
+    ],
+    "is_historical_batch": [
+      {
+        "quote": "第一学期：2026年8月18日至2027年1月6日",
+        "location": "第一学期结束日2027-01-06晚于当前日期2026-12-05，批次尚未结束。",
+        "source_url": "https://stm.sysu.edu.cn/article/4955",
+        "notice_version": "旅游学院通知；发布日期2026-03-20；按2026-12-05判断",
+        "is_missing": false,
+        "missing_reason": null,
+        "conflict_flag": false
+      }
+    ],
+    "conflict_note": [
+      {
+        "quote": "2026/2027 第一學期 30/04/2026 30/06/2026 30/06/2026",
+        "location": "UTM 2026/2027 Exchange Guide，PDF第1页“提名及申请日期”（依列标题依次为提名截止、发送录取通知、学生网上申请截止）",
+        "source_url": "https://stm.sysu.edu.cn/sites/default/files/2026-03/%E6%BE%B3%E9%97%A8%E6%97%85%E6%B8%B8%E5%A4%A7%E5%AD%A6%202026%20Fall%20Exchange%E4%BB%8B%E7%BB%8D.rar",
+        "notice_version": "接收校补充资料；UTM 2026/2027 Exchange Guide；PDF第1页",
+        "is_missing": false,
+        "missing_reason": null,
+        "conflict_flag": false
+      },
+      {
+        "quote": "24/08/2026-18/12/2026",
+        "location": "UTM 2026/2027 Exchange Guide，PDF第1页“抵达及学习日期”；接收校课程/考试日程",
+        "source_url": "https://stm.sysu.edu.cn/sites/default/files/2026-03/%E6%BE%B3%E9%97%A8%E6%97%85%E6%B8%B8%E5%A4%A7%E5%AD%A6%202026%20Fall%20Exchange%E4%BB%8B%E7%BB%8D.rar",
+        "notice_version": "接收校补充资料；UTM 2026/2027 Exchange Guide；PDF第1页",
+        "is_missing": false,
+        "missing_reason": null,
+        "conflict_flag": false
+      }
+    ]
+  },
+  "missing_reasons": {
+    "gpa_requirement": "通知有学习成绩定性要求，但未提及GPA数值门槛。",
+    "language_deadline": "原文未提及语言成绩单独截止日期",
+    "allow_late_language": "原文未提及是否允许补交语言成绩"
+  },
+  "verification_status": "AI待复核",
+  "verified_at": null,
+  "is_demo_fixture": false,
+  "is_session_only": false
+}

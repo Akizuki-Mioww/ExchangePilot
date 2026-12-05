@@ -1,0 +1,415 @@
+{
+  "project_id": "SYSU-TOURISM-2027S-MCI",
+  "university": "因斯布鲁克管理大学（Management Center Innsbruck）",
+  "project_name": "MCI交换项目",
+  "country_region": "奥地利",
+  "project_type": "院级",
+  "academic_term": "2027春",
+  "eligible_students": {
+    "all_colleges": false,
+    "colleges": [
+      "旅游学院"
+    ],
+    "majors": [],
+    "grades": [],
+    "raw_text": "旅游学院全日制本科生（在开始交换前，在中大至少已完成两个学年的学习）"
+  },
+  "gpa_requirement": null,
+  "language_requirements": [
+    {
+      "test_type": "CEFR",
+      "min_total": null,
+      "min_subscores": {},
+      "raw_text": "CEFR等级B2；注：以上最低分数适用于听说读写各单项及总分。"
+    },
+    {
+      "test_type": "TOEFL iBT",
+      "min_total": 75,
+      "min_subscores": {},
+      "raw_text": "TOEFL iBT 75/Band 4.5；原文注释称最低分数适用于听说读写各单项及总分，但未明确75与Band 4.5如何映射到四个分项，故不推算。"
+    },
+    {
+      "test_type": "TOEFL pBT",
+      "min_total": 540,
+      "min_subscores": {},
+      "raw_text": "TOEFL pBT 540；原文注释称最低分数适用于听说读写各单项及总分，但未给出可无歧义映射到各分项的分数，故不推算。"
+    },
+    {
+      "test_type": "IELTS Academic",
+      "min_total": 5.5,
+      "min_subscores": {
+        "listening": 5.5,
+        "reading": 5.5,
+        "writing": 5.5,
+        "speaking": 5.5
+      },
+      "raw_text": "IELTS Academic（机考或线下）5.5；注：以上最低分数适用于听说读写各单项及总分。"
+    },
+    {
+      "test_type": "PTE Academic",
+      "min_total": 50,
+      "min_subscores": {
+        "listening": 50,
+        "reading": 50,
+        "writing": 50,
+        "speaking": 50
+      },
+      "raw_text": "PTE Academic 50；注：以上最低分数适用于听说读写各单项及总分。"
+    },
+    {
+      "test_type": "Cambridge English Business Vantage (BEC)",
+      "min_total": 160,
+      "min_subscores": {
+        "listening": 160,
+        "reading": 160,
+        "writing": 160,
+        "speaking": 160
+      },
+      "raw_text": "Cambridge English Business Vantage（BEC）Vantage-160；注：以上最低分数适用于听说读写各单项及总分。"
+    },
+    {
+      "test_type": "Cambridge English Advanced (CAE)",
+      "min_total": 160,
+      "min_subscores": {
+        "listening": 160,
+        "reading": 160,
+        "writing": 160,
+        "speaking": 160
+      },
+      "raw_text": "Cambridge English Advanced（CAE）160；注：以上最低分数适用于听说读写各单项及总分。"
+    },
+    {
+      "test_type": "Oxford Test of English",
+      "min_total": 111,
+      "min_subscores": {
+        "listening": 111,
+        "reading": 111,
+        "writing": 111,
+        "speaking": 111
+      },
+      "raw_text": "Oxford Test of English 111 in all skills；注：以上最低分数适用于听说读写各单项及总分。"
+    },
+    {
+      "test_type": "LanguageCert Academic",
+      "min_total": 60,
+      "min_subscores": {
+        "listening": 60,
+        "reading": 60,
+        "writing": 60,
+        "speaking": 60
+      },
+      "raw_text": "LanguageCert Academic 60；注：以上最低分数适用于听说读写各单项及总分。"
+    }
+  ],
+  "application_deadline": "2026-10-07",
+  "language_deadline": null,
+  "required_documents": [
+    "申请表（附件1）",
+    "入学至今成绩单（中英双语版）",
+    "个人简历（中文及英文）",
+    "个人证件照一张"
+  ],
+  "source_url": "https://stm.sysu.edu.cn/article/5548",
+  "application_status": "截止",
+  "allow_late_language": "未知",
+  "exchange_period": {
+    "start_ym": "2027-03",
+    "end_ym": "2027-06",
+    "raw_text": "2027年3月2日—6月30日"
+  },
+  "is_historical_batch": "否",
+  "conflict_note": "项目层级按用户确认填写院级。日期按不同流程分别保存：中大院内报名截止2026-10-07；MCI接收校Spring term申请截止November 01，仅作为接收校阶段说明，未写入application_deadline，也不标为同一字段冲突。MCI FACT SHEET的英语教师证明是接收校申请材料选项，不替代中大通知的标准化考试门槛。TOEFL 75/Band 4.5按原文保留，未推算分项映射；Schema的min_subscores只能保存数值，具体映射待人工确认。",
+  "evidence": {
+    "university": [
+      {
+        "quote": "（三）奥地利因斯布鲁克管理大学，又称：因斯布鲁克管理中心 Management Center Innsbruck",
+        "location": "通知“（三）奥地利因斯布鲁克管理大学”项目段",
+        "source_url": "https://stm.sysu.edu.cn/article/5548",
+        "notice_version": "旅游学院通知；正文发布日期2026-09-21",
+        "is_missing": false,
+        "missing_reason": null,
+        "conflict_flag": false
+      }
+    ],
+    "country_region": [
+      {
+        "quote": "奥地利因斯布鲁克管理大学",
+        "location": "通知“（三）奥地利因斯布鲁克管理大学”项目段",
+        "source_url": "https://stm.sysu.edu.cn/article/5548",
+        "notice_version": "旅游学院通知；正文发布日期2026-09-21",
+        "is_missing": false,
+        "missing_reason": null,
+        "conflict_flag": false
+      }
+    ],
+    "project_type": [
+      {
+        "quote": "旅游学院全日制本科生（在开始交换前，在中大至少已完成两个学年的学习）",
+        "location": "通知“（三）MCI”项目段，“选派年级”；项目类型按用户确认",
+        "source_url": "https://stm.sysu.edu.cn/article/5548",
+        "notice_version": "旅游学院通知；按用户确认映射为院级",
+        "is_missing": false,
+        "missing_reason": null,
+        "conflict_flag": false
+      }
+    ],
+    "academic_term": [
+      {
+        "quote": "拟选派我校本科生及研究生于2027年春季学期赴境外高校交流学习",
+        "location": "通知导语；MCI项目段另列2027年3月2日至6月30日",
+        "source_url": "https://stm.sysu.edu.cn/article/5548",
+        "notice_version": "旅游学院通知；正文发布日期2026-09-21",
+        "is_missing": false,
+        "missing_reason": null,
+        "conflict_flag": false
+      }
+    ],
+    "eligible_students": [
+      {
+        "quote": "旅游学院全日制本科生（在开始交换前，在中大至少已完成两个学年的学习）",
+        "location": "通知“（三）MCI”项目段，“选派年级”",
+        "source_url": "https://stm.sysu.edu.cn/article/5548",
+        "notice_version": "旅游学院通知；正文发布日期2026-09-21",
+        "is_missing": false,
+        "missing_reason": null,
+        "conflict_flag": false
+      }
+    ],
+    "gpa_requirement": [
+      {
+        "quote": null,
+        "location": "通知“（三）MCI”项目段；未见GPA条款",
+        "source_url": "https://stm.sysu.edu.cn/article/5548",
+        "notice_version": "旅游学院通知；正文发布日期2026-09-21",
+        "is_missing": true,
+        "missing_reason": "原文未提及GPA门槛",
+        "conflict_flag": false
+      }
+    ],
+    "language_requirements": [
+      {
+        "quote": "MCI 要求所有交换生具备英语水平证明，接受以下标准化考试成绩：",
+        "location": "通知“（三）MCI”项目段，“语言要求”表格前导语",
+        "source_url": "https://stm.sysu.edu.cn/article/5548",
+        "notice_version": "旅游学院通知；正文发布日期2026-09-21",
+        "is_missing": false,
+        "missing_reason": null,
+        "conflict_flag": false
+      },
+      {
+        "quote": "CEFR 等级 B2",
+        "location": "通知“（三）MCI”项目段，“语言要求”表格",
+        "source_url": "https://stm.sysu.edu.cn/article/5548",
+        "notice_version": "旅游学院通知；正文发布日期2026-09-21",
+        "is_missing": false,
+        "missing_reason": null,
+        "conflict_flag": false
+      },
+      {
+        "quote": "TOEFL iBT 75/Band 4.5",
+        "location": "通知“（三）MCI”项目段，“语言要求”表格",
+        "source_url": "https://stm.sysu.edu.cn/article/5548",
+        "notice_version": "旅游学院通知；正文发布日期2026-09-21",
+        "is_missing": false,
+        "missing_reason": null,
+        "conflict_flag": false
+      },
+      {
+        "quote": "TOEFL pBT 540",
+        "location": "通知“（三）MCI”项目段，“语言要求”表格",
+        "source_url": "https://stm.sysu.edu.cn/article/5548",
+        "notice_version": "旅游学院通知；正文发布日期2026-09-21",
+        "is_missing": false,
+        "missing_reason": null,
+        "conflict_flag": false
+      },
+      {
+        "quote": "IELTS Academic （机考或线下） 5.5",
+        "location": "通知“（三）MCI”项目段，“语言要求”表格",
+        "source_url": "https://stm.sysu.edu.cn/article/5548",
+        "notice_version": "旅游学院通知；正文发布日期2026-09-21",
+        "is_missing": false,
+        "missing_reason": null,
+        "conflict_flag": false
+      },
+      {
+        "quote": "PTE Academic 50",
+        "location": "通知“（三）MCI”项目段，“语言要求”表格",
+        "source_url": "https://stm.sysu.edu.cn/article/5548",
+        "notice_version": "旅游学院通知；正文发布日期2026-09-21",
+        "is_missing": false,
+        "missing_reason": null,
+        "conflict_flag": false
+      },
+      {
+        "quote": "Cambridge English Business Vantage （ BEC ） Vantage-160",
+        "location": "通知“（三）MCI”项目段，“语言要求”表格",
+        "source_url": "https://stm.sysu.edu.cn/article/5548",
+        "notice_version": "旅游学院通知；正文发布日期2026-09-21",
+        "is_missing": false,
+        "missing_reason": null,
+        "conflict_flag": false
+      },
+      {
+        "quote": "Cambridge English Advanced （ CAE ） 160",
+        "location": "通知“（三）MCI”项目段，“语言要求”表格",
+        "source_url": "https://stm.sysu.edu.cn/article/5548",
+        "notice_version": "旅游学院通知；正文发布日期2026-09-21",
+        "is_missing": false,
+        "missing_reason": null,
+        "conflict_flag": false
+      },
+      {
+        "quote": "Oxford Test of English 111 in all skills",
+        "location": "通知“（三）MCI”项目段，“语言要求”表格",
+        "source_url": "https://stm.sysu.edu.cn/article/5548",
+        "notice_version": "旅游学院通知；正文发布日期2026-09-21",
+        "is_missing": false,
+        "missing_reason": null,
+        "conflict_flag": false
+      },
+      {
+        "quote": "LanguageCert Academic 60",
+        "location": "通知“（三）MCI”项目段，“语言要求”表格",
+        "source_url": "https://stm.sysu.edu.cn/article/5548",
+        "notice_version": "旅游学院通知；正文发布日期2026-09-21",
+        "is_missing": false,
+        "missing_reason": null,
+        "conflict_flag": false
+      },
+      {
+        "quote": "注：以上最低分数适用于听说读写各单项及总分。",
+        "location": "中大通知MCI语言要求表格后的注释",
+        "source_url": "https://stm.sysu.edu.cn/article/5548",
+        "notice_version": "旅游学院通知；正文发布日期2026-09-21",
+        "is_missing": false,
+        "missing_reason": null,
+        "conflict_flag": false
+      }
+    ],
+    "application_deadline": [
+      {
+        "quote": "报名截止时间：2026年10月7日23:59",
+        "location": "通知“（三）MCI”项目段；中大院内报名截止",
+        "source_url": "https://stm.sysu.edu.cn/article/5548",
+        "notice_version": "旅游学院通知；正文发布日期2026-09-21",
+        "is_missing": false,
+        "missing_reason": null,
+        "conflict_flag": false
+      }
+    ],
+    "conflict_note": [
+      {
+        "quote": "Spring term",
+        "location": "MCI FACT SHEET PDF第1页，“Important dates”表格；接收校Spring term一行",
+        "source_url": "https://stm.sysu.edu.cn/sites/default/files/2026-09/2027%E6%98%A5%E5%AD%A3-MCI%E5%9B%A0%E6%96%AF%E5%B8%83%E9%B2%81%E5%85%8B%E7%AE%A1%E7%90%86%E4%B8%AD%E5%BF%83%E4%BA%A4%E6%8D%A2%E9%A1%B9%E7%9B%AE%E8%B5%84%E6%96%99.pdf",
+        "notice_version": "MCI FACT SHEET for Incoming Students；接收校附件",
+        "is_missing": false,
+        "missing_reason": null,
+        "conflict_flag": false
+      },
+      {
+        "quote": "November 01",
+        "location": "MCI FACT SHEET PDF第1页，“Important dates”表格；接收校申请截止日期",
+        "source_url": "https://stm.sysu.edu.cn/sites/default/files/2026-09/2027%E6%98%A5%E5%AD%A3-MCI%E5%9B%A0%E6%96%AF%E5%B8%83%E9%B2%81%E5%85%8B%E7%AE%A1%E7%90%86%E4%B8%AD%E5%BF%83%E4%BA%A4%E6%8D%A2%E9%A1%B9%E7%9B%AE%E8%B5%84%E6%96%99.pdf",
+        "notice_version": "MCI FACT SHEET for Incoming Students；接收校附件",
+        "is_missing": false,
+        "missing_reason": null,
+        "conflict_flag": false
+      },
+      {
+        "quote": "Language proficiency test result",
+        "location": "MCI FACT SHEET PDF第1页，“Required Documents for Application”；接收校材料要求",
+        "source_url": "https://stm.sysu.edu.cn/sites/default/files/2026-09/2027%E6%98%A5%E5%AD%A3-MCI%E5%9B%A0%E6%96%AF%E5%B8%83%E9%B2%81%E5%85%8B%E7%AE%A1%E7%90%86%E4%B8%AD%E5%BF%83%E4%BA%A4%E6%8D%A2%E9%A1%B9%E7%9B%AE%E8%B5%84%E6%96%99.pdf",
+        "notice_version": "MCI FACT SHEET for Incoming Students；接收校附件",
+        "is_missing": false,
+        "missing_reason": null,
+        "conflict_flag": false
+      },
+      {
+        "quote": "OR proof of English proficiency issued by your home university’s English lecturer",
+        "location": "MCI FACT SHEET PDF第1页，“Required Documents for Application”；接收校材料要求",
+        "source_url": "https://stm.sysu.edu.cn/sites/default/files/2026-09/2027%E6%98%A5%E5%AD%A3-MCI%E5%9B%A0%E6%96%AF%E5%B8%83%E9%B2%81%E5%85%8B%E7%AE%A1%E7%90%86%E4%B8%AD%E5%BF%83%E4%BA%A4%E6%8D%A2%E9%A1%B9%E7%9B%AE%E8%B5%84%E6%96%99.pdf",
+        "notice_version": "MCI FACT SHEET for Incoming Students；接收校附件",
+        "is_missing": false,
+        "missing_reason": null,
+        "conflict_flag": false
+      }
+    ],
+    "application_status": [
+      {
+        "quote": "报名截止时间：2026年10月7日23:59",
+        "location": "通知“（三）MCI”项目段；按2026-12-05判断为截止",
+        "source_url": "https://stm.sysu.edu.cn/article/5548",
+        "notice_version": "旅游学院通知；状态按院内截止日和当前日期确定",
+        "is_missing": false,
+        "missing_reason": null,
+        "conflict_flag": false
+      }
+    ],
+    "language_deadline": [
+      {
+        "quote": null,
+        "location": "通知“（三）MCI”项目段；未见语言成绩单独截止日",
+        "source_url": "https://stm.sysu.edu.cn/article/5548",
+        "notice_version": "旅游学院通知；正文发布日期2026-09-21",
+        "is_missing": true,
+        "missing_reason": "原文未提及语言成绩单独截止日期",
+        "conflict_flag": false
+      }
+    ],
+    "required_documents": [
+      {
+        "quote": "填写申请表（附件1）、入学至今成绩单（中英双语版）、个人简历（中文及英文）、个人证件照一张",
+        "location": "通知“（三）MCI”项目段，“报名材料”；中大院内申请",
+        "source_url": "https://stm.sysu.edu.cn/article/5548",
+        "notice_version": "旅游学院通知；正文发布日期2026-09-21",
+        "is_missing": false,
+        "missing_reason": null,
+        "conflict_flag": false
+      }
+    ],
+    "allow_late_language": [
+      {
+        "quote": null,
+        "location": "通知“（三）MCI”项目段；未见语言成绩补交条款",
+        "source_url": "https://stm.sysu.edu.cn/article/5548",
+        "notice_version": "旅游学院通知；正文发布日期2026-09-21",
+        "is_missing": true,
+        "missing_reason": "原文未提及是否允许补交语言成绩",
+        "conflict_flag": false
+      }
+    ],
+    "exchange_period": [
+      {
+        "quote": "学习时间：2027年3月2日—6月30日",
+        "location": "通知“（三）MCI”项目段，“学习时间”",
+        "source_url": "https://stm.sysu.edu.cn/article/5548",
+        "notice_version": "旅游学院通知；正文发布日期2026-09-21",
+        "is_missing": false,
+        "missing_reason": null,
+        "conflict_flag": false
+      }
+    ],
+    "is_historical_batch": [
+      {
+        "quote": "学习时间：2027年3月2日—6月30日",
+        "location": "通知“（三）MCI”项目段；交换期晚于2026-12-05",
+        "source_url": "https://stm.sysu.edu.cn/article/5548",
+        "notice_version": "按当前日期2026-12-05判断",
+        "is_missing": false,
+        "missing_reason": null,
+        "conflict_flag": false
+      }
+    ]
+  },
+  "missing_reasons": {
+    "gpa_requirement": "原文未提及GPA门槛",
+    "language_deadline": "原文未提及语言成绩单独截止日期",
+    "allow_late_language": "原文未提及是否允许补交语言成绩"
+  },
+  "verification_status": "AI待复核",
+  "verified_at": null,
+  "is_demo_fixture": false,
+  "is_session_only": false
+}

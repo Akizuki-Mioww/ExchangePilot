@@ -1,0 +1,304 @@
+{
+  "project_id": "SYSU-LN-2025F-BOCCONI",
+  "university": "意大利博科尼大学",
+  "project_name": "博科尼大学2025秋交换项目",
+  "country_region": "意大利",
+  "project_type": "院级",
+  "academic_term": "2025秋",
+  "eligible_students": {
+    "all_colleges": false,
+    "colleges": [
+      "岭南学院"
+    ],
+    "majors": [],
+    "grades": [
+      "2023级"
+    ],
+    "raw_text": "选派年级：2023级本科生；政治思想表现好，具有正确的世界观、人生观和价值观；品德优良，遵纪守法，无违规违纪记录；学习成绩优良，重考或重修后无不及格成绩，具有较强的学习能力、实践能力和创新能力；身心健康，能够圆满完成派出学习期间的学习任务；符合合作项目的其他申请条件；对于录取后无客观原因而放弃名额者，一年内不再受理其相关申请。"
+  },
+  "gpa_requirement": {
+    "min_gpa": null,
+    "scale": null,
+    "scale_label": null,
+    "raw_text": "学习成绩优良，重考或重修后无不及格成绩，具有较强的学习能力、实践能力和创新能力。"
+  },
+  "language_requirements": null,
+  "application_deadline": "2025-03-14",
+  "language_deadline": null,
+  "required_documents": [
+    "填写岭南学院本科生2025学年秋季院级海外交换申请表"
+  ],
+  "source_url": "https://lingnan.sysu.edu.cn/article/3037",
+  "application_status": "截止",
+  "allow_late_language": "未知",
+  "exchange_period": {
+    "start_ym": null,
+    "end_ym": null,
+    "raw_text": "2025年秋季学期"
+  },
+  "is_historical_batch": "是",
+  "conflict_note": null,
+  "evidence": {
+    "university": [
+      {
+        "quote": "4、意大利博科尼大学",
+        "location": "正文第一部分“项目信息”（一）学校名称清单",
+        "source_url": "https://lingnan.sysu.edu.cn/article/3037",
+        "notice_version": "岭南学院通知《关于选派我院本科生于2025学年秋季赴海外交流学习的通知》；发布日期2025-03-07",
+        "is_missing": false,
+        "missing_reason": null,
+        "conflict_flag": false
+      }
+    ],
+    "country_region": [
+      {
+        "quote": "4、意大利博科尼大学",
+        "location": "正文第一部分“项目信息”（一）；学校名称中直接标出国家",
+        "source_url": "https://lingnan.sysu.edu.cn/article/3037",
+        "notice_version": "岭南学院通知《关于选派我院本科生于2025学年秋季赴海外交流学习的通知》；发布日期2025-03-07",
+        "is_missing": false,
+        "missing_reason": null,
+        "conflict_flag": false
+      }
+    ],
+    "project_type": [
+      {
+        "quote": "岭南学院本科生2025学年秋季院级海外交换申请表",
+        "location": "正文第三部分“选派程序和时间安排”（一）学生报名；申请表名称直接标明院级",
+        "source_url": "https://lingnan.sysu.edu.cn/article/3037",
+        "notice_version": "岭南学院通知《关于选派我院本科生于2025学年秋季赴海外交流学习的通知》；发布日期2025-03-07",
+        "is_missing": false,
+        "missing_reason": null,
+        "conflict_flag": false
+      }
+    ],
+    "academic_term": [
+      {
+        "quote": "拟选派我院本科生于2025学年秋季学期赴以下合作院校交流学习",
+        "location": "通知导语",
+        "source_url": "https://lingnan.sysu.edu.cn/article/3037",
+        "notice_version": "岭南学院通知《关于选派我院本科生于2025学年秋季赴海外交流学习的通知》；发布日期2025-03-07",
+        "is_missing": false,
+        "missing_reason": null,
+        "conflict_flag": false
+      }
+    ],
+    "eligible_students": [
+      {
+        "quote": "拟选派我院本科生",
+        "location": "通知导语；适用学院范围",
+        "source_url": "https://lingnan.sysu.edu.cn/article/3037",
+        "notice_version": "岭南学院通知《关于选派我院本科生于2025学年秋季赴海外交流学习的通知》；发布日期2025-03-07",
+        "is_missing": false,
+        "missing_reason": null,
+        "conflict_flag": false
+      },
+      {
+        "quote": "选派年级：2023级本科生",
+        "location": "正文第二部分“选派对象及报名条件”（一）选派年级",
+        "source_url": "https://lingnan.sysu.edu.cn/article/3037",
+        "notice_version": "岭南学院通知《关于选派我院本科生于2025学年秋季赴海外交流学习的通知》；发布日期2025-03-07",
+        "is_missing": false,
+        "missing_reason": null,
+        "conflict_flag": false
+      },
+      {
+        "quote": "政治思想表现好，具有正确的世界观、人生观和价值观；品德优良，遵纪守法，无违规违纪记录。",
+        "location": "正文第二部分（二）政治思想及品行条件",
+        "source_url": "https://lingnan.sysu.edu.cn/article/3037",
+        "notice_version": "岭南学院通知《关于选派我院本科生于2025学年秋季赴海外交流学习的通知》；发布日期2025-03-07",
+        "is_missing": false,
+        "missing_reason": null,
+        "conflict_flag": false
+      },
+      {
+        "quote": "学习成绩优良，重考或重修后无不及格成绩，具有较强的学习能力、实践能力和创新能力。",
+        "location": "正文第二部分（三）学习成绩条件",
+        "source_url": "https://lingnan.sysu.edu.cn/article/3037",
+        "notice_version": "岭南学院通知《关于选派我院本科生于2025学年秋季赴海外交流学习的通知》；发布日期2025-03-07",
+        "is_missing": false,
+        "missing_reason": null,
+        "conflict_flag": false
+      },
+      {
+        "quote": "身心健康，能够圆满完成派出学习期间的学习任务。",
+        "location": "正文第二部分（四）身心健康条件",
+        "source_url": "https://lingnan.sysu.edu.cn/article/3037",
+        "notice_version": "岭南学院通知《关于选派我院本科生于2025学年秋季赴海外交流学习的通知》；发布日期2025-03-07",
+        "is_missing": false,
+        "missing_reason": null,
+        "conflict_flag": false
+      },
+      {
+        "quote": "符合合作项目的其他申请条件。",
+        "location": "正文第二部分（五）其他合作项目条件",
+        "source_url": "https://lingnan.sysu.edu.cn/article/3037",
+        "notice_version": "岭南学院通知《关于选派我院本科生于2025学年秋季赴海外交流学习的通知》；发布日期2025-03-07",
+        "is_missing": false,
+        "missing_reason": null,
+        "conflict_flag": false
+      },
+      {
+        "quote": "对于录取后无客观原因而放弃名额者，一年内不再受理其相关申请。",
+        "location": "正文第二部分（六）录取后放弃名额的后续限制",
+        "source_url": "https://lingnan.sysu.edu.cn/article/3037",
+        "notice_version": "岭南学院通知《关于选派我院本科生于2025学年秋季赴海外交流学习的通知》；发布日期2025-03-07",
+        "is_missing": false,
+        "missing_reason": null,
+        "conflict_flag": false
+      }
+    ],
+    "gpa_requirement": [
+      {
+        "quote": "学习成绩优良，重考或重修后无不及格成绩，具有较强的学习能力、实践能力和创新能力。",
+        "location": "正文第二部分（三）学习成绩条件",
+        "source_url": "https://lingnan.sysu.edu.cn/article/3037",
+        "notice_version": "岭南学院通知《关于选派我院本科生于2025学年秋季赴海外交流学习的通知》；发布日期2025-03-07",
+        "is_missing": false,
+        "missing_reason": null,
+        "conflict_flag": false
+      },
+      {
+        "quote": null,
+        "location": "正文未列出GPA最低数值",
+        "source_url": "https://lingnan.sysu.edu.cn/article/3037",
+        "notice_version": "岭南学院通知《关于选派我院本科生于2025学年秋季赴海外交流学习的通知》；发布日期2025-03-07",
+        "is_missing": true,
+        "missing_reason": "原文未提及GPA最低数值",
+        "conflict_flag": false
+      },
+      {
+        "quote": null,
+        "location": "正文未列出GPA分制",
+        "source_url": "https://lingnan.sysu.edu.cn/article/3037",
+        "notice_version": "岭南学院通知《关于选派我院本科生于2025学年秋季赴海外交流学习的通知》；发布日期2025-03-07",
+        "is_missing": true,
+        "missing_reason": "原文未提及GPA分制",
+        "conflict_flag": false
+      }
+    ],
+    "language_requirements": [
+      {
+        "quote": null,
+        "location": "通知全文未见语言考试、分数或语言证明条款",
+        "source_url": "https://lingnan.sysu.edu.cn/article/3037",
+        "notice_version": "岭南学院通知《关于选派我院本科生于2025学年秋季赴海外交流学习的通知》；发布日期2025-03-07",
+        "is_missing": true,
+        "missing_reason": "原文未提及语言门槛",
+        "conflict_flag": false
+      }
+    ],
+    "application_deadline": [
+      {
+        "quote": "3月14日下午17：00前（逾期不受理）",
+        "location": "正文第三部分“选派程序和时间安排”（一）学生报名；年份按通知批次为2025年",
+        "source_url": "https://lingnan.sysu.edu.cn/article/3037",
+        "notice_version": "岭南学院通知《关于选派我院本科生于2025学年秋季赴海外交流学习的通知》；发布日期2025-03-07",
+        "is_missing": false,
+        "missing_reason": null,
+        "conflict_flag": false
+      }
+    ],
+    "application_status": [
+      {
+        "quote": "3月14日下午17：00前（逾期不受理）",
+        "location": "正文第三部分（一）；依据2025-03-14截止日及当前日期2026-12-05标为截止",
+        "source_url": "https://lingnan.sysu.edu.cn/article/3037",
+        "notice_version": "岭南学院通知《关于选派我院本科生于2025学年秋季赴海外交流学习的通知》；发布日期2025-03-07",
+        "is_missing": false,
+        "missing_reason": null,
+        "conflict_flag": false
+      }
+    ],
+    "language_deadline": [
+      {
+        "quote": null,
+        "location": "通知全文未见语言成绩提交或补交截止日",
+        "source_url": "https://lingnan.sysu.edu.cn/article/3037",
+        "notice_version": "岭南学院通知《关于选派我院本科生于2025学年秋季赴海外交流学习的通知》；发布日期2025-03-07",
+        "is_missing": true,
+        "missing_reason": "原文未提及语言成绩截止日期",
+        "conflict_flag": false
+      }
+    ],
+    "required_documents": [
+      {
+        "quote": "填写岭南学院本科生2025学年秋季院级海外交换申请表",
+        "location": "正文第三部分（一）学生报名；使用NetID登录或扫码填写申请表",
+        "source_url": "https://lingnan.sysu.edu.cn/article/3037",
+        "notice_version": "岭南学院通知《关于选派我院本科生于2025学年秋季赴海外交流学习的通知》；发布日期2025-03-07",
+        "is_missing": false,
+        "missing_reason": null,
+        "conflict_flag": false
+      }
+    ],
+    "allow_late_language": [
+      {
+        "quote": null,
+        "location": "通知全文未见语言成绩补交规则",
+        "source_url": "https://lingnan.sysu.edu.cn/article/3037",
+        "notice_version": "岭南学院通知《关于选派我院本科生于2025学年秋季赴海外交流学习的通知》；发布日期2025-03-07",
+        "is_missing": true,
+        "missing_reason": "原文未提及是否允许补交语言成绩",
+        "conflict_flag": false
+      }
+    ],
+    "exchange_period": [
+      {
+        "quote": "学习时间：2025年秋季学期",
+        "location": "正文第一部分“项目信息”（二）学习时间",
+        "source_url": "https://lingnan.sysu.edu.cn/article/3037",
+        "notice_version": "岭南学院通知《关于选派我院本科生于2025学年秋季赴海外交流学习的通知》；发布日期2025-03-07",
+        "is_missing": false,
+        "missing_reason": null,
+        "conflict_flag": false
+      }
+    ],
+    "exchange_period.start_ym": [
+      {
+        "quote": null,
+        "location": "正文只写秋季学期，未提供开始年月",
+        "source_url": "https://lingnan.sysu.edu.cn/article/3037",
+        "notice_version": "岭南学院通知《关于选派我院本科生于2025学年秋季赴海外交流学习的通知》；发布日期2025-03-07",
+        "is_missing": true,
+        "missing_reason": "原文未提及交换开始年月",
+        "conflict_flag": false
+      }
+    ],
+    "exchange_period.end_ym": [
+      {
+        "quote": null,
+        "location": "正文只写秋季学期，未提供结束年月",
+        "source_url": "https://lingnan.sysu.edu.cn/article/3037",
+        "notice_version": "岭南学院通知《关于选派我院本科生于2025学年秋季赴海外交流学习的通知》；发布日期2025-03-07",
+        "is_missing": true,
+        "missing_reason": "原文未提及交换结束年月",
+        "conflict_flag": false
+      }
+    ],
+    "is_historical_batch": [
+      {
+        "quote": "学习时间：2025年秋季学期",
+        "location": "正文第一部分“项目信息”（二）；依据2025秋批次及当前日期2026-12-05判断",
+        "source_url": "https://lingnan.sysu.edu.cn/article/3037",
+        "notice_version": "岭南学院通知《关于选派我院本科生于2025学年秋季赴海外交流学习的通知》；发布日期2025-03-07",
+        "is_missing": false,
+        "missing_reason": null,
+        "conflict_flag": false
+      }
+    ]
+  },
+  "missing_reasons": {
+    "gpa_requirement.min_gpa": "原文未提及GPA最低数值",
+    "gpa_requirement.scale": "原文未提及GPA分制",
+    "language_requirements": "原文未提及语言门槛",
+    "language_deadline": "原文未提及语言成绩截止日期",
+    "allow_late_language": "原文未提及是否允许补交语言成绩",
+    "exchange_period.start_ym": "原文未提及交换开始年月",
+    "exchange_period.end_ym": "原文未提及交换结束年月"
+  },
+  "verification_status": "AI待复核",
+  "verified_at": null,
+  "is_demo_fixture": false,
+  "is_session_only": false
+}

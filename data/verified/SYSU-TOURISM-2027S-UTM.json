@@ -1,0 +1,71 @@
+{
+  "project_id": "SYSU-TOURISM-2027S-UTM",
+  "university": "澳门旅游大学",
+  "project_name": "澳门旅游大学交换项目",
+  "country_region": "澳门",
+  "project_type": "院级",
+  "academic_term": "2027春",
+  "eligible_students": {
+    "all_colleges": false,
+    "colleges": ["旅游学院"],
+    "majors": [],
+    "grades": [],
+    "raw_text": "旅游学院全日制本科生及研究生（在开始交换前，在中大至少已完成两个学期的学习）"
+  },
+  "gpa_requirement": null,
+  "language_requirements": [
+    {
+      "test_type": "英语水平证书",
+      "min_total": null,
+      "min_subscores": {},
+      "raw_text": "非以英语为授课语言的院校的学生，须提供英语水平证书；英语水平达标者，将于提名截止后一个月内获发录取通知书。原文未指定考试类型或最低分。"
+    }
+  ],
+  "application_deadline": "2026-10-11",
+  "language_deadline": null,
+  "required_documents": [
+    "提名表格（附件1）",
+    "英文履历（包括学生的联络电邮）",
+    "内地居民身份证扫描本",
+    "英语水平证书（如适用）"
+  ],
+  "source_url": "https://stm.sysu.edu.cn/article/5548",
+  "application_status": "截止",
+  "allow_late_language": "未知",
+  "exchange_period": {
+    "start_ym": "2027-01",
+    "end_ym": "2027-06",
+    "raw_text": "2027年1月18日—6月2日（暂定）"
+  },
+  "is_historical_batch": "否",
+  "conflict_note": "Schema要求LanguageOption.test_type为字符串；此处按原文填入通用表述“英语水平证书”，不代表具体考试。原文未列考试类型或分数，待后续人工确认。",
+  "evidence": {
+    "university": [{"quote": "（一）澳门旅游大学 Macao University of Tourism", "location": "通知“（一）澳门旅游大学”项目段", "source_url": "https://stm.sysu.edu.cn/article/5548", "notice_version": "旅游学院通知；标题标注9.23更新，正文发布日期2026-09-21", "is_missing": false, "missing_reason": null, "conflict_flag": false}],
+    "country_region": [{"quote": "澳门旅游大学于1995年成立，前身为澳门旅游学院。大学为澳门公立高等院校", "location": "通知“（一）澳门旅游大学”项目介绍段", "source_url": "https://stm.sysu.edu.cn/article/5548", "notice_version": "旅游学院通知；正文发布日期2026-09-21", "is_missing": false, "missing_reason": null, "conflict_flag": false}],
+    "project_type": [{"quote": "旅游学院全日制本科生及研究生（在开始交换前，在中大至少已完成两个学期的学习）", "location": "通知“（一）澳门旅游大学”项目段，“选派年级”", "source_url": "https://stm.sysu.edu.cn/article/5548", "notice_version": "旅游学院通知；按用户确认映射为院级", "is_missing": false, "missing_reason": null, "conflict_flag": false}],
+    "academic_term": [{"quote": "拟选派我校本科生及研究生于2027年春季学期赴境外高校交流学习", "location": "通知导语", "source_url": "https://stm.sysu.edu.cn/article/5548", "notice_version": "旅游学院通知；正文发布日期2026-09-21", "is_missing": false, "missing_reason": null, "conflict_flag": false}],
+    "eligible_students": [{"quote": "旅游学院全日制本科生及研究生（在开始交换前，在中大至少已完成两个学期的学习）", "location": "通知“（一）澳门旅游大学”项目段，“选派年级”", "source_url": "https://stm.sysu.edu.cn/article/5548", "notice_version": "旅游学院通知；正文发布日期2026-09-21", "is_missing": false, "missing_reason": null, "conflict_flag": false}],
+    "gpa_requirement": [{"quote": null, "location": "通知“（一）澳门旅游大学”项目段；未见GPA条款", "source_url": "https://stm.sysu.edu.cn/article/5548", "notice_version": "旅游学院通知；正文发布日期2026-09-21", "is_missing": true, "missing_reason": "原文未提及GPA门槛", "conflict_flag": false}],
+    "language_requirements": [
+      {"quote": "非以英语为授课语言的院校的学生，须提供英语水平证书；英语水平达标者，将于提名截止后一个月内获发录取通知书。", "location": "通知“（一）澳门旅游大学”项目段，“语言要求”", "source_url": "https://stm.sysu.edu.cn/article/5548", "notice_version": "旅游学院通知；正文发布日期2026-09-21", "is_missing": false, "missing_reason": null, "conflict_flag": false},
+      {"quote": null, "location": "同上；具体考试类型和最低分数未列出", "source_url": "https://stm.sysu.edu.cn/article/5548", "notice_version": "旅游学院通知；正文发布日期2026-09-21", "is_missing": true, "missing_reason": "原文未提及具体考试类型或最低分数", "conflict_flag": false}
+    ],
+    "application_deadline": [{"quote": "报名截止时间：2026年10月11日23:59", "location": "通知“（一）澳门旅游大学”项目段；中大院内报名截止", "source_url": "https://stm.sysu.edu.cn/article/5548", "notice_version": "旅游学院通知；正文发布日期2026-09-21", "is_missing": false, "missing_reason": null, "conflict_flag": false}],
+    "application_status": [{"quote": "报名截止时间：2026年10月11日23:59", "location": "通知“（一）澳门旅游大学”项目段；按2026-12-05判断为截止", "source_url": "https://stm.sysu.edu.cn/article/5548", "notice_version": "旅游学院通知；状态按截止日和当前日期确定", "is_missing": false, "missing_reason": null, "conflict_flag": false}],
+    "language_deadline": [{"quote": null, "location": "通知“（一）澳门旅游大学”项目段；未见语言成绩单独截止日", "source_url": "https://stm.sysu.edu.cn/article/5548", "notice_version": "旅游学院通知；正文发布日期2026-09-21", "is_missing": true, "missing_reason": "原文未提及语言成绩单独截止日期", "conflict_flag": false}],
+    "required_documents": [{"quote": "填写提名表格（附件1），连同英文履历（包括学生的联络电邮）、内地居民身份证扫描本、英语水平证书（如适用）", "location": "通知“（一）澳门旅游大学”项目段，“报名材料”", "source_url": "https://stm.sysu.edu.cn/article/5548", "notice_version": "旅游学院通知；正文发布日期2026-09-21", "is_missing": false, "missing_reason": null, "conflict_flag": false}],
+    "allow_late_language": [{"quote": null, "location": "通知“（一）澳门旅游大学”项目段；未见语言成绩补交条款", "source_url": "https://stm.sysu.edu.cn/article/5548", "notice_version": "旅游学院通知；正文发布日期2026-09-21", "is_missing": true, "missing_reason": "原文未提及是否允许补交语言成绩", "conflict_flag": false}],
+    "exchange_period": [{"quote": "学习时间：2027年1月18日—6月2日（暂定）", "location": "通知“（一）澳门旅游大学”项目段，“学习时间”", "source_url": "https://stm.sysu.edu.cn/article/5548", "notice_version": "旅游学院通知；正文发布日期2026-09-21", "is_missing": false, "missing_reason": null, "conflict_flag": false}],
+    "is_historical_batch": [{"quote": "学习时间：2027年1月18日—6月2日（暂定）", "location": "通知“（一）澳门旅游大学”项目段；交换期晚于2026-12-05", "source_url": "https://stm.sysu.edu.cn/article/5548", "notice_version": "按当前日期2026-12-05判断", "is_missing": false, "missing_reason": null, "conflict_flag": false}]
+  },
+  "missing_reasons": {
+    "gpa_requirement": "原文未提及GPA门槛",
+    "language_requirements": "原文要求部分学生提供英语水平证书，但未提及具体考试类型或最低分数",
+    "language_deadline": "原文未提及语言成绩单独截止日期",
+    "allow_late_language": "原文未提及是否允许补交语言成绩"
+  },
+  "verification_status": "AI待复核",
+  "verified_at": null,
+  "is_demo_fixture": false,
+  "is_session_only": false
+}

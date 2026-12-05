@@ -1,0 +1,350 @@
+{
+  "project_id": "SYSU-TOURISM-2026S-UTM",
+  "university": "澳门旅游大学",
+  "project_name": "澳门旅游大学交换项目",
+  "country_region": "澳门",
+  "project_type": "院级",
+  "academic_term": "2026春",
+  "eligible_students": {
+    "all_colleges": false,
+    "colleges": [
+      "旅游学院"
+    ],
+    "majors": [],
+    "grades": [],
+    "raw_text": "旅游学院全日制本科生及研究生（在开始交换前，在中大至少已完成两个学期的学习）"
+  },
+  "gpa_requirement": null,
+  "language_requirements": [
+    {
+      "test_type": "CET-4",
+      "min_total": 530,
+      "min_subscores": {},
+      "raw_text": "CET4 530"
+    },
+    {
+      "test_type": "CET-6",
+      "min_total": 430,
+      "min_subscores": {},
+      "raw_text": "CET6 430"
+    },
+    {
+      "test_type": "IELTS Overall",
+      "min_total": 6.0,
+      "min_subscores": {},
+      "raw_text": "IELTS Overall: 6.0"
+    },
+    {
+      "test_type": "TOEFL iBT",
+      "min_total": 80,
+      "min_subscores": {},
+      "raw_text": "TOEFL IBT: 80"
+    },
+    {
+      "test_type": "TOEFL CBT",
+      "min_total": 213,
+      "min_subscores": {},
+      "raw_text": "TOEFL CBT: 213"
+    },
+    {
+      "test_type": "TOEFL PBT",
+      "min_total": 550,
+      "min_subscores": {},
+      "raw_text": "TOEFL PBT: 550"
+    }
+  ],
+  "application_deadline": "2025-10-08",
+  "language_deadline": null,
+  "required_documents": [
+    "申请表（附件1）",
+    "成绩单（中英双语版）",
+    "个人简历",
+    "英语水平公开考试成绩证明",
+    "居民身份证扫描件"
+  ],
+  "source_url": "https://stm.sysu.edu.cn/node/4635",
+  "application_status": "截止",
+  "allow_late_language": "未知",
+  "exchange_period": {
+    "start_ym": "2026-01",
+    "end_ym": "2026-06",
+    "raw_text": "2026年1月7日-2026年6月3日"
+  },
+  "is_historical_batch": "是",
+  "conflict_note": "中大公开考试表列院内选派标准。接收校2025/2026 Partner Information Sheet另列第二学期提名截止2025-10-15、学生申请截止2025-11-30（PDF第1页），属于接收校流程，与中大院内报名2025-10-08不是同一日期字段。接收校英语要求为另一来源条件。 接收校英语要求的适用范围是“Applicable only for students from institutions in which English is not the medium of instruction”，并另列 IELTS 6.0、TOEFL IBT 80/CBT 213/PBT 550、CET4 530、CET6 430、TOEIC 750；此为接收校补充条件，未并入中大院内 LanguageOption。",
+  "evidence": {
+    "university": [
+      {
+        "quote": "澳门旅游大学Macao University of Tourism",
+        "location": "通知（二）澳门旅游大学项目段",
+        "source_url": "https://stm.sysu.edu.cn/node/4635",
+        "notice_version": "旅游学院通知；发布日期2025-09-26",
+        "is_missing": false,
+        "missing_reason": null,
+        "conflict_flag": false
+      }
+    ],
+    "country_region": [
+      {
+        "quote": "澳门旅游大学Macao University of Tourism",
+        "location": "通知（二）澳门旅游大学项目段",
+        "source_url": "https://stm.sysu.edu.cn/node/4635",
+        "notice_version": "旅游学院通知；发布日期2025-09-26",
+        "is_missing": false,
+        "missing_reason": null,
+        "conflict_flag": false
+      }
+    ],
+    "project_type": [
+      {
+        "quote": "旅游学院全日制本科生及研究生（在开始交换前，在中大至少已完成两个学期的学习）",
+        "location": "通知UTM项目段选派年级；依据已确认口径映射为院级，通知未直接标注级别",
+        "source_url": "https://stm.sysu.edu.cn/node/4635",
+        "notice_version": "旅游学院通知；发布日期2025-09-26；分类映射",
+        "is_missing": false,
+        "missing_reason": null,
+        "conflict_flag": false
+      }
+    ],
+    "academic_term": [
+      {
+        "quote": "拟选派我校本科生于2026年春季学期赴境外高校交流学习",
+        "location": "通知导语/标题的学期表述",
+        "source_url": "https://stm.sysu.edu.cn/node/4635",
+        "notice_version": "旅游学院通知；发布日期2025-09-26",
+        "is_missing": false,
+        "missing_reason": null,
+        "conflict_flag": false
+      }
+    ],
+    "eligible_students": [
+      {
+        "quote": "旅游学院全日制本科生及研究生（在开始交换前，在中大至少已完成两个学期的学习）",
+        "location": "通知UTM项目段选派年级",
+        "source_url": "https://stm.sysu.edu.cn/node/4635",
+        "notice_version": "旅游学院通知；发布日期2025-09-26",
+        "is_missing": false,
+        "missing_reason": null,
+        "conflict_flag": false
+      }
+    ],
+    "gpa_requirement": [
+      {
+        "quote": null,
+        "location": "通知（二）澳门旅游大学项目段；未见GPA门槛",
+        "source_url": "https://stm.sysu.edu.cn/node/4635",
+        "notice_version": "旅游学院通知；发布日期2025-09-26",
+        "is_missing": true,
+        "missing_reason": "原文未提及GPA门槛",
+        "conflict_flag": false
+      }
+    ],
+    "language_requirements": [
+      {
+        "quote": "CET4 530；CET6 430；IELTS Overall: 6.0；TOEFL IBT: 80 CBT: 213 PBT: 550",
+        "location": "UTM项目之后、立教项目之前的公开考试表；依页面顺序为UTM中大院内标准",
+        "source_url": "https://stm.sysu.edu.cn/node/4635",
+        "notice_version": "旅游学院通知；2025-09-26；中大院内",
+        "is_missing": false,
+        "missing_reason": null,
+        "conflict_flag": false
+      },
+      {
+        "quote": "Applicable only for students from institutions in which English is not the medium of instruction:",
+        "location": "UTM 2025-2026 Info sheet to Partner Institutions，PDF第2页 English Proficiency Requirement",
+        "source_url": "https://stm.sysu.edu.cn/sites/default/files/2025-09/%E6%97%85%E6%B8%B8%E5%AD%A6%E9%99%A22026%E6%98%A5%E5%AD%A3%E5%AD%A6%E6%9C%9F%E4%BA%A4%E6%8D%A2%E9%A1%B9%E7%9B%AE%E8%B5%84%E6%96%99.rar",
+        "notice_version": "接收校补充资料；UTM 2025/2026 Partner Information Sheet；PDF第2页",
+        "is_missing": false,
+        "missing_reason": null,
+        "conflict_flag": false
+      },
+      {
+        "quote": "- IELTS: 6.0 overall",
+        "location": "UTM 2025-2026 Info sheet to Partner Institutions，PDF第2页 English Proficiency Requirement",
+        "source_url": "https://stm.sysu.edu.cn/sites/default/files/2025-09/%E6%97%85%E6%B8%B8%E5%AD%A6%E9%99%A22026%E6%98%A5%E5%AD%A3%E5%AD%A6%E6%9C%9F%E4%BA%A4%E6%8D%A2%E9%A1%B9%E7%9B%AE%E8%B5%84%E6%96%99.rar",
+        "notice_version": "接收校补充资料；UTM 2025/2026 Partner Information Sheet；PDF第2页",
+        "is_missing": false,
+        "missing_reason": null,
+        "conflict_flag": false
+      },
+      {
+        "quote": "- TOEFL: IBT: 80 / CBT: 213 / PBT: 550",
+        "location": "UTM 2025-2026 Info sheet to Partner Institutions，PDF第2页 English Proficiency Requirement",
+        "source_url": "https://stm.sysu.edu.cn/sites/default/files/2025-09/%E6%97%85%E6%B8%B8%E5%AD%A6%E9%99%A22026%E6%98%A5%E5%AD%A3%E5%AD%A6%E6%9C%9F%E4%BA%A4%E6%8D%A2%E9%A1%B9%E7%9B%AE%E8%B5%84%E6%96%99.rar",
+        "notice_version": "接收校补充资料；UTM 2025/2026 Partner Information Sheet；PDF第2页",
+        "is_missing": false,
+        "missing_reason": null,
+        "conflict_flag": false
+      },
+      {
+        "quote": "- CET4: 530",
+        "location": "UTM 2025-2026 Info sheet to Partner Institutions，PDF第2页 English Proficiency Requirement",
+        "source_url": "https://stm.sysu.edu.cn/sites/default/files/2025-09/%E6%97%85%E6%B8%B8%E5%AD%A6%E9%99%A22026%E6%98%A5%E5%AD%A3%E5%AD%A6%E6%9C%9F%E4%BA%A4%E6%8D%A2%E9%A1%B9%E7%9B%AE%E8%B5%84%E6%96%99.rar",
+        "notice_version": "接收校补充资料；UTM 2025/2026 Partner Information Sheet；PDF第2页",
+        "is_missing": false,
+        "missing_reason": null,
+        "conflict_flag": false
+      },
+      {
+        "quote": "- CET6: 430",
+        "location": "UTM 2025-2026 Info sheet to Partner Institutions，PDF第2页 English Proficiency Requirement",
+        "source_url": "https://stm.sysu.edu.cn/sites/default/files/2025-09/%E6%97%85%E6%B8%B8%E5%AD%A6%E9%99%A22026%E6%98%A5%E5%AD%A3%E5%AD%A6%E6%9C%9F%E4%BA%A4%E6%8D%A2%E9%A1%B9%E7%9B%AE%E8%B5%84%E6%96%99.rar",
+        "notice_version": "接收校补充资料；UTM 2025/2026 Partner Information Sheet；PDF第2页",
+        "is_missing": false,
+        "missing_reason": null,
+        "conflict_flag": false
+      },
+      {
+        "quote": "- TOEIC: 750",
+        "location": "UTM 2025-2026 Info sheet to Partner Institutions，PDF第2页 English Proficiency Requirement",
+        "source_url": "https://stm.sysu.edu.cn/sites/default/files/2025-09/%E6%97%85%E6%B8%B8%E5%AD%A6%E9%99%A22026%E6%98%A5%E5%AD%A3%E5%AD%A6%E6%9C%9F%E4%BA%A4%E6%8D%A2%E9%A1%B9%E7%9B%AE%E8%B5%84%E6%96%99.rar",
+        "notice_version": "接收校补充资料；UTM 2025/2026 Partner Information Sheet；PDF第2页",
+        "is_missing": false,
+        "missing_reason": null,
+        "conflict_flag": false
+      }
+    ],
+    "application_deadline": [
+      {
+        "quote": "报名截止时间：2025年10月8日前",
+        "location": "通知UTM项目段报名截止；中大院内报名截止",
+        "source_url": "https://stm.sysu.edu.cn/node/4635",
+        "notice_version": "旅游学院通知；发布日期2025-09-26；中大院内",
+        "is_missing": false,
+        "missing_reason": null,
+        "conflict_flag": false
+      }
+    ],
+    "application_status": [
+      {
+        "quote": "报名截止时间：2025年10月8日前",
+        "location": "通知UTM项目段报名截止；按2026-12-05判断",
+        "source_url": "https://stm.sysu.edu.cn/node/4635",
+        "notice_version": "旅游学院通知；发布日期2025-09-26",
+        "is_missing": false,
+        "missing_reason": null,
+        "conflict_flag": false
+      }
+    ],
+    "language_deadline": [
+      {
+        "quote": null,
+        "location": "通知（二）澳门旅游大学项目段；未见语言成绩单独截止日",
+        "source_url": "https://stm.sysu.edu.cn/node/4635",
+        "notice_version": "旅游学院通知；发布日期2025-09-26",
+        "is_missing": true,
+        "missing_reason": "原文未提及语言成绩单独截止日期",
+        "conflict_flag": false
+      }
+    ],
+    "required_documents": [
+      {
+        "quote": "申请表（附件1）、成绩单（中英双语版），连同个人简历、英语水平公开考试成绩证明以及居民身份证扫描件",
+        "location": "通知UTM项目段报名材料",
+        "source_url": "https://stm.sysu.edu.cn/node/4635",
+        "notice_version": "旅游学院通知；发布日期2025-09-26",
+        "is_missing": false,
+        "missing_reason": null,
+        "conflict_flag": false
+      }
+    ],
+    "allow_late_language": [
+      {
+        "quote": null,
+        "location": "通知（二）澳门旅游大学项目段；未见补交语言成绩条款",
+        "source_url": "https://stm.sysu.edu.cn/node/4635",
+        "notice_version": "旅游学院通知；发布日期2025-09-26",
+        "is_missing": true,
+        "missing_reason": "原文未提及是否允许补交语言成绩",
+        "conflict_flag": false
+      }
+    ],
+    "exchange_period": [
+      {
+        "quote": "学习时间：2026年1月7日-2026年6月3日",
+        "location": "通知UTM项目段学习时间",
+        "source_url": "https://stm.sysu.edu.cn/node/4635",
+        "notice_version": "旅游学院通知；发布日期2025-09-26",
+        "is_missing": false,
+        "missing_reason": null,
+        "conflict_flag": false
+      }
+    ],
+    "is_historical_batch": [
+      {
+        "quote": "学习时间：2026年1月7日-2026年6月3日",
+        "location": "交换期于2026年6月3日结束，至当前日期已结束。",
+        "source_url": "https://stm.sysu.edu.cn/node/4635",
+        "notice_version": "旅游学院通知；发布日期2025-09-26；按2026-12-05判断",
+        "is_missing": false,
+        "missing_reason": null,
+        "conflict_flag": false
+      }
+    ],
+    "conflict_note": [
+      {
+        "quote": "Applicable only for students from institutions in which English is not the medium of instruction:",
+        "location": "UTM 2025-2026 Info sheet to Partner Institutions，PDF第2页 English Proficiency Requirement",
+        "source_url": "https://stm.sysu.edu.cn/sites/default/files/2025-09/%E6%97%85%E6%B8%B8%E5%AD%A6%E9%99%A22026%E6%98%A5%E5%AD%A3%E5%AD%A6%E6%9C%9F%E4%BA%A4%E6%8D%A2%E9%A1%B9%E7%9B%AE%E8%B5%84%E6%96%99.rar",
+        "notice_version": "接收校补充资料；UTM 2025/2026 Partner Information Sheet；PDF第2页",
+        "is_missing": false,
+        "missing_reason": null,
+        "conflict_flag": false
+      },
+      {
+        "quote": "- IELTS: 6.0 overall",
+        "location": "UTM 2025-2026 Info sheet to Partner Institutions，PDF第2页 English Proficiency Requirement",
+        "source_url": "https://stm.sysu.edu.cn/sites/default/files/2025-09/%E6%97%85%E6%B8%B8%E5%AD%A6%E9%99%A22026%E6%98%A5%E5%AD%A3%E5%AD%A6%E6%9C%9F%E4%BA%A4%E6%8D%A2%E9%A1%B9%E7%9B%AE%E8%B5%84%E6%96%99.rar",
+        "notice_version": "接收校补充资料；UTM 2025/2026 Partner Information Sheet；PDF第2页",
+        "is_missing": false,
+        "missing_reason": null,
+        "conflict_flag": false
+      },
+      {
+        "quote": "- TOEFL: IBT: 80 / CBT: 213 / PBT: 550",
+        "location": "UTM 2025-2026 Info sheet to Partner Institutions，PDF第2页 English Proficiency Requirement",
+        "source_url": "https://stm.sysu.edu.cn/sites/default/files/2025-09/%E6%97%85%E6%B8%B8%E5%AD%A6%E9%99%A22026%E6%98%A5%E5%AD%A3%E5%AD%A6%E6%9C%9F%E4%BA%A4%E6%8D%A2%E9%A1%B9%E7%9B%AE%E8%B5%84%E6%96%99.rar",
+        "notice_version": "接收校补充资料；UTM 2025/2026 Partner Information Sheet；PDF第2页",
+        "is_missing": false,
+        "missing_reason": null,
+        "conflict_flag": false
+      },
+      {
+        "quote": "- CET4: 530",
+        "location": "UTM 2025-2026 Info sheet to Partner Institutions，PDF第2页 English Proficiency Requirement",
+        "source_url": "https://stm.sysu.edu.cn/sites/default/files/2025-09/%E6%97%85%E6%B8%B8%E5%AD%A6%E9%99%A22026%E6%98%A5%E5%AD%A3%E5%AD%A6%E6%9C%9F%E4%BA%A4%E6%8D%A2%E9%A1%B9%E7%9B%AE%E8%B5%84%E6%96%99.rar",
+        "notice_version": "接收校补充资料；UTM 2025/2026 Partner Information Sheet；PDF第2页",
+        "is_missing": false,
+        "missing_reason": null,
+        "conflict_flag": false
+      },
+      {
+        "quote": "- CET6: 430",
+        "location": "UTM 2025-2026 Info sheet to Partner Institutions，PDF第2页 English Proficiency Requirement",
+        "source_url": "https://stm.sysu.edu.cn/sites/default/files/2025-09/%E6%97%85%E6%B8%B8%E5%AD%A6%E9%99%A22026%E6%98%A5%E5%AD%A3%E5%AD%A6%E6%9C%9F%E4%BA%A4%E6%8D%A2%E9%A1%B9%E7%9B%AE%E8%B5%84%E6%96%99.rar",
+        "notice_version": "接收校补充资料；UTM 2025/2026 Partner Information Sheet；PDF第2页",
+        "is_missing": false,
+        "missing_reason": null,
+        "conflict_flag": false
+      },
+      {
+        "quote": "- TOEIC: 750",
+        "location": "UTM 2025-2026 Info sheet to Partner Institutions，PDF第2页 English Proficiency Requirement",
+        "source_url": "https://stm.sysu.edu.cn/sites/default/files/2025-09/%E6%97%85%E6%B8%B8%E5%AD%A6%E9%99%A22026%E6%98%A5%E5%AD%A3%E5%AD%A6%E6%9C%9F%E4%BA%A4%E6%8D%A2%E9%A1%B9%E7%9B%AE%E8%B5%84%E6%96%99.rar",
+        "notice_version": "接收校补充资料；UTM 2025/2026 Partner Information Sheet；PDF第2页",
+        "is_missing": false,
+        "missing_reason": null,
+        "conflict_flag": false
+      }
+    ]
+  },
+  "missing_reasons": {
+    "gpa_requirement": "原文未提及GPA门槛",
+    "language_deadline": "原文未提及语言成绩单独截止日期",
+    "allow_late_language": "原文未提及是否允许补交语言成绩"
+  },
+  "verification_status": "AI待复核",
+  "verified_at": null,
+  "is_demo_fixture": false,
+  "is_session_only": false
+}

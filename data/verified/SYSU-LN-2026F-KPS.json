@@ -1,0 +1,289 @@
+{
+  "project_id": "SYSU-LN-2026F-KPS",
+  "university": "波兰考明斯基大学",
+  "project_name": "考明斯基大学2026秋交换项目",
+  "country_region": "波兰",
+  "project_type": "院级",
+  "academic_term": "2026秋",
+  "eligible_students": {
+    "all_colleges": false,
+    "colleges": [
+      "岭南学院"
+    ],
+    "majors": [],
+    "grades": [
+      "2024级"
+    ],
+    "raw_text": "我院本科生；选派年级：2024级本科生；另有成绩、品行与健康等报名条件"
+  },
+  "gpa_requirement": {
+    "min_gpa": null,
+    "scale": null,
+    "scale_label": null,
+    "raw_text": "学习成绩优良，重考或重修后无不及格成绩"
+  },
+  "language_requirements": null,
+  "application_deadline": "2026-03-20",
+  "language_deadline": null,
+  "required_documents": [
+    "岭南学院2026年秋季海外交换项目申请表（本科生）"
+  ],
+  "source_url": "https://lingnan.sysu.edu.cn/article/3502",
+  "application_status": "截止",
+  "allow_late_language": "未知",
+  "exchange_period": {
+    "start_ym": null,
+    "end_ym": null,
+    "raw_text": "2026年秋季学期"
+  },
+  "is_historical_batch": "未知",
+  "conflict_note": "网页元数据显示发布日期为2026-03-15，正文落款为2026年3月16日；两种日期并列保留，待人工确认。项目级别按既有确认口径，依据通知仅面向岭南学院本科生映射为院级；原文未直接标注项目级别。",
+  "evidence": {
+    "university": [
+      {
+        "quote": "1、波兰考明斯基大学",
+        "location": "正文第一部分“项目信息”学校名称清单",
+        "source_url": "https://lingnan.sysu.edu.cn/article/3502",
+        "notice_version": "岭南学院通知《关于我院2026年秋季海外交换项目申请的通知（本科生）》；网页发布日期2026-03-15；正文落款2026-03-16",
+        "is_missing": false,
+        "missing_reason": null,
+        "conflict_flag": false
+      }
+    ],
+    "country_region": [
+      {
+        "quote": "波兰考明斯基大学",
+        "location": "正文第一部分“项目信息”学校名称清单",
+        "source_url": "https://lingnan.sysu.edu.cn/article/3502",
+        "notice_version": "岭南学院通知《关于我院2026年秋季海外交换项目申请的通知（本科生）》；网页发布日期2026-03-15；正文落款2026-03-16",
+        "is_missing": false,
+        "missing_reason": null,
+        "conflict_flag": false
+      }
+    ],
+    "project_type": [
+      {
+        "quote": "拟选派我院本科生于2026学年秋季学期赴以下合作院校交流学习",
+        "location": "通知导语；分类按既有确认口径依据仅面向岭南学院本科生的范围映射为“院级”，原文未直接标注项目级别",
+        "source_url": "https://lingnan.sysu.edu.cn/article/3502",
+        "notice_version": "岭南学院通知《关于我院2026年秋季海外交换项目申请的通知（本科生）》；网页发布日期2026-03-15；正文落款2026-03-16",
+        "is_missing": false,
+        "missing_reason": null,
+        "conflict_flag": false
+      }
+    ],
+    "academic_term": [
+      {
+        "quote": "拟选派我院本科生于2026学年秋季学期赴以下合作院校交流学习",
+        "location": "通知导语及第一部分“学习时间”",
+        "source_url": "https://lingnan.sysu.edu.cn/article/3502",
+        "notice_version": "岭南学院通知《关于我院2026年秋季海外交换项目申请的通知（本科生）》；网页发布日期2026-03-15；正文落款2026-03-16",
+        "is_missing": false,
+        "missing_reason": null,
+        "conflict_flag": false
+      }
+    ],
+    "eligible_students": [
+      {
+        "quote": "拟选派我院本科生于2026学年秋季学期赴以下合作院校交流学习",
+        "location": "通知导语；选派对象为“我院本科生”",
+        "source_url": "https://lingnan.sysu.edu.cn/article/3502",
+        "notice_version": "岭南学院通知；网页发布日期2026-03-15；正文落款2026-03-16",
+        "is_missing": false,
+        "missing_reason": null,
+        "conflict_flag": false
+      },
+      {
+        "quote": "选派年级：2024级本科生",
+        "location": "正文第二部分“选派对象及报名条件”",
+        "source_url": "https://lingnan.sysu.edu.cn/article/3502",
+        "notice_version": "岭南学院通知《关于我院2026年秋季海外交换项目申请的通知（本科生）》；网页发布日期2026-03-15；正文落款2026-03-16",
+        "is_missing": false,
+        "missing_reason": null,
+        "conflict_flag": false
+      }
+    ],
+    "gpa_requirement": [
+      {
+        "quote": "学习成绩优良，重考或重修后无不及格成绩",
+        "location": "正文第二部分“选派对象及报名条件”学习成绩条款",
+        "source_url": "https://lingnan.sysu.edu.cn/article/3502",
+        "notice_version": "岭南学院通知《关于我院2026年秋季海外交换项目申请的通知（本科生）》；网页发布日期2026-03-15；正文落款2026-03-16",
+        "is_missing": false,
+        "missing_reason": null,
+        "conflict_flag": false
+      },
+      {
+        "quote": null,
+        "location": "原文未给出GPA最低数值",
+        "source_url": "https://lingnan.sysu.edu.cn/article/3502",
+        "notice_version": "岭南学院通知《关于我院2026年秋季海外交换项目申请的通知（本科生）》；网页发布日期2026-03-15；正文落款2026-03-16",
+        "is_missing": true,
+        "missing_reason": "原文未提及GPA最低数值",
+        "conflict_flag": false
+      },
+      {
+        "quote": null,
+        "location": "原文未给出GPA分制",
+        "source_url": "https://lingnan.sysu.edu.cn/article/3502",
+        "notice_version": "岭南学院通知《关于我院2026年秋季海外交换项目申请的通知（本科生）》；网页发布日期2026-03-15；正文落款2026-03-16",
+        "is_missing": true,
+        "missing_reason": "原文未提及GPA分制",
+        "conflict_flag": false
+      }
+    ],
+    "language_requirements": [
+      {
+        "quote": null,
+        "location": "通知全文未见语言考试或分数要求",
+        "source_url": "https://lingnan.sysu.edu.cn/article/3502",
+        "notice_version": "岭南学院通知《关于我院2026年秋季海外交换项目申请的通知（本科生）》；网页发布日期2026-03-15；正文落款2026-03-16",
+        "is_missing": true,
+        "missing_reason": "原文未提及语言门槛",
+        "conflict_flag": false
+      }
+    ],
+    "application_deadline": [
+      {
+        "quote": "3月20日下午16：00前（逾期不受理）",
+        "location": "正文第三部分“选派程序和时间安排”（一）学生报名；院内报名截止",
+        "source_url": "https://lingnan.sysu.edu.cn/article/3502",
+        "notice_version": "岭南学院通知《关于我院2026年秋季海外交换项目申请的通知（本科生）》；网页发布日期2026-03-15；正文落款2026-03-16",
+        "is_missing": false,
+        "missing_reason": null,
+        "conflict_flag": false
+      }
+    ],
+    "application_status": [
+      {
+        "quote": "3月20日下午16：00前（逾期不受理）",
+        "location": "正文第三部分“选派程序和时间安排”（一）；依截止日期及当前日期2026-12-05判为截止",
+        "source_url": "https://lingnan.sysu.edu.cn/article/3502",
+        "notice_version": "岭南学院通知《关于我院2026年秋季海外交换项目申请的通知（本科生）》；网页发布日期2026-03-15；正文落款2026-03-16",
+        "is_missing": false,
+        "missing_reason": null,
+        "conflict_flag": false
+      }
+    ],
+    "language_deadline": [
+      {
+        "quote": null,
+        "location": "通知全文未见语言成绩单独提交或补交截止日",
+        "source_url": "https://lingnan.sysu.edu.cn/article/3502",
+        "notice_version": "岭南学院通知《关于我院2026年秋季海外交换项目申请的通知（本科生）》；网页发布日期2026-03-15；正文落款2026-03-16",
+        "is_missing": true,
+        "missing_reason": "原文未提及语言成绩截止日期",
+        "conflict_flag": false
+      }
+    ],
+    "required_documents": [
+      {
+        "quote": "使用NetID登录 https://wj.sysu.edu.cn/q/wwyPcJow 或扫码填写岭南学院2026年秋季海外交换项目申请表（本科生）",
+        "location": "正文第三部分“选派程序和时间安排”（一）学生报名",
+        "source_url": "https://lingnan.sysu.edu.cn/article/3502",
+        "notice_version": "岭南学院通知《关于我院2026年秋季海外交换项目申请的通知（本科生）》；网页发布日期2026-03-15；正文落款2026-03-16",
+        "is_missing": false,
+        "missing_reason": null,
+        "conflict_flag": false
+      }
+    ],
+    "allow_late_language": [
+      {
+        "quote": null,
+        "location": "通知全文未见语言成绩补交规则",
+        "source_url": "https://lingnan.sysu.edu.cn/article/3502",
+        "notice_version": "岭南学院通知《关于我院2026年秋季海外交换项目申请的通知（本科生）》；网页发布日期2026-03-15；正文落款2026-03-16",
+        "is_missing": true,
+        "missing_reason": "原文未提及是否允许补交语言成绩",
+        "conflict_flag": false
+      }
+    ],
+    "exchange_period": [
+      {
+        "quote": "学习时间：2026年秋季学期",
+        "location": "正文第一部分“项目信息”（二）学习时间",
+        "source_url": "https://lingnan.sysu.edu.cn/article/3502",
+        "notice_version": "岭南学院通知《关于我院2026年秋季海外交换项目申请的通知（本科生）》；网页发布日期2026-03-15；正文落款2026-03-16",
+        "is_missing": false,
+        "missing_reason": null,
+        "conflict_flag": false
+      }
+    ],
+    "exchange_period.start_ym": [
+      {
+        "quote": null,
+        "location": "原文只说明秋季学期，未给出开始年月",
+        "source_url": "https://lingnan.sysu.edu.cn/article/3502",
+        "notice_version": "岭南学院通知《关于我院2026年秋季海外交换项目申请的通知（本科生）》；网页发布日期2026-03-15；正文落款2026-03-16",
+        "is_missing": true,
+        "missing_reason": "原文未提及交换开始年月",
+        "conflict_flag": false
+      }
+    ],
+    "exchange_period.end_ym": [
+      {
+        "quote": null,
+        "location": "原文只说明秋季学期，未给出结束年月",
+        "source_url": "https://lingnan.sysu.edu.cn/article/3502",
+        "notice_version": "岭南学院通知《关于我院2026年秋季海外交换项目申请的通知（本科生）》；网页发布日期2026-03-15；正文落款2026-03-16",
+        "is_missing": true,
+        "missing_reason": "原文未提及交换结束年月",
+        "conflict_flag": false
+      }
+    ],
+    "is_historical_batch": [
+      {
+        "quote": "学习时间：2026年秋季学期",
+        "location": "正文第一部分“项目信息”（二）学习时间；按批次与当前日期2026-12-05判断",
+        "source_url": "https://lingnan.sysu.edu.cn/article/3502",
+        "notice_version": "岭南学院通知《关于我院2026年秋季海外交换项目申请的通知（本科生）》；网页发布日期2026-03-15；正文落款2026-03-16",
+        "is_missing": false,
+        "missing_reason": null,
+        "conflict_flag": false
+      },
+      {
+        "quote": null,
+        "location": "通知未给出准确交换结束日期，无法据此确认批次是否已结束",
+        "source_url": "https://lingnan.sysu.edu.cn/article/3502",
+        "notice_version": "岭南学院通知《关于我院2026年秋季海外交换项目申请的通知（本科生）》；网页发布日期2026-03-15；正文落款2026-03-16",
+        "is_missing": true,
+        "missing_reason": "通知仅写明2026年秋季学期，未给出交换具体起止年月；截至2026-12-05无法据原文确认批次已结束",
+        "conflict_flag": false
+      }
+    ],
+    "conflict_note": [
+      {
+        "quote": "发布日期：2026-03-15",
+        "location": "通知网页标题下方元数据；发布日期",
+        "source_url": "https://lingnan.sysu.edu.cn/article/3502",
+        "notice_version": "岭南学院官方网页存档",
+        "is_missing": false,
+        "missing_reason": null,
+        "conflict_flag": true
+      },
+      {
+        "quote": "岭南学院国际关系办公室 2026年3月16日",
+        "location": "正文末尾落款；署名及日期",
+        "source_url": "https://lingnan.sysu.edu.cn/article/3502",
+        "notice_version": "岭南学院官方网页存档",
+        "is_missing": false,
+        "missing_reason": null,
+        "conflict_flag": true
+      }
+    ]
+  },
+  "missing_reasons": {
+    "gpa_requirement.min_gpa": "原文未提及GPA最低数值",
+    "gpa_requirement.scale": "原文未提及GPA分制",
+    "language_requirements": "原文未提及语言门槛",
+    "language_deadline": "原文未提及语言成绩截止日期",
+    "allow_late_language": "原文未提及是否允许补交语言成绩",
+    "exchange_period.start_ym": "原文未提及交换开始年月",
+    "exchange_period.end_ym": "原文未提及交换结束年月",
+    "is_historical_batch": "通知仅写明2026年秋季学期，未给出交换具体起止年月；截至2026-12-05无法据原文确认批次已结束"
+  },
+  "verification_status": "AI待复核",
+  "verified_at": null,
+  "is_demo_fixture": false,
+  "is_session_only": false
+}
