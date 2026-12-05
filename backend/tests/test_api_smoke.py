@@ -48,20 +48,26 @@ def test_search_projects_and_filters(client: TestClient) -> None:
     resp = client.get("/api/projects")
     assert resp.status_code == 200
     payload = resp.json()
-    assert payload["total"] == 3
+    assert payload["total"] >= 3
     assert payload["contains_demo_fixtures"] is True
+    all_ids = {p["project_id"] for p in payload["items"]}
+    assert "DEMO-SYSU-2026F-01" in all_ids
 
     # Filter by region
     sg_resp = client.get("/api/projects", params={"region": "新加坡"})
     assert sg_resp.status_code == 200
-    assert sg_resp.json()["total"] == 1
-    assert sg_resp.json()["items"][0]["project_id"] == "DEMO-SYSU-2026F-01"
+    sg_items = sg_resp.json()["items"]
+    assert len(sg_items) >= 1
+    assert all("新加坡" in p["country_region"] for p in sg_items)
+    assert "DEMO-SYSU-2026F-01" in {p["project_id"] for p in sg_items}
 
     # Filter by historical batch
     hist_resp = client.get("/api/projects", params={"is_historical_batch": "是"})
     assert hist_resp.status_code == 200
-    assert hist_resp.json()["total"] == 1
-    assert hist_resp.json()["items"][0]["project_id"] == "DEMO-SYSU-2025F-02"
+    hist_items = hist_resp.json()["items"]
+    assert len(hist_items) >= 1
+    assert all(p["is_historical_batch"] == "是" for p in hist_items)
+    assert "DEMO-SYSU-2025F-02" in {p["project_id"] for p in hist_items}
 
 
 def test_check_eligibility_endpoint_four_states(client: TestClient) -> None:

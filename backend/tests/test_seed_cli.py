@@ -38,8 +38,8 @@ def test_seed_cli_reset_rebuilds_db_and_respects_fixture_flags(
     verified_dir = tmp_path / "verified"
     verified_dir.mkdir()
 
-    # Pre-populate DB with fixtures + a stale record that should vanish on --reset
-    ensure_database_ready(db_path=db_path)
+    # Pre-populate DB with isolated fixtures + a stale record that should vanish on --reset
+    seed_database(db_path=db_path, include_fixtures=True, verified_dir=verified_dir)
     stale_rec = ProjectRecord.model_validate(_sample_verified_dict("STALE-OLD-01", "旧测试院校"))
     upsert_project(stale_rec, db_path=db_path)
     assert count_projects(db_path=db_path) == 4
