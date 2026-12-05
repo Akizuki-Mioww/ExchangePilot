@@ -23,7 +23,27 @@ from backend.config import STATIC_DIR, get_settings
 from backend.database import ensure_database_ready
 
 
+def _ensure_utf8_console() -> None:
+    """Force UTF-8 on stdout/stderr so the Chinese banner never crashes startup.
+
+    On Windows consoles whose default encoding cannot represent the banner text
+    (e.g. cp1252, or when output is piped/redirected on a Western-locale system),
+    the startup banner otherwise raises UnicodeEncodeError before the server binds.
+    All banner characters are kept intact; unencodable fallback is replaced.
+    """
+    for stream in (sys.stdout, sys.stderr):
+        reconfigure = getattr(stream, "reconfigure", None)
+        if reconfigure is None:
+            continue
+        try:
+            reconfigure(encoding="utf-8", errors="replace")
+        except (ValueError, OSError):
+            pass
+
+
 def main() -> None:
+    _ensure_utf8_console()
+    settings = get_settings()
     settings = get_settings()
     parser = argparse.ArgumentParser(
         description="ExchangePilot 单命令启动入口（自动初始化 SQLite 并托管前端静态产物）"

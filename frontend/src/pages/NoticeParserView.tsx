@@ -11,8 +11,10 @@ import {
 } from "lucide-react";
 import { EvidenceCard } from "../components/EvidenceCard";
 import { RiskBadge } from "../components/StatusBadge";
+import { LANG_OPTIONS } from "../constants/languages";
 import { fetchSampleNotice } from "../services/api";
 import type {
+  LanguageOption,
   ParseNoticeResponse,
   ProjectRecord,
   SampleNoticeFixture,
@@ -123,6 +125,35 @@ export function NoticeParserView({
 
     setFileValidationError(null);
     setSelectedFile(file);
+  };
+
+  const updateLangReq = (index: number, patch: Partial<LanguageOption>) => {
+    const list = draft?.language_requirements ?? [];
+    setDraft({
+      ...(draft as ProjectRecord),
+      language_requirements: list.map((opt, i) =>
+        i === index ? { ...opt, ...patch } : opt
+      ),
+    });
+  };
+
+  const addLangReq = () => {
+    setDraft({
+      ...(draft as ProjectRecord),
+      language_requirements: [
+        ...(draft?.language_requirements ?? []),
+        { test_type: "IELTS", min_total: null, min_subscores: {}, raw_text: null },
+      ],
+    });
+  };
+
+  const removeLangReq = (index: number) => {
+    setDraft({
+      ...(draft as ProjectRecord),
+      language_requirements: (draft?.language_requirements ?? []).filter(
+        (_, i) => i !== index
+      ),
+    });
   };
 
   return (
@@ -326,6 +357,12 @@ export function NoticeParserView({
                   </div>
                 </div>
                 <p className="mt-1.5 leading-relaxed">{parseResult.message}</p>
+                {parseResult.needs_manual_review && (
+                  <p className="mt-1.5 font-medium text-amber-900">
+                    请重点人工复核：GPA 边界与分制、语言总分与写作小分、网申/语言截止日期；
+                    逐条确认下方不确定项并修正表单后，再「确认人工复核并加入本次会话比对」。
+                  </p>
+                )}
 
                 {parseResult.mode === "UNAVAILABLE_NO_KEY" && (
                   <button
@@ -464,6 +501,88 @@ export function NoticeParserView({
                         <option value="否">否</option>
                         <option value="未知">未知</option>
                       </select>
+                    </div>
+                  </div>
+
+                  {/* Language requirements (editable — most critical for vision-parsed docs) */}
+                  <div>
+                    <div className="mb-1.5 flex flex-wrap items-center justify-between gap-2">
+                      <label className="font-medium text-slate-600">
+                        外语要求（可增删修正，重点复核总分与写作小分）
+                      </label>
+                      <button
+                        type="button"
+                        onClick={addLangReq}
+                        className="rounded-md border border-dashed border-slate-300 bg-white px-2 py-0.5 text-[11px] font-medium text-slate-600 hover:border-sysu-600 hover:text-sysu-700"
+                      >
+                        + 添加语种
+                      </button>
+                    </div>
+                    <div className="space-y-1.5">
+                      {(draft.language_requirements ?? []).map((opt, index) => (
+                        <div
+                          key={index}
+                          className="grid grid-cols-12 items-center gap-1.5 rounded-lg border border-slate-200 bg-white p-1.5"
+                        >
+                          <select
+                            value={opt.test_type}
+                            onChange={(e) => updateLangReq(index, { test_type: e.target.value })}
+                            aria-label="语种类型"
+                            className="col-span-12 rounded-lg border border-slate-300 px-2 py-1.5 sm:col-span-4"
+                          >
+                            {LANG_OPTIONS.map((l) => (
+                              <option key={l.value} value={l.value}>
+                                {l.label}
+                              </option>
+                            ))}
+                          </select>
+                          <input
+                            type="number"
+                            step="0.5"
+                            min={0}
+                            placeholder="总分最低"
+                            aria-label="总分最低要求"
+                            value={opt.min_total ?? ""}
+                            onChange={(e) =>
+                              updateLangReq(index, {
+                                min_total: e.target.value === "" ? null : Number(e.target.value),
+                              })
+                            }
+                            className="col-span-5 w-full rounded-lg border border-slate-300 px-2 py-1.5 sm:col-span-3"
+                          />
+                          <input
+                            type="number"
+                            step="0.5"
+                            min={0}
+                            placeholder="写作最低"
+                            aria-label="写作单项最低要求"
+                            value={opt.min_subscores?.writing ?? ""}
+                            onChange={(e) => {
+                              const nextSubscores = { ...(opt.min_subscores ?? {}) };
+                              if (e.target.value === "") {
+                                delete nextSubscores.writing;
+                              } else {
+                                nextSubscores.writing = Number(e.target.value);
+                              }
+                              updateLangReq(index, { min_subscores: nextSubscores });
+                            }}
+                            className="col-span-5 w-full rounded-lg border border-slate-300 px-2 py-1.5 sm:col-span-3"
+                          />
+                          <button
+                            type="button"
+                            onClick={() => removeLangReq(index)}
+                            title="删除该语种要求"
+                            className="col-span-2 rounded-md border border-slate-300 bg-white px-1 py-1.5 text-slate-500 hover:border-rose-300 hover:bg-rose-50 hover:text-rose-600 sm:col-span-2"
+                          >
+                            <X className="mx-auto h-3.5 w-3.5" />
+                          </button>
+                        </div>
+                      ))}
+                      {!draft.language_requirements?.length && (
+                        <p className="text-[11px] text-slate-400">
+                          暂无外语要求条目，可点击「+ 添加语种」补录。
+                        </p>
+                      )}
                     </div>
                   </div>
 

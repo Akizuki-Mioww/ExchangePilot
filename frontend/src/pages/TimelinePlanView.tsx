@@ -1,8 +1,11 @@
+import { useState } from "react";
 import {
   AlertTriangle,
   CalendarClock,
   CheckCircle2,
   ClipboardCheck,
+  Copy,
+  Download,
   HelpCircle,
   RefreshCw,
   ShieldCheck,
@@ -41,6 +44,99 @@ const CONFLICT_TYPE_LABELS: Record<string, string> = {
   MISSING_DATE: "日期缺失待核实",
   TIGHT_DEADLINE: "时间余量过紧",
 };
+
+function buildMarkdownReport(
+  timeline: CheckTimelineResponse | null,
+  plan: GeneratePlanResponse | null,
+  whatIfEnabled: boolean
+): string {
+  const lines: string[] = [];
+  lines.push("# ExchangePilot 排期与规划报告");
+  lines.push("");
+  lines.push(`> 生成时间：${new Date().toLocaleString("zh-CN")}`);
+  if (plan) lines.push(`> 规划模式：${plan.mode_label}`);
+  if (whatIfEnabled) lines.push("> 说明：本报告基于 What-if 模拟档案计算。");
+  lines.push("");
+
+  lines.push("## 一、出分冲突与学期重叠预警");
+  if (timeline && timeline.conflicts.length > 0) {
+    for (const c of timeline.conflicts) {
+      lines.push(
+        `- **[${c.severity}] ${c.title}**（${CONFLICT_TYPE_LABELS[c.conflict_type] || c.conflict_type}）`
+      );
+      lines.push(`  - ${c.detail}`);
+      if (c.needs_verification) lines.push("  - 该项需人工进一步核实。");
+    }
+  } else {
+    lines.push("暂未检测到预计出分晚于截止或同批学期重叠冲突。");
+  }
+  lines.push("");
+
+  lines.push("## 二、各项目关键时间与补交政策一览");
+  lines.push("");
+  lines.push("| 项目 | 网申截止 | 语言截止 | 允许补交 | 交换起止 | 风险 |");
+  lines.push("| --- | --- | --- | --- | --- | --- |");
+  for (const pt of timeline?.project_timelines ?? []) {
+    const period =
+      pt.exchange_period?.start_ym && pt.exchange_period?.end_ym
+        ? `${pt.exchange_period.start_ym} ~ ${pt.exchange_period.end_ym}`
+        : "未知";
+    lines.push(
+      `| ${pt.university}（${pt.academic_term}） | ${pt.application_deadline ?? "未知"} | ${
+        pt.language_deadline ?? "未知"
+      } | ${pt.allow_late_language} | ${period} | ${pt.risk_level} |`
+    );
+  }
+  lines.push("");
+
+  lines.push("## 三、合并排期时间线（按日期排序）");
+  lines.push("");
+  for (const ev of timeline?.events ?? []) {
+    lines.push(
+      `- **${ev.date}** [${EVENT_TYPE_LABELS[ev.event_type] || ev.event_type}] ${ev.title}${
+        ev.note ? ` — ${ev.note}` : ""
+      }`
+    );
+  }
+  lines.push("");
+
+  if (plan?.overview) {
+    lines.push("## 四、总体规划摘要");
+    lines.push("");
+    lines.push(plan.overview);
+    lines.push("");
+  }
+
+  lines.push("## 五、三栏申请行动清单");
+  const columns: Array<{ title: string; items: PlanItem[] }> = [
+    { title: "原文事实", items: plan?.source_facts ?? [] },
+    { title: "AI 推断", items: plan?.ai_inferences ?? [] },
+    { title: "待核实项", items: plan?.items_to_verify ?? [] },
+  ];
+  for (const col of columns) {
+    lines.push("");
+    lines.push(`### ${col.title}`);
+    if (col.items.length === 0) {
+      lines.push("当前无此类条目。");
+      continue;
+    }
+    for (const item of col.items) {
+      const due = item.suggested_due_date ? `（关键日期：${item.suggested_due_date}）` : "";
+      lines.push(`- [ ] [${item.priority}] ${item.title}${due}`);
+      lines.push(`  - ${item.detail}`);
+      if (item.evidence_refs.length > 0) {
+        lines.push(`  - 证据引用：${item.evidence_refs.join("、")}`);
+      }
+    }
+  }
+  lines.push("");
+  lines.push("---");
+  lines.push(
+    plan?.disclaimer ??
+      "系统只提供资格核验与决策辅助，不代表学校官方审核结果，不预测最终录取概率。"
+  );
+  return lines.join("\n");
+}
 
 function PlanColumn({
   title,
@@ -114,6 +210,41 @@ export function TimelinePlanView({
   whatIfEnabled,
   onRefreshPlan,
 }: TimelinePlanViewProps) {
+  const [copied, setCopied] = useState(false);
+  const hasReport = Boolean(timeline || plan);
+
+  const handleCopyMarkdown = async () => {
+    const markdown = buildMarkdownReport(timeline, plan, whatIfEnabled);
+    try {
+      await navigator.clipboard.writeText(markdown);
+    } catch {
+      // Fallback for browsers/contexts without clipboard API permission.
+      const textarea = document.createElement("textarea");
+      textarea.value = markdown;
+      textarea.style.position = "fixed";
+      textarea.style.opacity = "0";
+      document.body.appendChild(textarea);
+      textarea.select();
+      document.execCommand("copy");
+      document.body.removeChild(textarea);
+    }
+    setCopied(true);
+    window.setTimeout(() => setCopied(false), 2000);
+  };
+
+  const handleDownloadMarkdown = () => {
+    const markdown = buildMarkdownReport(timeline, plan, whatIfEnabled);
+    const blob = new Blob([markdown], { type: "text/markdown;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const anchor = document.createElement("a");
+    anchor.href = url;
+    anchor.download = `ExchangePilot_排期规划报告_${new Date().toISOString().slice(0, 10)}.md`;
+    document.body.appendChild(anchor);
+    anchor.click();
+    document.body.removeChild(anchor);
+    URL.revokeObjectURL(url);
+  };
+
   return (
     <div className="space-y-5">
       {/* Top Action Header */}
@@ -130,12 +261,32 @@ export function TimelinePlanView({
           </p>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           {plan && (
             <span className="rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-xs font-medium text-slate-700">
               {plan.mode_label}
             </span>
           )}
+          <button
+            type="button"
+            onClick={() => void handleCopyMarkdown()}
+            disabled={!hasReport}
+            title="将排期、冲突预警与三栏清单复制为 Markdown"
+            className="inline-flex items-center gap-1 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:border-sysu-600 hover:text-sysu-700 disabled:opacity-50"
+          >
+            <Copy className="h-3.5 w-3.5" />
+            {copied ? "已复制" : "复制 Markdown"}
+          </button>
+          <button
+            type="button"
+            onClick={handleDownloadMarkdown}
+            disabled={!hasReport}
+            title="下载 Markdown 报告文件（.md）"
+            className="inline-flex items-center gap-1 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:border-sysu-600 hover:text-sysu-700 disabled:opacity-50"
+          >
+            <Download className="h-3.5 w-3.5" />
+            下载 .md
+          </button>
           <button
             type="button"
             onClick={() => void onRefreshPlan()}

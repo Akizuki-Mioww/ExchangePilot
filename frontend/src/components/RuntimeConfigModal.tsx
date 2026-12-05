@@ -49,7 +49,7 @@ export function RuntimeConfigModal({
 
           <div>
             <label className="mb-1 block text-xs font-medium text-slate-700">
-              API Key（OpenAI 兼容格式）
+              API Key（DeepSeek / OpenAI 兼容格式）
             </label>
             <input
               type="password"
@@ -68,7 +68,7 @@ export function RuntimeConfigModal({
               type="text"
               value={baseUrl}
               onChange={(e) => setBaseUrl(e.target.value)}
-              placeholder="https://api.openai.com/v1"
+              placeholder="https://api.deepseek.com"
               className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-sysu-600 focus:outline-none focus:ring-1 focus:ring-sysu-600"
             />
           </div>
@@ -81,7 +81,7 @@ export function RuntimeConfigModal({
               type="text"
               value={model}
               onChange={(e) => setModel(e.target.value)}
-              placeholder="gpt-4o-mini"
+              placeholder="deepseek-flash"
               className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-sysu-600 focus:outline-none focus:ring-1 focus:ring-sysu-600"
             />
           </div>
