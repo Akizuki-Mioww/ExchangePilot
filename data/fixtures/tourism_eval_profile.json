@@ -1,0 +1,37 @@
+{
+  "college": "旅游学院",
+  "major": "旅游管理",
+  "enrollment_year": 2024,
+  "grade": "大三",
+  "gpa": 3.4,
+  "gpa_scale": 4.0,
+  "language_scores": [
+    {
+      "test_type": "IELTS",
+      "total_score": 6.0,
+      "subscores": {
+        "listening": 6.0,
+        "reading": 6.5,
+        "writing": 5.0,
+        "speaking": 5.5
+      },
+      "score_valid_until": "2028-06-30",
+      "is_estimated": false
+    },
+    {
+      "test_type": "CET-6",
+      "total_score": 450,
+      "subscores": {},
+      "score_valid_until": null,
+      "is_estimated": false
+    }
+  ],
+  "expected_exam_date": null,
+  "expected_score_release_date": null,
+  "target_term": "2027春",
+  "preferred_regions": [
+    "奥地利",
+    "澳门",
+    "日本"
+  ]
+}

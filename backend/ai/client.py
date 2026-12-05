@@ -280,6 +280,19 @@ class DeepSeekClient:
             max_retries=0,
         )
 
+    def _should_disable_thinking(self) -> bool:
+        """Disable default chain-of-thought on non-reasoner DeepSeek models in JSON mode.
+
+        DeepSeek models such as ``deepseek-flash`` enable thinking by default and count
+        ``reasoning_tokens`` against ``max_tokens``; in strict JSON extraction mode this
+        frequently exhausts ``max_tokens=4096`` with empty/truncated ``content``.
+        """
+        opt_in = (os.getenv("DEEPSEEK_ENABLE_THINKING") or "").strip().lower()
+        if opt_in in ("1", "true", "yes", "on"):
+            return False
+        model_l = (self.model or "").lower()
+        return "deepseek" in model_l and "reasoner" not in model_l
+
     def chat_json(
         self,
         system_prompt: str,
@@ -291,8 +304,9 @@ class DeepSeekClient:
         """Call DeepSeek chat completions in JSON Object mode with edge-case retries.
 
         Defends against known DeepSeek JSON-mode edge cases:
+        - Default thinking tokens exhausting ``max_tokens`` on models like ``deepseek-flash``
         - Empty or whitespace-only ``choices[0].message.content``
-        - Truncated output (``finish_reason == "length"``)
+        - Truncated output (``finish_reason == "length"``) with automatic token escalation
         - Invalid or non-object JSON payload
         - Ignores any ``reasoning_content`` field, reading only ``message.content``
 
@@ -313,19 +327,25 @@ class DeepSeekClient:
         failure_reasons: list[str] = []
         last_error_code = "UNKNOWN_ERROR"
         last_finish_reason: str | None = None
+        use_disable_thinking = self._should_disable_thinking()
+        current_max_tokens = int(max_tokens)
 
         for attempt in range(1, total_attempts + 1):
+            request_kwargs: dict[str, Any] = {
+                "model": self.model,
+                "messages": [
+                    {"role": "system", "content": system_prompt},
+                    {"role": "user", "content": user_prompt},
+                ],
+                "response_format": {"type": "json_object"},
+                "max_tokens": current_max_tokens,
+                "temperature": temperature,
+            }
+            if use_disable_thinking:
+                request_kwargs["extra_body"] = {"thinking": {"type": "disabled"}}
+
             try:
-                response = client.chat.completions.create(
-                    model=self.model,
-                    messages=[
-                        {"role": "system", "content": system_prompt},
-                        {"role": "user", "content": user_prompt},
-                    ],
-                    response_format={"type": "json_object"},
-                    max_tokens=max_tokens,
-                    temperature=temperature,
-                )
+                response = client.chat.completions.create(**request_kwargs)
             except AuthenticationError as exc:
                 reason = f"第 {attempt} 次调用认证失败（请检查 DeepSeek API Key 是否有效）。"
                 logger.warning("DeepSeek authentication error: %s", self._sanitize(str(exc)))
@@ -360,13 +380,27 @@ class DeepSeekClient:
                 continue
             except APIStatusError as exc:
                 status_code = getattr(exc, "status_code", "unknown")
-                last_error_code = f"HTTP_{status_code}"
-                reason = f"第 {attempt} 次调用 DeepSeek 返回异常状态码（HTTP {status_code}）。"
-                logger.warning("%s (%s)", reason, self._sanitize(str(exc)))
-                failure_reasons.append(reason)
-                if isinstance(status_code, int) and 400 <= status_code < 500 and status_code != 429:
-                    break
-                continue
+                if use_disable_thinking and status_code in (400, 422):
+                    # Third-party OpenAI-compatible provider rejected extra_body.thinking -> retry without it
+                    use_disable_thinking = False
+                    logger.info("Endpoint rejected thinking extra_body (HTTP %s); retrying without it.", status_code)
+                    try:
+                        request_kwargs.pop("extra_body", None)
+                        response = client.chat.completions.create(**request_kwargs)
+                    except Exception as retry_exc:
+                        last_error_code = f"HTTP_{getattr(retry_exc, 'status_code', status_code)}"
+                        reason = f"第 {attempt} 次调用接口返回异常（{self._sanitize(type(retry_exc).__name__)}）。"
+                        logger.warning("%s (%s)", reason, self._sanitize(str(retry_exc)))
+                        failure_reasons.append(reason)
+                        continue
+                else:
+                    last_error_code = f"HTTP_{status_code}"
+                    reason = f"第 {attempt} 次调用 DeepSeek 返回异常状态码（HTTP {status_code}）。"
+                    logger.warning("%s (%s)", reason, self._sanitize(str(exc)))
+                    failure_reasons.append(reason)
+                    if isinstance(status_code, int) and 400 <= status_code < 500 and status_code != 429:
+                        break
+                    continue
             except (OpenAIError, Exception) as exc:
                 last_error_code = "API_ERROR"
                 reason = f"第 {attempt} 次调用 DeepSeek 发生异常：{self._sanitize(type(exc).__name__)}。"
@@ -396,16 +430,19 @@ class DeepSeekClient:
                 )
                 logger.warning(reason)
                 failure_reasons.append(reason)
+                if last_finish_reason == "length":
+                    current_max_tokens = min(current_max_tokens * 2, 8192)
                 continue
 
             if last_finish_reason == "length":
                 last_error_code = "TRUNCATED_OUTPUT"
                 reason = (
-                    f"第 {attempt} 次调用输出因达到 max_tokens={max_tokens} 被截断"
+                    f"第 {attempt} 次调用输出因达到 max_tokens={current_max_tokens} 被截断"
                     "（finish_reason=length），拒绝解析不完整 JSON。"
                 )
                 logger.warning(reason)
                 failure_reasons.append(reason)
+                current_max_tokens = min(current_max_tokens * 2, 8192)
                 continue
 
             cleaned = _strip_optional_json_fence(content)

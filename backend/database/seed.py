@@ -55,6 +55,17 @@ class VerifiedValidationReport:
     items: list[VerifiedRecordValidationItem] = field(default_factory=list)
 
 
+def _iter_verified_project_files(target_dir: Path) -> list[Path]:
+    """List verified project JSON files while skipping evaluation manifests."""
+    if not target_dir.exists():
+        return []
+    return [
+        path
+        for path in sorted(target_dir.glob("*.json"))
+        if not path.name.startswith("eval_manifest")
+    ]
+
+
 def _load_projects_from_json(path: Path) -> list[ProjectRecord]:
     raw = json.loads(path.read_text(encoding="utf-8"))
     items = raw if isinstance(raw, list) else [raw]
@@ -81,7 +92,7 @@ def validate_verified_datasets(
     from backend.ai.evidence import verify_project_evidence
 
     target_dir = Path(verified_dir) if verified_dir is not None else VERIFIED_DIR
-    json_files = sorted(target_dir.glob("*.json")) if target_dir.exists() else []
+    json_files = _iter_verified_project_files(target_dir)
 
     items: list[VerifiedRecordValidationItem] = []
     seen_project_ids: dict[str, str] = {}
@@ -257,9 +268,8 @@ def seed_database(
 
     # Parse all target JSON files before modifying the DB so --reset never wipes on invalid input
     verified_records: list[ProjectRecord] = []
-    if target_verified_dir.exists():
-        for json_file in sorted(target_verified_dir.glob("*.json")):
-            verified_records.extend(_load_projects_from_json(json_file))
+    for json_file in _iter_verified_project_files(target_verified_dir):
+        verified_records.extend(_load_projects_from_json(json_file))
 
     fixture_records: list[ProjectRecord] = []
     sample_file = target_fixtures_dir / "sample_projects.json"

@@ -1677,3 +1677,107 @@ def test_c_d_alignment_jlpt_topik_aliases_prompt_and_planner_conflicts(
     inf_ids = {item.item_id for item in plan_out.ai_inferences}
     assert "tpl-inf-score-expired" in inf_ids
     assert "tpl-inf-tight-deadline" in inf_ids
+
+
+def test_deepseek_client_disables_thinking_in_json_mode_with_400_fallback_and_token_escalation(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.delenv("DEEPSEEK_ENABLE_THINKING", raising=False)
+
+    # 1. Non-reasoner DeepSeek model passes extra_body={"thinking": {"type": "disabled"}};
+    #    if a compatible provider rejects extra_body with HTTP 400, retry cleanly without it.
+    import httpx
+    from openai import BadRequestError
+
+    recorded_kwargs: list[dict[str, Any]] = []
+
+    class _Provider400ThenTruncatedThenOk:
+        def __init__(self) -> None:
+            self.chat = SimpleNamespace(completions=SimpleNamespace(create=self._create))
+            self._call_no = 0
+
+        def _create(self, **kwargs: Any) -> Any:
+            recorded_kwargs.append(dict(kwargs))
+            self._call_no += 1
+            if self._call_no == 1:
+                req = httpx.Request("POST", "https://api.example.com/v1/chat/completions")
+                resp = httpx.Response(400, request=req)
+                raise BadRequestError("unknown parameter extra_body.thinking", response=resp, body=None)
+            if self._call_no == 2:
+                return _make_completion('{"truncated": ', finish_reason="length")
+            return _make_completion('{"status": "ok"}', finish_reason="stop")
+
+    client = DeepSeekClient(
+        api_key="sk-test-thinking",
+        model="deepseek-flash",
+        openai_client=_Provider400ThenTruncatedThenOk(),
+    )
+    res = client.chat_json(
+        system_prompt="Return JSON.",
+        user_prompt="Hello",
+        max_tokens=4096,
+        max_retries=2,
+    )
+    assert res.ok is True
+    assert res.data == {"status": "ok"}
+    # Call 1 had thinking disabled; Call 2 dropped extra_body after 400; Call 3 escalated max_tokens
+    assert recorded_kwargs[0].get("extra_body") == {"thinking": {"type": "disabled"}}
+    assert "extra_body" not in recorded_kwargs[1]
+    assert recorded_kwargs[2]["max_tokens"] > 4096
+
+    # 2. Reasoner model does NOT disable thinking
+    reasoner = DeepSeekClient(api_key="sk-test-reasoner", model="deepseek-reasoner")
+    assert reasoner._should_disable_thinking() is False
+
+
+def test_extractor_filters_non_grade_degree_labels_and_scoreless_language_placeholders() -> None:
+    notice = (
+        "旅游学院关于选派本科生及研究生于2026年秋季学期赴日本立教大学交流学习的通知\n"
+        "选派对象：旅游学院全日制本科生、全日制研究生；选派专业：旅游管理、酒店管理。\n"
+        "语言要求：须具有较好的英语或日语听说读写能力。\n"
+        "报名截止：2026年2月8日前。"
+    )
+    payload = {
+        "is_valid_exchange_notice": True,
+        "rejection_reason": None,
+        "draft_project": {
+            "project_id": "SESSION-NORM-GUARD",
+            "university": "立教大学",
+            "country_region": "日本",
+            "project_type": "院级",
+            "academic_term": "2026秋",
+            "eligible_students": {
+                "all_colleges": False,
+                "colleges": ["旅游学院"],
+                "majors": ["旅游管理", "酒店管理"],
+                "grades": ["本科生", "研究生"],
+                "raw_text": "旅游学院全日制本科生、全日制研究生",
+            },
+            "gpa_requirement": None,
+            "language_requirements": [
+                {"test_type": "其他", "min_total": None, "min_subscores": {}, "raw_text": "较好的英语或日语听说读写能力"},
+                {"test_type": "未知", "min_total": None, "min_subscores": {}, "raw_text": "未指定考试"},
+            ],
+            "application_deadline": "2026-02-08",
+            "application_status": "截止",
+            "allow_late_language": "未知",
+            "is_historical_batch": "否",
+            "evidence": {
+                "eligible_students": [{"quote": "旅游学院全日制本科生、全日制研究生", "location": "正文第2段", "is_missing": False}],
+                "application_deadline": [{"quote": "2026年2月8日前", "location": "正文第4段", "is_missing": False}],
+            },
+        },
+        "missing_fields": {},
+        "uncertain_fields": [],
+    }
+    fake_sdk = _FakeOpenAIClient([_make_completion(json.dumps(payload, ensure_ascii=False))])
+    res = extract_notice_with_report(
+        raw_text=notice,
+        client=DeepSeekClient(api_key="sk-test-norm", openai_client=fake_sdk),
+    )
+    assert res.response.draft_project is not None
+    assert res.response.draft_project.eligible_students is not None
+    assert res.response.draft_project.eligible_students.grades == []
+    assert res.response.draft_project.language_requirements is None
+    assert "language_requirements" in res.response.draft_project.missing_reasons
+

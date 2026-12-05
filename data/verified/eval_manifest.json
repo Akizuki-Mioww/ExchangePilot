@@ -1,0 +1,3165 @@
+[
+  {
+    "case_id": "REAL-LN-2024F-CBS",
+    "title": "岭南学院·丹麦哥本哈根商学院 2024秋（多校拆分/定性GPA/无语言/历史批次）",
+    "source_file": null,
+    "raw_text": "关于选派我院本科生于2024学年秋季赴海外交流学习的通知\n发布人：国际项目\n发布日期：2024-01-26\n根据我院与海外院校合作协议，拟选派我院本科生于2024学年秋季学期赴以下合作院校交流学习，现将有关事项公布如下：\n一、项目信息\n（一）学校名称：\n5、丹麦哥本哈根商学院\n（二）学习时间：2024年秋季学期\n（三）人数：17人\n（四）费用：学生交换期间照常缴交我校中山大学学费，免除对方学校学费。交换学生应自行缴付接收学校的住宿费用，并承担国际旅费、交通费、生活费、书籍费、证件办理费、保险费及其他个人支出等。\n二、选派对象及报名条件\n（一）选派年级：2022级各专业。\n（二）政治思想表现好，具有正确的世界观、人生观和价值观；品德优良，遵纪守法，无违规违纪记录。\n（三）学习成绩优良，重考或重修后无不及格成绩，具有较强的学习能力、实践能力和创新能力。\n（四）身心健康，能够圆满完成派出学习期间的学习任务。\n（五）符合合作项目的其他申请条件。\n（六）对于录取后无客观原因而放弃名额者，一年内不再受理其相关申请。\n三、选派程序和时间安排\n（一）学生报名：2月5日中午12：00前（逾期不受理），符合条件的学生请使用NetID登录https://wj.sysu.edu.cn/q/ZTgM2v96 或扫码填写岭南学院本科2024学年秋季院级海外交换申请表。\n（二）院内遴选：申请表审核通过后，学院将组织选拔考核。\n（三）遴选公示：名单确定后将于五个工作日之内公示，最终录取结果，以接收学校通知为准。\n（四）行前教育：拟派出学生应参加学院组织的行前教育，并按要求办理相关手续。\n岭南学院国际项目\n2024年1月26日",
+    "source_url": "https://lingnan.sysu.edu.cn/article/2648",
+    "notice_version": "岭南学院通知（2024-01-26）",
+    "expect_valid_notice": true,
+    "gold_project": {
+      "project_id": "SYSU-LN-2024F-CBS",
+      "university": "丹麦哥本哈根商学院",
+      "project_name": "哥本哈根商学院2024秋交换项目",
+      "country_region": "丹麦",
+      "project_type": "院级",
+      "academic_term": "2024秋",
+      "eligible_students": {
+        "all_colleges": false,
+        "colleges": [
+          "岭南学院"
+        ],
+        "majors": [],
+        "grades": [
+          "2022级"
+        ],
+        "raw_text": "我院本科生；选派年级为2022级各专业；政治思想表现好，具有正确的世界观、人生观和价值观；品德优良，遵纪守法，无违规违纪记录；学习成绩优良，重考或重修后无不及格成绩，具有较强的学习能力、实践能力和创新能力；身心健康，能够圆满完成派出学习期间的学习任务；符合合作项目的其他申请条件；对于录取后无客观原因而放弃名额者，一年内不再受理其相关申请。"
+      },
+      "gpa_requirement": {
+        "min_gpa": null,
+        "scale": null,
+        "scale_label": null,
+        "raw_text": "学习成绩优良，重考或重修后无不及格成绩，具有较强的学习能力、实践能力和创新能力。"
+      },
+      "language_requirements": null,
+      "application_deadline": "2024-02-05",
+      "language_deadline": null,
+      "required_documents": [
+        "填写岭南学院本科2024学年秋季院级海外交换申请表"
+      ],
+      "source_url": "https://lingnan.sysu.edu.cn/article/2648",
+      "application_status": "截止",
+      "allow_late_language": "未知",
+      "exchange_period": {
+        "start_ym": null,
+        "end_ym": null,
+        "raw_text": "2024年秋季学期"
+      },
+      "is_historical_batch": "是",
+      "conflict_note": null,
+      "evidence": {
+        "university": [
+          {
+            "quote": "5、丹麦哥本哈根商学院",
+            "location": "正文第一部分“项目信息”（一）学校名称清单；对应院校项目项",
+            "source_url": "https://lingnan.sysu.edu.cn/article/2648",
+            "notice_version": "岭南学院通知《关于选派我院本科生于2024学年秋季赴海外交流学习的通知》；发布日期2024-01-26",
+            "is_missing": false,
+            "missing_reason": null,
+            "conflict_flag": false
+          }
+        ],
+        "country_region": [
+          {
+            "quote": "5、丹麦哥本哈根商学院",
+            "location": "正文第一部分“项目信息”（一）；学校名称直接标出国家",
+            "source_url": "https://lingnan.sysu.edu.cn/article/2648",
+            "notice_version": "岭南学院通知《关于选派我院本科生于2024学年秋季赴海外交流学习的通知》；发布日期2024-01-26",
+            "is_missing": false,
+            "missing_reason": null,
+            "conflict_flag": false
+          }
+        ],
+        "project_type": [
+          {
+            "quote": "填写岭南学院本科2024学年秋季院级海外交换申请表",
+            "location": "正文第三部分“选派程序和时间安排”（一）学生报名；表名直接标注院级",
+            "source_url": "https://lingnan.sysu.edu.cn/article/2648",
+            "notice_version": "岭南学院通知《关于选派我院本科生于2024学年秋季赴海外交流学习的通知》；发布日期2024-01-26",
+            "is_missing": false,
+            "missing_reason": null,
+            "conflict_flag": false
+          }
+        ],
+        "academic_term": [
+          {
+            "quote": "拟选派我院本科生于2024学年秋季学期赴以下合作院校交流学习",
+            "location": "通知导语",
+            "source_url": "https://lingnan.sysu.edu.cn/article/2648",
+            "notice_version": "岭南学院通知《关于选派我院本科生于2024学年秋季赴海外交流学习的通知》；发布日期2024-01-26",
+            "is_missing": false,
+            "missing_reason": null,
+            "conflict_flag": false
+          }
+        ],
+        "eligible_students": [
+          {
+            "quote": "拟选派我院本科生",
+            "location": "通知导语；适用学院范围",
+            "source_url": "https://lingnan.sysu.edu.cn/article/2648",
+            "notice_version": "岭南学院通知《关于选派我院本科生于2024学年秋季赴海外交流学习的通知》；发布日期2024-01-26",
+            "is_missing": false,
+            "missing_reason": null,
+            "conflict_flag": false
+          },
+          {
+            "quote": "选派年级：2022级各专业。",
+            "location": "正文第二部分“选派对象及报名条件”（一）",
+            "source_url": "https://lingnan.sysu.edu.cn/article/2648",
+            "notice_version": "岭南学院通知《关于选派我院本科生于2024学年秋季赴海外交流学习的通知》；发布日期2024-01-26",
+            "is_missing": false,
+            "missing_reason": null,
+            "conflict_flag": false
+          },
+          {
+            "quote": "政治思想表现好，具有正确的世界观、人生观和价值观；品德优良，遵纪守法，无违规违纪记录。",
+            "location": "正文第二部分（二）",
+            "source_url": "https://lingnan.sysu.edu.cn/article/2648",
+            "notice_version": "岭南学院通知《关于选派我院本科生于2024学年秋季赴海外交流学习的通知》；发布日期2024-01-26",
+            "is_missing": false,
+            "missing_reason": null,
+            "conflict_flag": false
+          },
+          {
+            "quote": "学习成绩优良，重考或重修后无不及格成绩，具有较强的学习能力、实践能力和创新能力。",
+            "location": "正文第二部分（三）",
+            "source_url": "https://lingnan.sysu.edu.cn/article/2648",
+            "notice_version": "岭南学院通知《关于选派我院本科生于2024学年秋季赴海外交流学习的通知》；发布日期2024-01-26",
+            "is_missing": false,
+            "missing_reason": null,
+            "conflict_flag": false
+          },
+          {
+            "quote": "身心健康，能够圆满完成派出学习期间的学习任务。",
+            "location": "正文第二部分（四）",
+            "source_url": "https://lingnan.sysu.edu.cn/article/2648",
+            "notice_version": "岭南学院通知《关于选派我院本科生于2024学年秋季赴海外交流学习的通知》；发布日期2024-01-26",
+            "is_missing": false,
+            "missing_reason": null,
+            "conflict_flag": false
+          },
+          {
+            "quote": "符合合作项目的其他申请条件。",
+            "location": "正文第二部分（五）",
+            "source_url": "https://lingnan.sysu.edu.cn/article/2648",
+            "notice_version": "岭南学院通知《关于选派我院本科生于2024学年秋季赴海外交流学习的通知》；发布日期2024-01-26",
+            "is_missing": false,
+            "missing_reason": null,
+            "conflict_flag": false
+          },
+          {
+            "quote": "对于录取后无客观原因而放弃名额者，一年内不再受理其相关申请。",
+            "location": "正文第二部分（六）",
+            "source_url": "https://lingnan.sysu.edu.cn/article/2648",
+            "notice_version": "岭南学院通知《关于选派我院本科生于2024学年秋季赴海外交流学习的通知》；发布日期2024-01-26",
+            "is_missing": false,
+            "missing_reason": null,
+            "conflict_flag": false
+          }
+        ],
+        "gpa_requirement": [
+          {
+            "quote": "学习成绩优良，重考或重修后无不及格成绩，具有较强的学习能力、实践能力和创新能力。",
+            "location": "正文第二部分（三）学习成绩条款",
+            "source_url": "https://lingnan.sysu.edu.cn/article/2648",
+            "notice_version": "岭南学院通知《关于选派我院本科生于2024学年秋季赴海外交流学习的通知》；发布日期2024-01-26",
+            "is_missing": false,
+            "missing_reason": null,
+            "conflict_flag": false
+          },
+          {
+            "quote": null,
+            "location": "原文没有给出GPA最低数值",
+            "source_url": "https://lingnan.sysu.edu.cn/article/2648",
+            "notice_version": "岭南学院通知《关于选派我院本科生于2024学年秋季赴海外交流学习的通知》；发布日期2024-01-26",
+            "is_missing": true,
+            "missing_reason": "原文未提及GPA最低数值",
+            "conflict_flag": false
+          },
+          {
+            "quote": null,
+            "location": "原文没有给出GPA分制",
+            "source_url": "https://lingnan.sysu.edu.cn/article/2648",
+            "notice_version": "岭南学院通知《关于选派我院本科生于2024学年秋季赴海外交流学习的通知》；发布日期2024-01-26",
+            "is_missing": true,
+            "missing_reason": "原文未提及GPA分制",
+            "conflict_flag": false
+          }
+        ],
+        "language_requirements": [
+          {
+            "quote": null,
+            "location": "通知全文未见语言考试、分数或语言证明条件",
+            "source_url": "https://lingnan.sysu.edu.cn/article/2648",
+            "notice_version": "岭南学院通知《关于选派我院本科生于2024学年秋季赴海外交流学习的通知》；发布日期2024-01-26",
+            "is_missing": true,
+            "missing_reason": "原文未提及语言门槛",
+            "conflict_flag": false
+          }
+        ],
+        "application_deadline": [
+          {
+            "quote": "2月5日中午12：00前（逾期不受理）",
+            "location": "正文第三部分“选派程序和时间安排”（一）学生报名；依2024通知上下文记录为2024-02-05",
+            "source_url": "https://lingnan.sysu.edu.cn/article/2648",
+            "notice_version": "岭南学院通知《关于选派我院本科生于2024学年秋季赴海外交流学习的通知》；发布日期2024-01-26",
+            "is_missing": false,
+            "missing_reason": null,
+            "conflict_flag": false
+          }
+        ],
+        "application_status": [
+          {
+            "quote": "2月5日中午12：00前（逾期不受理）",
+            "location": "正文第三部分（一）；按2024-02-05截止日及当前日期2026-12-05判断为截止",
+            "source_url": "https://lingnan.sysu.edu.cn/article/2648",
+            "notice_version": "岭南学院通知《关于选派我院本科生于2024学年秋季赴海外交流学习的通知》；发布日期2024-01-26",
+            "is_missing": false,
+            "missing_reason": null,
+            "conflict_flag": false
+          }
+        ],
+        "language_deadline": [
+          {
+            "quote": null,
+            "location": "通知全文未见语言成绩提交或补交截止日",
+            "source_url": "https://lingnan.sysu.edu.cn/article/2648",
+            "notice_version": "岭南学院通知《关于选派我院本科生于2024学年秋季赴海外交流学习的通知》；发布日期2024-01-26",
+            "is_missing": true,
+            "missing_reason": "原文未提及语言成绩截止日期",
+            "conflict_flag": false
+          }
+        ],
+        "required_documents": [
+          {
+            "quote": "或扫码填写岭南学院本科2024学年秋季院级海外交换申请表",
+            "location": "正文第三部分（一）学生报名；NetID登录或扫码填写申请表",
+            "source_url": "https://lingnan.sysu.edu.cn/article/2648",
+            "notice_version": "岭南学院通知《关于选派我院本科生于2024学年秋季赴海外交流学习的通知》；发布日期2024-01-26",
+            "is_missing": false,
+            "missing_reason": null,
+            "conflict_flag": false
+          }
+        ],
+        "allow_late_language": [
+          {
+            "quote": null,
+            "location": "通知全文未见语言成绩补交规则",
+            "source_url": "https://lingnan.sysu.edu.cn/article/2648",
+            "notice_version": "岭南学院通知《关于选派我院本科生于2024学年秋季赴海外交流学习的通知》；发布日期2024-01-26",
+            "is_missing": true,
+            "missing_reason": "原文未提及是否允许补交语言成绩",
+            "conflict_flag": false
+          }
+        ],
+        "exchange_period": [
+          {
+            "quote": "学习时间：2024年秋季学期",
+            "location": "正文第一部分“项目信息”（二）学习时间",
+            "source_url": "https://lingnan.sysu.edu.cn/article/2648",
+            "notice_version": "岭南学院通知《关于选派我院本科生于2024学年秋季赴海外交流学习的通知》；发布日期2024-01-26",
+            "is_missing": false,
+            "missing_reason": null,
+            "conflict_flag": false
+          }
+        ],
+        "exchange_period.start_ym": [
+          {
+            "quote": null,
+            "location": "正文只写秋季学期，未提供开始年月",
+            "source_url": "https://lingnan.sysu.edu.cn/article/2648",
+            "notice_version": "岭南学院通知《关于选派我院本科生于2024学年秋季赴海外交流学习的通知》；发布日期2024-01-26",
+            "is_missing": true,
+            "missing_reason": "原文未提及交换开始年月",
+            "conflict_flag": false
+          }
+        ],
+        "exchange_period.end_ym": [
+          {
+            "quote": null,
+            "location": "正文只写秋季学期，未提供结束年月",
+            "source_url": "https://lingnan.sysu.edu.cn/article/2648",
+            "notice_version": "岭南学院通知《关于选派我院本科生于2024学年秋季赴海外交流学习的通知》；发布日期2024-01-26",
+            "is_missing": true,
+            "missing_reason": "原文未提及交换结束年月",
+            "conflict_flag": false
+          }
+        ],
+        "is_historical_batch": [
+          {
+            "quote": "学习时间：2024年秋季学期",
+            "location": "正文第一部分“项目信息”（二）；按2024秋批次及当前日期2026-12-05判断",
+            "source_url": "https://lingnan.sysu.edu.cn/article/2648",
+            "notice_version": "岭南学院通知《关于选派我院本科生于2024学年秋季赴海外交流学习的通知》；发布日期2024-01-26",
+            "is_missing": false,
+            "missing_reason": null,
+            "conflict_flag": false
+          }
+        ]
+      },
+      "missing_reasons": {
+        "gpa_requirement.min_gpa": "原文未提及GPA最低数值",
+        "gpa_requirement.scale": "原文未提及GPA分制",
+        "language_requirements": "原文未提及语言门槛",
+        "language_deadline": "原文未提及语言成绩截止日期",
+        "allow_late_language": "原文未提及是否允许补交语言成绩",
+        "exchange_period.start_ym": "原文未提及交换开始年月",
+        "exchange_period.end_ym": "原文未提及交换结束年月"
+      },
+      "verification_status": "AI待复核",
+      "verified_at": null,
+      "is_demo_fixture": false,
+      "is_session_only": false
+    },
+    "gold_eligibility_status": null,
+    "notes": "源HTML：data/raw/2024-01-26_lingnan_2024_fall_exchange_notice.html（拆分哥本哈根商学院，保留完整公共头尾与选派条款）；验证定性成绩不编造GPA数值、不猜测语言和交换起止月份。"
+  },
+  {
+    "case_id": "REAL-LN-2025F-BOCCONI",
+    "title": "岭南学院·意大利博科尼大学 2025秋（多校拆分/2023级/历史批次）",
+    "source_file": null,
+    "raw_text": "关于选派我院本科生于2025学年秋季赴海外交流学习的通知\n发布人：戴宝莹\n发布日期：2025-03-07\n根据我院与海外院校合作协议，拟选派我院本科生于2025学年秋季学期赴以下合作院校交流学习，现将有关事项公布如下：\n一、项目信息\n（一）学校名称：\n4、意大利博科尼大学\n（二）学习时间：2025年秋季学期\n（三）费用：学生交换期间照常缴交我校中山大学学费，免除对方学校学费。交换学生应自行缴付接收学校的住宿费用，并承担国际旅费、交通费、生活费、书籍费、证件办理费、保险费及其他个人支出等。\n二、选派对象及报名条件\n（一）选派年级：2023级本科生\n（二）政治思想表现好，具有正确的世界观、人生观和价值观；品德优良，遵纪守法，无违规违纪记录。\n（三）学习成绩优良，重考或重修后无不及格成绩，具有较强的学习能力、实践能力和创新能力。\n（四）身心健康，能够圆满完成派出学习期间的学习任务。\n（五）符合合作项目的其他申请条件。\n（六）对于录取后无客观原因而放弃名额者，一年内不再受理其相关申请。\n三、选派程序和时间安排\n（一）学生报名：3月14日下午17：00前（逾期不受理），符合条件的学生请使用NetID登录https://wj.sysu.edu.cn/q/WTxx88RE 或扫码填写岭南学院本科生2025学年秋季院级海外交换申请表。\n（二）遴选公示：3月27日前，学院将根据学生申请材料进行选拔考核、公示结果、报合作高校。最终录取结果，以接收学校通知为准。\n（三）行前教育：拟派出学生应参加所在院系组织的行前教育，并按要求办理相关手续。\n岭南学院国际关系办公室\n2025年3月7日",
+    "source_url": "https://lingnan.sysu.edu.cn/article/3037",
+    "notice_version": "岭南学院通知（2025-03-07）",
+    "expect_valid_notice": true,
+    "gold_project": {
+      "project_id": "SYSU-LN-2025F-BOCCONI",
+      "university": "意大利博科尼大学",
+      "project_name": "博科尼大学2025秋交换项目",
+      "country_region": "意大利",
+      "project_type": "院级",
+      "academic_term": "2025秋",
+      "eligible_students": {
+        "all_colleges": false,
+        "colleges": [
+          "岭南学院"
+        ],
+        "majors": [],
+        "grades": [
+          "2023级"
+        ],
+        "raw_text": "选派年级：2023级本科生；政治思想表现好，具有正确的世界观、人生观和价值观；品德优良，遵纪守法，无违规违纪记录；学习成绩优良，重考或重修后无不及格成绩，具有较强的学习能力、实践能力和创新能力；身心健康，能够圆满完成派出学习期间的学习任务；符合合作项目的其他申请条件；对于录取后无客观原因而放弃名额者，一年内不再受理其相关申请。"
+      },
+      "gpa_requirement": {
+        "min_gpa": null,
+        "scale": null,
+        "scale_label": null,
+        "raw_text": "学习成绩优良，重考或重修后无不及格成绩，具有较强的学习能力、实践能力和创新能力。"
+      },
+      "language_requirements": null,
+      "application_deadline": "2025-03-14",
+      "language_deadline": null,
+      "required_documents": [
+        "填写岭南学院本科生2025学年秋季院级海外交换申请表"
+      ],
+      "source_url": "https://lingnan.sysu.edu.cn/article/3037",
+      "application_status": "截止",
+      "allow_late_language": "未知",
+      "exchange_period": {
+        "start_ym": null,
+        "end_ym": null,
+        "raw_text": "2025年秋季学期"
+      },
+      "is_historical_batch": "是",
+      "conflict_note": null,
+      "evidence": {
+        "university": [
+          {
+            "quote": "4、意大利博科尼大学",
+            "location": "正文第一部分“项目信息”（一）学校名称清单",
+            "source_url": "https://lingnan.sysu.edu.cn/article/3037",
+            "notice_version": "岭南学院通知《关于选派我院本科生于2025学年秋季赴海外交流学习的通知》；发布日期2025-03-07",
+            "is_missing": false,
+            "missing_reason": null,
+            "conflict_flag": false
+          }
+        ],
+        "country_region": [
+          {
+            "quote": "4、意大利博科尼大学",
+            "location": "正文第一部分“项目信息”（一）；学校名称中直接标出国家",
+            "source_url": "https://lingnan.sysu.edu.cn/article/3037",
+            "notice_version": "岭南学院通知《关于选派我院本科生于2025学年秋季赴海外交流学习的通知》；发布日期2025-03-07",
+            "is_missing": false,
+            "missing_reason": null,
+            "conflict_flag": false
+          }
+        ],
+        "project_type": [
+          {
+            "quote": "岭南学院本科生2025学年秋季院级海外交换申请表",
+            "location": "正文第三部分“选派程序和时间安排”（一）学生报名；申请表名称直接标明院级",
+            "source_url": "https://lingnan.sysu.edu.cn/article/3037",
+            "notice_version": "岭南学院通知《关于选派我院本科生于2025学年秋季赴海外交流学习的通知》；发布日期2025-03-07",
+            "is_missing": false,
+            "missing_reason": null,
+            "conflict_flag": false
+          }
+        ],
+        "academic_term": [
+          {
+            "quote": "拟选派我院本科生于2025学年秋季学期赴以下合作院校交流学习",
+            "location": "通知导语",
+            "source_url": "https://lingnan.sysu.edu.cn/article/3037",
+            "notice_version": "岭南学院通知《关于选派我院本科生于2025学年秋季赴海外交流学习的通知》；发布日期2025-03-07",
+            "is_missing": false,
+            "missing_reason": null,
+            "conflict_flag": false
+          }
+        ],
+        "eligible_students": [
+          {
+            "quote": "拟选派我院本科生",
+            "location": "通知导语；适用学院范围",
+            "source_url": "https://lingnan.sysu.edu.cn/article/3037",
+            "notice_version": "岭南学院通知《关于选派我院本科生于2025学年秋季赴海外交流学习的通知》；发布日期2025-03-07",
+            "is_missing": false,
+            "missing_reason": null,
+            "conflict_flag": false
+          },
+          {
+            "quote": "选派年级：2023级本科生",
+            "location": "正文第二部分“选派对象及报名条件”（一）选派年级",
+            "source_url": "https://lingnan.sysu.edu.cn/article/3037",
+            "notice_version": "岭南学院通知《关于选派我院本科生于2025学年秋季赴海外交流学习的通知》；发布日期2025-03-07",
+            "is_missing": false,
+            "missing_reason": null,
+            "conflict_flag": false
+          },
+          {
+            "quote": "政治思想表现好，具有正确的世界观、人生观和价值观；品德优良，遵纪守法，无违规违纪记录。",
+            "location": "正文第二部分（二）政治思想及品行条件",
+            "source_url": "https://lingnan.sysu.edu.cn/article/3037",
+            "notice_version": "岭南学院通知《关于选派我院本科生于2025学年秋季赴海外交流学习的通知》；发布日期2025-03-07",
+            "is_missing": false,
+            "missing_reason": null,
+            "conflict_flag": false
+          },
+          {
+            "quote": "学习成绩优良，重考或重修后无不及格成绩，具有较强的学习能力、实践能力和创新能力。",
+            "location": "正文第二部分（三）学习成绩条件",
+            "source_url": "https://lingnan.sysu.edu.cn/article/3037",
+            "notice_version": "岭南学院通知《关于选派我院本科生于2025学年秋季赴海外交流学习的通知》；发布日期2025-03-07",
+            "is_missing": false,
+            "missing_reason": null,
+            "conflict_flag": false
+          },
+          {
+            "quote": "身心健康，能够圆满完成派出学习期间的学习任务。",
+            "location": "正文第二部分（四）身心健康条件",
+            "source_url": "https://lingnan.sysu.edu.cn/article/3037",
+            "notice_version": "岭南学院通知《关于选派我院本科生于2025学年秋季赴海外交流学习的通知》；发布日期2025-03-07",
+            "is_missing": false,
+            "missing_reason": null,
+            "conflict_flag": false
+          },
+          {
+            "quote": "符合合作项目的其他申请条件。",
+            "location": "正文第二部分（五）其他合作项目条件",
+            "source_url": "https://lingnan.sysu.edu.cn/article/3037",
+            "notice_version": "岭南学院通知《关于选派我院本科生于2025学年秋季赴海外交流学习的通知》；发布日期2025-03-07",
+            "is_missing": false,
+            "missing_reason": null,
+            "conflict_flag": false
+          },
+          {
+            "quote": "对于录取后无客观原因而放弃名额者，一年内不再受理其相关申请。",
+            "location": "正文第二部分（六）录取后放弃名额的后续限制",
+            "source_url": "https://lingnan.sysu.edu.cn/article/3037",
+            "notice_version": "岭南学院通知《关于选派我院本科生于2025学年秋季赴海外交流学习的通知》；发布日期2025-03-07",
+            "is_missing": false,
+            "missing_reason": null,
+            "conflict_flag": false
+          }
+        ],
+        "gpa_requirement": [
+          {
+            "quote": "学习成绩优良，重考或重修后无不及格成绩，具有较强的学习能力、实践能力和创新能力。",
+            "location": "正文第二部分（三）学习成绩条件",
+            "source_url": "https://lingnan.sysu.edu.cn/article/3037",
+            "notice_version": "岭南学院通知《关于选派我院本科生于2025学年秋季赴海外交流学习的通知》；发布日期2025-03-07",
+            "is_missing": false,
+            "missing_reason": null,
+            "conflict_flag": false
+          },
+          {
+            "quote": null,
+            "location": "正文未列出GPA最低数值",
+            "source_url": "https://lingnan.sysu.edu.cn/article/3037",
+            "notice_version": "岭南学院通知《关于选派我院本科生于2025学年秋季赴海外交流学习的通知》；发布日期2025-03-07",
+            "is_missing": true,
+            "missing_reason": "原文未提及GPA最低数值",
+            "conflict_flag": false
+          },
+          {
+            "quote": null,
+            "location": "正文未列出GPA分制",
+            "source_url": "https://lingnan.sysu.edu.cn/article/3037",
+            "notice_version": "岭南学院通知《关于选派我院本科生于2025学年秋季赴海外交流学习的通知》；发布日期2025-03-07",
+            "is_missing": true,
+            "missing_reason": "原文未提及GPA分制",
+            "conflict_flag": false
+          }
+        ],
+        "language_requirements": [
+          {
+            "quote": null,
+            "location": "通知全文未见语言考试、分数或语言证明条款",
+            "source_url": "https://lingnan.sysu.edu.cn/article/3037",
+            "notice_version": "岭南学院通知《关于选派我院本科生于2025学年秋季赴海外交流学习的通知》；发布日期2025-03-07",
+            "is_missing": true,
+            "missing_reason": "原文未提及语言门槛",
+            "conflict_flag": false
+          }
+        ],
+        "application_deadline": [
+          {
+            "quote": "3月14日下午17：00前（逾期不受理）",
+            "location": "正文第三部分“选派程序和时间安排”（一）学生报名；年份按通知批次为2025年",
+            "source_url": "https://lingnan.sysu.edu.cn/article/3037",
+            "notice_version": "岭南学院通知《关于选派我院本科生于2025学年秋季赴海外交流学习的通知》；发布日期2025-03-07",
+            "is_missing": false,
+            "missing_reason": null,
+            "conflict_flag": false
+          }
+        ],
+        "application_status": [
+          {
+            "quote": "3月14日下午17：00前（逾期不受理）",
+            "location": "正文第三部分（一）；依据2025-03-14截止日及当前日期2026-12-05标为截止",
+            "source_url": "https://lingnan.sysu.edu.cn/article/3037",
+            "notice_version": "岭南学院通知《关于选派我院本科生于2025学年秋季赴海外交流学习的通知》；发布日期2025-03-07",
+            "is_missing": false,
+            "missing_reason": null,
+            "conflict_flag": false
+          }
+        ],
+        "language_deadline": [
+          {
+            "quote": null,
+            "location": "通知全文未见语言成绩提交或补交截止日",
+            "source_url": "https://lingnan.sysu.edu.cn/article/3037",
+            "notice_version": "岭南学院通知《关于选派我院本科生于2025学年秋季赴海外交流学习的通知》；发布日期2025-03-07",
+            "is_missing": true,
+            "missing_reason": "原文未提及语言成绩截止日期",
+            "conflict_flag": false
+          }
+        ],
+        "required_documents": [
+          {
+            "quote": "填写岭南学院本科生2025学年秋季院级海外交换申请表",
+            "location": "正文第三部分（一）学生报名；使用NetID登录或扫码填写申请表",
+            "source_url": "https://lingnan.sysu.edu.cn/article/3037",
+            "notice_version": "岭南学院通知《关于选派我院本科生于2025学年秋季赴海外交流学习的通知》；发布日期2025-03-07",
+            "is_missing": false,
+            "missing_reason": null,
+            "conflict_flag": false
+          }
+        ],
+        "allow_late_language": [
+          {
+            "quote": null,
+            "location": "通知全文未见语言成绩补交规则",
+            "source_url": "https://lingnan.sysu.edu.cn/article/3037",
+            "notice_version": "岭南学院通知《关于选派我院本科生于2025学年秋季赴海外交流学习的通知》；发布日期2025-03-07",
+            "is_missing": true,
+            "missing_reason": "原文未提及是否允许补交语言成绩",
+            "conflict_flag": false
+          }
+        ],
+        "exchange_period": [
+          {
+            "quote": "学习时间：2025年秋季学期",
+            "location": "正文第一部分“项目信息”（二）学习时间",
+            "source_url": "https://lingnan.sysu.edu.cn/article/3037",
+            "notice_version": "岭南学院通知《关于选派我院本科生于2025学年秋季赴海外交流学习的通知》；发布日期2025-03-07",
+            "is_missing": false,
+            "missing_reason": null,
+            "conflict_flag": false
+          }
+        ],
+        "exchange_period.start_ym": [
+          {
+            "quote": null,
+            "location": "正文只写秋季学期，未提供开始年月",
+            "source_url": "https://lingnan.sysu.edu.cn/article/3037",
+            "notice_version": "岭南学院通知《关于选派我院本科生于2025学年秋季赴海外交流学习的通知》；发布日期2025-03-07",
+            "is_missing": true,
+            "missing_reason": "原文未提及交换开始年月",
+            "conflict_flag": false
+          }
+        ],
+        "exchange_period.end_ym": [
+          {
+            "quote": null,
+            "location": "正文只写秋季学期，未提供结束年月",
+            "source_url": "https://lingnan.sysu.edu.cn/article/3037",
+            "notice_version": "岭南学院通知《关于选派我院本科生于2025学年秋季赴海外交流学习的通知》；发布日期2025-03-07",
+            "is_missing": true,
+            "missing_reason": "原文未提及交换结束年月",
+            "conflict_flag": false
+          }
+        ],
+        "is_historical_batch": [
+          {
+            "quote": "学习时间：2025年秋季学期",
+            "location": "正文第一部分“项目信息”（二）；依据2025秋批次及当前日期2026-12-05判断",
+            "source_url": "https://lingnan.sysu.edu.cn/article/3037",
+            "notice_version": "岭南学院通知《关于选派我院本科生于2025学年秋季赴海外交流学习的通知》；发布日期2025-03-07",
+            "is_missing": false,
+            "missing_reason": null,
+            "conflict_flag": false
+          }
+        ]
+      },
+      "missing_reasons": {
+        "gpa_requirement.min_gpa": "原文未提及GPA最低数值",
+        "gpa_requirement.scale": "原文未提及GPA分制",
+        "language_requirements": "原文未提及语言门槛",
+        "language_deadline": "原文未提及语言成绩截止日期",
+        "allow_late_language": "原文未提及是否允许补交语言成绩",
+        "exchange_period.start_ym": "原文未提及交换开始年月",
+        "exchange_period.end_ym": "原文未提及交换结束年月"
+      },
+      "verification_status": "AI待复核",
+      "verified_at": null,
+      "is_demo_fixture": false,
+      "is_session_only": false
+    },
+    "gold_eligibility_status": null,
+    "notes": "源HTML：data/raw/2025-03-07_lingnan_2025_fall_exchange_notice.html（拆分博科尼大学）；验证2023级、2025-03-14截止、无GPA/语言数值门槛。"
+  },
+  {
+    "case_id": "REAL-LN-2025F-SPRINGFIELD-CONFLICT",
+    "title": "岭南学院·美国春田学院 2025秋（双通知截止日冲突：3月14日 vs 4月3日）",
+    "source_file": null,
+    "raw_text": "【官方通知来源一（发布日期：2025-03-07，https://lingnan.sysu.edu.cn/article/3037）】\n关于选派我院本科生于2025学年秋季赴海外交流学习的通知\n发布人：戴宝莹\n发布日期：2025-03-07\n根据我院与海外院校合作协议，拟选派我院本科生于2025学年秋季学期赴以下合作院校交流学习，现将有关事项公布如下：\n一、项目信息\n（一）学校名称：\n5、美国春田学院\n（二）学习时间：2025年秋季学期\n（三）费用：学生交换期间照常缴交我校中山大学学费，免除对方学校学费。交换学生应自行缴付接收学校的住宿费用，并承担国际旅费、交通费、生活费、书籍费、证件办理费、保险费及其他个人支出等。\n二、选派对象及报名条件\n（一）选派年级：2023级本科生\n（二）政治思想表现好，具有正确的世界观、人生观和价值观；品德优良，遵纪守法，无违规违纪记录。\n（三）学习成绩优良，重考或重修后无不及格成绩，具有较强的学习能力、实践能力和创新能力。\n（四）身心健康，能够圆满完成派出学习期间的学习任务。\n（五）符合合作项目的其他申请条件。\n（六）对于录取后无客观原因而放弃名额者，一年内不再受理其相关申请。\n三、选派程序和时间安排\n（一）学生报名：3月14日下午17：00前（逾期不受理），符合条件的学生请使用NetID登录https://wj.sysu.edu.cn/q/WTxx88RE 或扫码填写岭南学院本科生2025学年秋季院级海外交换申请表。\n（二）遴选公示：3月27日前，学院将根据学生申请材料进行选拔考核、公示结果、报合作高校。最终录取结果，以接收学校通知为准。\n（三）行前教育：拟派出学生应参加所在院系组织的行前教育，并按要求办理相关手续。\n岭南学院国际关系办公室\n2025年3月7日\n\n【官方通知来源二（发布日期：2025-03-27，https://lingnan.sysu.edu.cn/article/3074）】\n关于选派我院本科生赴美国春田学院交流学习的通知\n发布人：戴宝莹\n发布日期：2025-03-27\n根据我院与美国春田学院合作协议，拟选派我院本科生于2025学年秋季学期赴美国春田学院交流学习，现将有关事项公布如下：\n一、项目信息\n（一）学校名称：美国春田学院\n（二）学习时间：2025年秋季学期\n（三）人数：4 人\n（四）费用：学生交换期间照常缴交我校中山大学学费，免除对方学校学费。交换学生应自行缴付接收学校的住宿费用，并承担国际旅费、交通费、生活费、书籍费、证件办理费、保险费及其他个人支出等。\n二、选派对象及报名条件\n（一）选派年级：2023级本科生\n（二）政治思想表现好，具有正确的世界观、人生观和价值观；品德优良，遵纪守法，无违规违纪记录。\n（三）学习成绩优良，重考或重修后无不及格成绩，具有较强的学习能力、实践能力和创新能力。\n（四）身心健康，能够圆满完成派出学习期间的学习任务。\n（五）符合合作项目的其他申请条件。\n（六）对于录取后无客观原因而放弃名额者，一年内不再受理其相关申请。\n三、选派程序和时间安排\n（一）学生报名：4月3日中午12：00前（逾期不受理），符合条件的学生请使用NetID登录https://wj.sysu.edu.cn/q/J94usdnj 或扫码填写岭南学院本科生2025学年秋季赴美国春田学院交换申请表。\n（二）遴选公示：4月11日前，学院将根据学生申请材料进行选拔考核、公示结果、报合作高校。最终录取结果，以接收学校通知为准。\n（三）行前教育：拟派出学生应参加所在院系组织的行前教育，并按要求办理相关手续。\n岭南学院国际关系办公室\n2025年3月27日",
+    "source_url": "https://lingnan.sysu.edu.cn/article/3037",
+    "notice_version": "岭南学院两份官方通知合并（2025-03-07 / 2025-03-27）",
+    "expect_valid_notice": true,
+    "gold_project": {
+      "project_id": "SYSU-LN-2025F-SPRINGFIELD",
+      "university": "美国春田学院",
+      "project_name": "美国春田学院2025秋交换项目",
+      "country_region": "美国",
+      "project_type": "院级",
+      "academic_term": "2025秋",
+      "eligible_students": {
+        "all_colleges": false,
+        "colleges": [
+          "岭南学院"
+        ],
+        "majors": [],
+        "grades": [
+          "2023级"
+        ],
+        "raw_text": "岭南学院本科生；选派年级为2023级本科生；另须满足通知所列品行、学习表现、身心健康等条件。"
+      },
+      "gpa_requirement": {
+        "min_gpa": null,
+        "scale": null,
+        "scale_label": null,
+        "raw_text": "学习成绩优良，重考或重修后无不及格成绩。"
+      },
+      "language_requirements": null,
+      "application_deadline": null,
+      "language_deadline": null,
+      "required_documents": [
+        "填写岭南学院院内海外交换在线申请表"
+      ],
+      "source_url": "https://lingnan.sysu.edu.cn/article/3037",
+      "application_status": "截止",
+      "allow_late_language": "未知",
+      "exchange_period": {
+        "start_ym": null,
+        "end_ym": null,
+        "raw_text": "2025年秋季学期"
+      },
+      "is_historical_batch": "是",
+      "conflict_note": "两份官方通知对同一项目的院内报名截止日写法不同：2025-03-07通知为3月14日17:00前，2025-03-27春田学院专项通知为4月3日12:00前；双方证据均保留且标记冲突，application_deadline暂置null，未裁定覆盖关系。",
+      "evidence": {
+        "university": [
+          {
+            "quote": "5、美国春田学院",
+            "location": "正文第一部分“项目信息”（一）学校名称清单",
+            "source_url": "https://lingnan.sysu.edu.cn/article/3037",
+            "notice_version": "岭南学院通知《关于选派我院本科生于2025学年秋季赴海外交流学习的通知》；发布日期2025-03-07",
+            "is_missing": false,
+            "missing_reason": null,
+            "conflict_flag": false
+          },
+          {
+            "quote": "美国春田学院",
+            "location": "通知导语及第一部分“项目信息”（一）学校名称",
+            "source_url": "https://lingnan.sysu.edu.cn/article/3074",
+            "notice_version": "岭南学院通知《关于选派我院本科生赴美国春田学院交流学习的通知》；发布日期2025-03-27",
+            "is_missing": false,
+            "missing_reason": null,
+            "conflict_flag": false
+          }
+        ],
+        "country_region": [
+          {
+            "quote": "美国春田学院",
+            "location": "正文第一部分“项目信息”（一）；名称含“美国”",
+            "source_url": "https://lingnan.sysu.edu.cn/article/3037",
+            "notice_version": "岭南学院通知《关于选派我院本科生于2025学年秋季赴海外交流学习的通知》；发布日期2025-03-07",
+            "is_missing": false,
+            "missing_reason": null,
+            "conflict_flag": false
+          },
+          {
+            "quote": "美国春田学院",
+            "location": "通知导语及第一部分“项目信息”（一）",
+            "source_url": "https://lingnan.sysu.edu.cn/article/3074",
+            "notice_version": "岭南学院通知《关于选派我院本科生赴美国春田学院交流学习的通知》；发布日期2025-03-27",
+            "is_missing": false,
+            "missing_reason": null,
+            "conflict_flag": false
+          }
+        ],
+        "project_type": [
+          {
+            "quote": "岭南学院本科生2025学年秋季院级海外交换申请表",
+            "location": "正文第三部分（一）学生报名；表名直接标注院级",
+            "source_url": "https://lingnan.sysu.edu.cn/article/3037",
+            "notice_version": "岭南学院通知《关于选派我院本科生于2025学年秋季赴海外交流学习的通知》；发布日期2025-03-07",
+            "is_missing": false,
+            "missing_reason": null,
+            "conflict_flag": false
+          }
+        ],
+        "academic_term": [
+          {
+            "quote": "拟选派我院本科生于2025学年秋季学期赴以下合作院校交流学习",
+            "location": "通知导语",
+            "source_url": "https://lingnan.sysu.edu.cn/article/3037",
+            "notice_version": "岭南学院通知《关于选派我院本科生于2025学年秋季赴海外交流学习的通知》；发布日期2025-03-07",
+            "is_missing": false,
+            "missing_reason": null,
+            "conflict_flag": false
+          },
+          {
+            "quote": "拟选派我院本科生于2025学年秋季学期赴美国春田学院交流学习",
+            "location": "通知导语",
+            "source_url": "https://lingnan.sysu.edu.cn/article/3074",
+            "notice_version": "岭南学院通知《关于选派我院本科生赴美国春田学院交流学习的通知》；发布日期2025-03-27",
+            "is_missing": false,
+            "missing_reason": null,
+            "conflict_flag": false
+          }
+        ],
+        "eligible_students": [
+          {
+            "quote": "拟选派我院本科生",
+            "location": "通知导语；学院范围",
+            "source_url": "https://lingnan.sysu.edu.cn/article/3037",
+            "notice_version": "岭南学院通知《关于选派我院本科生于2025学年秋季赴海外交流学习的通知》；发布日期2025-03-07",
+            "is_missing": false,
+            "missing_reason": null,
+            "conflict_flag": false
+          },
+          {
+            "quote": "选派年级：2023级本科生",
+            "location": "正文第二部分（一）选派年级",
+            "source_url": "https://lingnan.sysu.edu.cn/article/3037",
+            "notice_version": "岭南学院通知《关于选派我院本科生于2025学年秋季赴海外交流学习的通知》；发布日期2025-03-07",
+            "is_missing": false,
+            "missing_reason": null,
+            "conflict_flag": false
+          },
+          {
+            "quote": "选派年级：2023级本科生",
+            "location": "正文第二部分（一）选派年级",
+            "source_url": "https://lingnan.sysu.edu.cn/article/3074",
+            "notice_version": "岭南学院通知《关于选派我院本科生赴美国春田学院交流学习的通知》；发布日期2025-03-27",
+            "is_missing": false,
+            "missing_reason": null,
+            "conflict_flag": false
+          }
+        ],
+        "gpa_requirement": [
+          {
+            "quote": "学习成绩优良，重考或重修后无不及格成绩",
+            "location": "正文第二部分（三）学习成绩条款",
+            "source_url": "https://lingnan.sysu.edu.cn/article/3037",
+            "notice_version": "岭南学院通知《关于选派我院本科生于2025学年秋季赴海外交流学习的通知》；发布日期2025-03-07",
+            "is_missing": false,
+            "missing_reason": null,
+            "conflict_flag": false
+          },
+          {
+            "quote": "学习成绩优良，重考或重修后无不及格成绩",
+            "location": "正文第二部分（三）学习成绩条款",
+            "source_url": "https://lingnan.sysu.edu.cn/article/3074",
+            "notice_version": "岭南学院通知《关于选派我院本科生赴美国春田学院交流学习的通知》；发布日期2025-03-27",
+            "is_missing": false,
+            "missing_reason": null,
+            "conflict_flag": false
+          },
+          {
+            "quote": null,
+            "location": "未给出GPA最低数值",
+            "source_url": "https://lingnan.sysu.edu.cn/article/3037",
+            "notice_version": "岭南学院通知《关于选派我院本科生于2025学年秋季赴海外交流学习的通知》；发布日期2025-03-07",
+            "is_missing": true,
+            "missing_reason": "原文未提及GPA最低数值",
+            "conflict_flag": false
+          },
+          {
+            "quote": null,
+            "location": "未给出GPA分制",
+            "source_url": "https://lingnan.sysu.edu.cn/article/3037",
+            "notice_version": "岭南学院通知《关于选派我院本科生于2025学年秋季赴海外交流学习的通知》；发布日期2025-03-07",
+            "is_missing": true,
+            "missing_reason": "原文未提及GPA分制",
+            "conflict_flag": false
+          }
+        ],
+        "language_requirements": [
+          {
+            "quote": null,
+            "location": "通知全文未见语言门槛",
+            "source_url": "https://lingnan.sysu.edu.cn/article/3037",
+            "notice_version": "岭南学院通知《关于选派我院本科生于2025学年秋季赴海外交流学习的通知》；发布日期2025-03-07",
+            "is_missing": true,
+            "missing_reason": "原文未提及语言考试类型、分数或其他语言门槛",
+            "conflict_flag": false
+          },
+          {
+            "quote": null,
+            "location": "通知全文未见语言门槛",
+            "source_url": "https://lingnan.sysu.edu.cn/article/3074",
+            "notice_version": "岭南学院通知《关于选派我院本科生赴美国春田学院交流学习的通知》；发布日期2025-03-27",
+            "is_missing": true,
+            "missing_reason": "原文未提及语言考试类型、分数或其他语言门槛",
+            "conflict_flag": false
+          }
+        ],
+        "application_deadline": [
+          {
+            "quote": "3月14日下午17：00前（逾期不受理）",
+            "location": "正文第三部分（一）学生报名；3月7日通知",
+            "source_url": "https://lingnan.sysu.edu.cn/article/3037",
+            "notice_version": "岭南学院通知《关于选派我院本科生于2025学年秋季赴海外交流学习的通知》；发布日期2025-03-07",
+            "is_missing": false,
+            "missing_reason": null,
+            "conflict_flag": true
+          },
+          {
+            "quote": "4月3日中午12：00前（逾期不受理）",
+            "location": "正文第三部分（一）学生报名；3月27日春田专项通知",
+            "source_url": "https://lingnan.sysu.edu.cn/article/3074",
+            "notice_version": "岭南学院通知《关于选派我院本科生赴美国春田学院交流学习的通知》；发布日期2025-03-27",
+            "is_missing": false,
+            "missing_reason": null,
+            "conflict_flag": true
+          }
+        ],
+        "application_status": [
+          {
+            "quote": "3月14日下午17：00前（逾期不受理）",
+            "location": "正文第三部分（一）；按当前日期2026-12-05判断截止",
+            "source_url": "https://lingnan.sysu.edu.cn/article/3037",
+            "notice_version": "岭南学院通知《关于选派我院本科生于2025学年秋季赴海外交流学习的通知》；发布日期2025-03-07",
+            "is_missing": false,
+            "missing_reason": null,
+            "conflict_flag": false
+          },
+          {
+            "quote": "4月3日中午12：00前（逾期不受理）",
+            "location": "正文第三部分（一）；按当前日期2026-12-05判断截止",
+            "source_url": "https://lingnan.sysu.edu.cn/article/3074",
+            "notice_version": "岭南学院通知《关于选派我院本科生赴美国春田学院交流学习的通知》；发布日期2025-03-27",
+            "is_missing": false,
+            "missing_reason": null,
+            "conflict_flag": false
+          }
+        ],
+        "language_deadline": [
+          {
+            "quote": null,
+            "location": "未见语言成绩单独截止日",
+            "source_url": "https://lingnan.sysu.edu.cn/article/3037",
+            "notice_version": "岭南学院通知《关于选派我院本科生于2025学年秋季赴海外交流学习的通知》；发布日期2025-03-07",
+            "is_missing": true,
+            "missing_reason": "原文未提及语言成绩截止日期",
+            "conflict_flag": false
+          },
+          {
+            "quote": null,
+            "location": "未见语言成绩单独截止日",
+            "source_url": "https://lingnan.sysu.edu.cn/article/3074",
+            "notice_version": "岭南学院通知《关于选派我院本科生赴美国春田学院交流学习的通知》；发布日期2025-03-27",
+            "is_missing": true,
+            "missing_reason": "原文未提及语言成绩截止日期",
+            "conflict_flag": false
+          }
+        ],
+        "required_documents": [
+          {
+            "quote": "或扫码填写岭南学院本科生2025学年秋季院级海外交换申请表",
+            "location": "正文第三部分（一）学生报名",
+            "source_url": "https://lingnan.sysu.edu.cn/article/3037",
+            "notice_version": "岭南学院通知《关于选派我院本科生于2025学年秋季赴海外交流学习的通知》；发布日期2025-03-07",
+            "is_missing": false,
+            "missing_reason": null,
+            "conflict_flag": false
+          },
+          {
+            "quote": "或扫码填写岭南学院本科生2025学年秋季赴美国春田学院交换申请表",
+            "location": "正文第三部分（一）学生报名",
+            "source_url": "https://lingnan.sysu.edu.cn/article/3074",
+            "notice_version": "岭南学院通知《关于选派我院本科生赴美国春田学院交流学习的通知》；发布日期2025-03-27",
+            "is_missing": false,
+            "missing_reason": null,
+            "conflict_flag": false
+          }
+        ],
+        "allow_late_language": [
+          {
+            "quote": null,
+            "location": "未见语言成绩补交规则",
+            "source_url": "https://lingnan.sysu.edu.cn/article/3037",
+            "notice_version": "岭南学院通知《关于选派我院本科生于2025学年秋季赴海外交流学习的通知》；发布日期2025-03-07",
+            "is_missing": true,
+            "missing_reason": "原文未提及是否允许补交语言成绩",
+            "conflict_flag": false
+          },
+          {
+            "quote": null,
+            "location": "未见语言成绩补交规则",
+            "source_url": "https://lingnan.sysu.edu.cn/article/3074",
+            "notice_version": "岭南学院通知《关于选派我院本科生赴美国春田学院交流学习的通知》；发布日期2025-03-27",
+            "is_missing": true,
+            "missing_reason": "原文未提及是否允许补交语言成绩",
+            "conflict_flag": false
+          }
+        ],
+        "exchange_period": [
+          {
+            "quote": "学习时间：2025年秋季学期",
+            "location": "正文第一部分（二）学习时间",
+            "source_url": "https://lingnan.sysu.edu.cn/article/3037",
+            "notice_version": "岭南学院通知《关于选派我院本科生于2025学年秋季赴海外交流学习的通知》；发布日期2025-03-07",
+            "is_missing": false,
+            "missing_reason": null,
+            "conflict_flag": false
+          },
+          {
+            "quote": "学习时间：2025年秋季学期",
+            "location": "正文第一部分（二）学习时间",
+            "source_url": "https://lingnan.sysu.edu.cn/article/3074",
+            "notice_version": "岭南学院通知《关于选派我院本科生赴美国春田学院交流学习的通知》；发布日期2025-03-27",
+            "is_missing": false,
+            "missing_reason": null,
+            "conflict_flag": false
+          }
+        ],
+        "exchange_period.start_ym": [
+          {
+            "quote": null,
+            "location": "只写秋季学期，未给出开始年月",
+            "source_url": "https://lingnan.sysu.edu.cn/article/3037",
+            "notice_version": "岭南学院通知《关于选派我院本科生于2025学年秋季赴海外交流学习的通知》；发布日期2025-03-07",
+            "is_missing": true,
+            "missing_reason": "原文未提及交换开始年月",
+            "conflict_flag": false
+          }
+        ],
+        "exchange_period.end_ym": [
+          {
+            "quote": null,
+            "location": "只写秋季学期，未给出结束年月",
+            "source_url": "https://lingnan.sysu.edu.cn/article/3037",
+            "notice_version": "岭南学院通知《关于选派我院本科生于2025学年秋季赴海外交流学习的通知》；发布日期2025-03-07",
+            "is_missing": true,
+            "missing_reason": "原文未提及交换结束年月",
+            "conflict_flag": false
+          }
+        ],
+        "is_historical_batch": [
+          {
+            "quote": "学习时间：2025年秋季学期",
+            "location": "正文第一部分（二）；截至2026-12-05批次已过",
+            "source_url": "https://lingnan.sysu.edu.cn/article/3037",
+            "notice_version": "岭南学院通知《关于选派我院本科生于2025学年秋季赴海外交流学习的通知》；发布日期2025-03-07",
+            "is_missing": false,
+            "missing_reason": null,
+            "conflict_flag": false
+          },
+          {
+            "quote": "学习时间：2025年秋季学期",
+            "location": "正文第一部分（二）；截至2026-12-05批次已过",
+            "source_url": "https://lingnan.sysu.edu.cn/article/3074",
+            "notice_version": "岭南学院通知《关于选派我院本科生赴美国春田学院交流学习的通知》；发布日期2025-03-27",
+            "is_missing": false,
+            "missing_reason": null,
+            "conflict_flag": false
+          }
+        ],
+        "conflict_note": [
+          {
+            "quote": "3月14日下午17：00前（逾期不受理）",
+            "location": "3月7日通知截止日期",
+            "source_url": "https://lingnan.sysu.edu.cn/article/3037",
+            "notice_version": "岭南学院通知《关于选派我院本科生于2025学年秋季赴海外交流学习的通知》；发布日期2025-03-07",
+            "is_missing": false,
+            "missing_reason": null,
+            "conflict_flag": true
+          },
+          {
+            "quote": "4月3日中午12：00前（逾期不受理）",
+            "location": "3月27日专项通知截止日期",
+            "source_url": "https://lingnan.sysu.edu.cn/article/3074",
+            "notice_version": "岭南学院通知《关于选派我院本科生赴美国春田学院交流学习的通知》；发布日期2025-03-27",
+            "is_missing": false,
+            "missing_reason": null,
+            "conflict_flag": true
+          }
+        ]
+      },
+      "missing_reasons": {
+        "gpa_requirement.min_gpa": "原文未提及GPA最低数值",
+        "gpa_requirement.scale": "原文未提及GPA分制",
+        "language_requirements": "两份原文均未提及语言门槛",
+        "application_deadline": "两份官方通知截止日期存在未裁定差异，暂不选定单一日期",
+        "language_deadline": "两份原文均未提及语言成绩截止日期",
+        "allow_late_language": "两份原文均未提及是否允许补交语言成绩",
+        "exchange_period.start_ym": "原文未提及交换开始年月",
+        "exchange_period.end_ym": "原文未提及交换结束年月"
+      },
+      "verification_status": "AI待复核",
+      "verified_at": null,
+      "is_demo_fixture": false,
+      "is_session_only": false
+    },
+    "gold_eligibility_status": null,
+    "notes": "源HTML：2025-03-07合集春田段 + 2025-03-27春田专项完整通知；验证两份官方通知报名截止日冲突时保留双证据且 application_deadline 暂置 null。"
+  },
+  {
+    "case_id": "REAL-LN-2026F-KPS",
+    "title": "岭南学院·波兰考明斯基大学 2026秋（多校拆分/2024级/发布日与落款日差异）",
+    "source_file": null,
+    "raw_text": "关于我院2026年秋季海外交换项目申请的通知（本科生）\n发布人：戴宝莹\n发布日期：2026-03-15\n根据我院与海外院校合作协议，拟选派我院本科生于2026学年秋季学期赴以下合作院校交流学习，现将有关事项公布如下：\n一、项目信息\n（一）学校名称：\n1、波兰考明斯基大学\n（二）学习时间：2026年秋季学期\n（三）费用：学生交换期间照常缴交我校中山大学学费，免除对方学校学费。交换学生应自行缴付接收学校的住宿费用，并承担国际旅费、交通费、生活费、书籍费、证件办理费、保险费及其他个人支出等。\n二、选派对象及报名条件\n（一）选派年级：2024级本科生\n（二）政治思想表现好，具有正确的世界观、人生观和价值观；品德优良，遵纪守法，无违规违纪记录。\n（三）学习成绩优良，重考或重修后无不及格成绩，具有较强的学习能力、实践能力和创新能力。\n（四）身心健康，能够圆满完成派出期间的学习任务。\n（五）符合交换项目的其他申请条件。\n（六）对于录取后无客观原因而放弃名额者，一年内不再受理其相关申请。\n三、选派程序和时间安排\n（一）学生报名：3月20日下午16：00前（逾期不受理），符合条件的学生请使用NetID登录 https://wj.sysu.edu.cn/q/wwyPcJow 或扫码填写岭南学院2026年秋季海外交换项目申请表（本科生）。\n（二）遴选公示：3月28日前，学院将根据学生申请材料进行选拔考核、公示结果、报合作高校。最终录取结果以接收学校通知为准。\n（三）行前教育：拟派出学生应参加我院组织的行前教育，并按要求办理相关手续。\n岭南学院国际关系办公室\n2026年3月16日",
+    "source_url": "https://lingnan.sysu.edu.cn/article/3502",
+    "notice_version": "岭南学院通知（2026-03-15发布/2026-03-16落款）",
+    "expect_valid_notice": true,
+    "gold_project": {
+      "project_id": "SYSU-LN-2026F-KPS",
+      "university": "波兰考明斯基大学",
+      "project_name": "考明斯基大学2026秋交换项目",
+      "country_region": "波兰",
+      "project_type": "院级",
+      "academic_term": "2026秋",
+      "eligible_students": {
+        "all_colleges": false,
+        "colleges": [
+          "岭南学院"
+        ],
+        "majors": [],
+        "grades": [
+          "2024级"
+        ],
+        "raw_text": "我院本科生；选派年级：2024级本科生；另有成绩、品行与健康等报名条件"
+      },
+      "gpa_requirement": {
+        "min_gpa": null,
+        "scale": null,
+        "scale_label": null,
+        "raw_text": "学习成绩优良，重考或重修后无不及格成绩"
+      },
+      "language_requirements": null,
+      "application_deadline": "2026-03-20",
+      "language_deadline": null,
+      "required_documents": [
+        "岭南学院2026年秋季海外交换项目申请表（本科生）"
+      ],
+      "source_url": "https://lingnan.sysu.edu.cn/article/3502",
+      "application_status": "截止",
+      "allow_late_language": "未知",
+      "exchange_period": {
+        "start_ym": null,
+        "end_ym": null,
+        "raw_text": "2026年秋季学期"
+      },
+      "is_historical_batch": "未知",
+      "conflict_note": "网页元数据显示发布日期为2026-03-15，正文落款为2026年3月16日；两种日期并列保留，待人工确认。项目级别按既有确认口径，依据通知仅面向岭南学院本科生映射为院级；原文未直接标注项目级别。",
+      "evidence": {
+        "university": [
+          {
+            "quote": "1、波兰考明斯基大学",
+            "location": "正文第一部分“项目信息”学校名称清单",
+            "source_url": "https://lingnan.sysu.edu.cn/article/3502",
+            "notice_version": "岭南学院通知《关于我院2026年秋季海外交换项目申请的通知（本科生）》；网页发布日期2026-03-15；正文落款2026-03-16",
+            "is_missing": false,
+            "missing_reason": null,
+            "conflict_flag": false
+          }
+        ],
+        "country_region": [
+          {
+            "quote": "波兰考明斯基大学",
+            "location": "正文第一部分“项目信息”学校名称清单",
+            "source_url": "https://lingnan.sysu.edu.cn/article/3502",
+            "notice_version": "岭南学院通知《关于我院2026年秋季海外交换项目申请的通知（本科生）》；网页发布日期2026-03-15；正文落款2026-03-16",
+            "is_missing": false,
+            "missing_reason": null,
+            "conflict_flag": false
+          }
+        ],
+        "project_type": [
+          {
+            "quote": "拟选派我院本科生于2026学年秋季学期赴以下合作院校交流学习",
+            "location": "通知导语；分类按既有确认口径依据仅面向岭南学院本科生的范围映射为“院级”，原文未直接标注项目级别",
+            "source_url": "https://lingnan.sysu.edu.cn/article/3502",
+            "notice_version": "岭南学院通知《关于我院2026年秋季海外交换项目申请的通知（本科生）》；网页发布日期2026-03-15；正文落款2026-03-16",
+            "is_missing": false,
+            "missing_reason": null,
+            "conflict_flag": false
+          }
+        ],
+        "academic_term": [
+          {
+            "quote": "拟选派我院本科生于2026学年秋季学期赴以下合作院校交流学习",
+            "location": "通知导语及第一部分“学习时间”",
+            "source_url": "https://lingnan.sysu.edu.cn/article/3502",
+            "notice_version": "岭南学院通知《关于我院2026年秋季海外交换项目申请的通知（本科生）》；网页发布日期2026-03-15；正文落款2026-03-16",
+            "is_missing": false,
+            "missing_reason": null,
+            "conflict_flag": false
+          }
+        ],
+        "eligible_students": [
+          {
+            "quote": "拟选派我院本科生于2026学年秋季学期赴以下合作院校交流学习",
+            "location": "通知导语；选派对象为“我院本科生”",
+            "source_url": "https://lingnan.sysu.edu.cn/article/3502",
+            "notice_version": "岭南学院通知；网页发布日期2026-03-15；正文落款2026-03-16",
+            "is_missing": false,
+            "missing_reason": null,
+            "conflict_flag": false
+          },
+          {
+            "quote": "选派年级：2024级本科生",
+            "location": "正文第二部分“选派对象及报名条件”",
+            "source_url": "https://lingnan.sysu.edu.cn/article/3502",
+            "notice_version": "岭南学院通知《关于我院2026年秋季海外交换项目申请的通知（本科生）》；网页发布日期2026-03-15；正文落款2026-03-16",
+            "is_missing": false,
+            "missing_reason": null,
+            "conflict_flag": false
+          }
+        ],
+        "gpa_requirement": [
+          {
+            "quote": "学习成绩优良，重考或重修后无不及格成绩",
+            "location": "正文第二部分“选派对象及报名条件”学习成绩条款",
+            "source_url": "https://lingnan.sysu.edu.cn/article/3502",
+            "notice_version": "岭南学院通知《关于我院2026年秋季海外交换项目申请的通知（本科生）》；网页发布日期2026-03-15；正文落款2026-03-16",
+            "is_missing": false,
+            "missing_reason": null,
+            "conflict_flag": false
+          },
+          {
+            "quote": null,
+            "location": "原文未给出GPA最低数值",
+            "source_url": "https://lingnan.sysu.edu.cn/article/3502",
+            "notice_version": "岭南学院通知《关于我院2026年秋季海外交换项目申请的通知（本科生）》；网页发布日期2026-03-15；正文落款2026-03-16",
+            "is_missing": true,
+            "missing_reason": "原文未提及GPA最低数值",
+            "conflict_flag": false
+          },
+          {
+            "quote": null,
+            "location": "原文未给出GPA分制",
+            "source_url": "https://lingnan.sysu.edu.cn/article/3502",
+            "notice_version": "岭南学院通知《关于我院2026年秋季海外交换项目申请的通知（本科生）》；网页发布日期2026-03-15；正文落款2026-03-16",
+            "is_missing": true,
+            "missing_reason": "原文未提及GPA分制",
+            "conflict_flag": false
+          }
+        ],
+        "language_requirements": [
+          {
+            "quote": null,
+            "location": "通知全文未见语言考试或分数要求",
+            "source_url": "https://lingnan.sysu.edu.cn/article/3502",
+            "notice_version": "岭南学院通知《关于我院2026年秋季海外交换项目申请的通知（本科生）》；网页发布日期2026-03-15；正文落款2026-03-16",
+            "is_missing": true,
+            "missing_reason": "原文未提及语言门槛",
+            "conflict_flag": false
+          }
+        ],
+        "application_deadline": [
+          {
+            "quote": "3月20日下午16：00前（逾期不受理）",
+            "location": "正文第三部分“选派程序和时间安排”（一）学生报名；院内报名截止",
+            "source_url": "https://lingnan.sysu.edu.cn/article/3502",
+            "notice_version": "岭南学院通知《关于我院2026年秋季海外交换项目申请的通知（本科生）》；网页发布日期2026-03-15；正文落款2026-03-16",
+            "is_missing": false,
+            "missing_reason": null,
+            "conflict_flag": false
+          }
+        ],
+        "application_status": [
+          {
+            "quote": "3月20日下午16：00前（逾期不受理）",
+            "location": "正文第三部分“选派程序和时间安排”（一）；依截止日期及当前日期2026-12-05判为截止",
+            "source_url": "https://lingnan.sysu.edu.cn/article/3502",
+            "notice_version": "岭南学院通知《关于我院2026年秋季海外交换项目申请的通知（本科生）》；网页发布日期2026-03-15；正文落款2026-03-16",
+            "is_missing": false,
+            "missing_reason": null,
+            "conflict_flag": false
+          }
+        ],
+        "language_deadline": [
+          {
+            "quote": null,
+            "location": "通知全文未见语言成绩单独提交或补交截止日",
+            "source_url": "https://lingnan.sysu.edu.cn/article/3502",
+            "notice_version": "岭南学院通知《关于我院2026年秋季海外交换项目申请的通知（本科生）》；网页发布日期2026-03-15；正文落款2026-03-16",
+            "is_missing": true,
+            "missing_reason": "原文未提及语言成绩截止日期",
+            "conflict_flag": false
+          }
+        ],
+        "required_documents": [
+          {
+            "quote": "使用NetID登录 https://wj.sysu.edu.cn/q/wwyPcJow 或扫码填写岭南学院2026年秋季海外交换项目申请表（本科生）",
+            "location": "正文第三部分“选派程序和时间安排”（一）学生报名",
+            "source_url": "https://lingnan.sysu.edu.cn/article/3502",
+            "notice_version": "岭南学院通知《关于我院2026年秋季海外交换项目申请的通知（本科生）》；网页发布日期2026-03-15；正文落款2026-03-16",
+            "is_missing": false,
+            "missing_reason": null,
+            "conflict_flag": false
+          }
+        ],
+        "allow_late_language": [
+          {
+            "quote": null,
+            "location": "通知全文未见语言成绩补交规则",
+            "source_url": "https://lingnan.sysu.edu.cn/article/3502",
+            "notice_version": "岭南学院通知《关于我院2026年秋季海外交换项目申请的通知（本科生）》；网页发布日期2026-03-15；正文落款2026-03-16",
+            "is_missing": true,
+            "missing_reason": "原文未提及是否允许补交语言成绩",
+            "conflict_flag": false
+          }
+        ],
+        "exchange_period": [
+          {
+            "quote": "学习时间：2026年秋季学期",
+            "location": "正文第一部分“项目信息”（二）学习时间",
+            "source_url": "https://lingnan.sysu.edu.cn/article/3502",
+            "notice_version": "岭南学院通知《关于我院2026年秋季海外交换项目申请的通知（本科生）》；网页发布日期2026-03-15；正文落款2026-03-16",
+            "is_missing": false,
+            "missing_reason": null,
+            "conflict_flag": false
+          }
+        ],
+        "exchange_period.start_ym": [
+          {
+            "quote": null,
+            "location": "原文只说明秋季学期，未给出开始年月",
+            "source_url": "https://lingnan.sysu.edu.cn/article/3502",
+            "notice_version": "岭南学院通知《关于我院2026年秋季海外交换项目申请的通知（本科生）》；网页发布日期2026-03-15；正文落款2026-03-16",
+            "is_missing": true,
+            "missing_reason": "原文未提及交换开始年月",
+            "conflict_flag": false
+          }
+        ],
+        "exchange_period.end_ym": [
+          {
+            "quote": null,
+            "location": "原文只说明秋季学期，未给出结束年月",
+            "source_url": "https://lingnan.sysu.edu.cn/article/3502",
+            "notice_version": "岭南学院通知《关于我院2026年秋季海外交换项目申请的通知（本科生）》；网页发布日期2026-03-15；正文落款2026-03-16",
+            "is_missing": true,
+            "missing_reason": "原文未提及交换结束年月",
+            "conflict_flag": false
+          }
+        ],
+        "is_historical_batch": [
+          {
+            "quote": "学习时间：2026年秋季学期",
+            "location": "正文第一部分“项目信息”（二）学习时间；按批次与当前日期2026-12-05判断",
+            "source_url": "https://lingnan.sysu.edu.cn/article/3502",
+            "notice_version": "岭南学院通知《关于我院2026年秋季海外交换项目申请的通知（本科生）》；网页发布日期2026-03-15；正文落款2026-03-16",
+            "is_missing": false,
+            "missing_reason": null,
+            "conflict_flag": false
+          },
+          {
+            "quote": null,
+            "location": "通知未给出准确交换结束日期，无法据此确认批次是否已结束",
+            "source_url": "https://lingnan.sysu.edu.cn/article/3502",
+            "notice_version": "岭南学院通知《关于我院2026年秋季海外交换项目申请的通知（本科生）》；网页发布日期2026-03-15；正文落款2026-03-16",
+            "is_missing": true,
+            "missing_reason": "通知仅写明2026年秋季学期，未给出交换具体起止年月；截至2026-12-05无法据原文确认批次已结束",
+            "conflict_flag": false
+          }
+        ],
+        "conflict_note": [
+          {
+            "quote": "发布日期：2026-03-15",
+            "location": "通知网页标题下方元数据；发布日期",
+            "source_url": "https://lingnan.sysu.edu.cn/article/3502",
+            "notice_version": "岭南学院官方网页存档",
+            "is_missing": false,
+            "missing_reason": null,
+            "conflict_flag": true
+          },
+          {
+            "quote": "岭南学院国际关系办公室 2026年3月16日",
+            "location": "正文末尾落款；署名及日期",
+            "source_url": "https://lingnan.sysu.edu.cn/article/3502",
+            "notice_version": "岭南学院官方网页存档",
+            "is_missing": false,
+            "missing_reason": null,
+            "conflict_flag": true
+          }
+        ]
+      },
+      "missing_reasons": {
+        "gpa_requirement.min_gpa": "原文未提及GPA最低数值",
+        "gpa_requirement.scale": "原文未提及GPA分制",
+        "language_requirements": "原文未提及语言门槛",
+        "language_deadline": "原文未提及语言成绩截止日期",
+        "allow_late_language": "原文未提及是否允许补交语言成绩",
+        "exchange_period.start_ym": "原文未提及交换开始年月",
+        "exchange_period.end_ym": "原文未提及交换结束年月",
+        "is_historical_batch": "通知仅写明2026年秋季学期，未给出交换具体起止年月；截至2026-12-05无法据原文确认批次已结束"
+      },
+      "verification_status": "AI待复核",
+      "verified_at": null,
+      "is_demo_fixture": false,
+      "is_session_only": false
+    },
+    "gold_eligibility_status": null,
+    "notes": "源HTML：data/raw/2026-03-15_lingnan_2026_fall_exchange_notice.html（拆分考明斯基大学）；仅写2026年秋季学期未给具体结束月份，is_historical_batch按2026-12-05标为未知。"
+  },
+  {
+    "case_id": "REAL-TOURISM-2026S-UTM",
+    "title": "旅游学院·澳门旅游大学 2026春（多校拆分/6语种OR分数表/历史批次）",
+    "source_file": null,
+    "raw_text": "旅游学院关于选派本科生及研究生于2026年春季学期赴境外高校交流学习的通知\n发布日期：2025-09-26\n根据中山大学与境外高校签署的学生交换项目协议，拟选派我校本科生于2026年春季学期赴境外高校交流学习，现将有关事项公布如下：\n（二）澳门旅游大学Macao University of Tourism（学校官网：www.utm.edu.mo）\n报名截止时间：2025年10月8日前，更多信息请下载阅读文末附件\n澳门旅游大学于1995年成立，前身为澳门旅游学院。大学为澳门公立高等院校，受澳门特别行政区政府社会文化司监督，提供文旅和款待相关管理学位和专业培训课程，课程范畴包括：酒店、旅游、文化与遗产、文化创意、会展、休闲娱乐、康体活动、厨艺、餐饮、智慧科技、商业、品牌及市场营销、传播及语言等。大学致力为学生提供优质的旅游教育，近年教学及研究水平持续提升，发展成为一所提供学士、硕士、博士学位，以及持续教育和国际认证课程的高等院校。\n在调研方面，本校受特区政府及其他机构委托作旅游规划及发展的政策研究。澳门旅游大学使命是成为提供国际化旅游及服务业课程的领先高等教育机构，培养具有专业知识和技能的学生，在业界担任领导角色。于QS 2025年世界大学排名榜中，在「款待及休闲管理」学科排名全球第13，亚洲第3及澳门第1。\n学习时间：2026年1月7日-2026年6月3日\n人数：本科生2人、研究生2人\n费用：交换生需在中山大学进行学籍注册及向中山大学缴纳学费及相关费用，无须缴交澳门旅游大学的学费。交换生应自行负担其在澳门旅游大学期间的食宿费、旅费、书籍费、交通费、证件费、签证（注）费、及其他个人支出。学生需根据所在国/地区法律或接收学校的规定，购买相关的强制保险，保险费由学生自行承担。赴澳门旅游大学的交换生必须购买意外及医疗保险。\n选派年级：旅游学院全日制本科生及研究生（在开始交换前，在中大至少已完成两个学期的学习）\n报名材料：截止日期前，符合条件的学生填写申请表（附件1）、成绩单（中英双语版），连同个人简历、英语水平公开考试成绩证明以及居民身份证扫描件,发送至文末联系邮箱。邮件命名为“学号+姓名+UTM 2026春季”。提交报名后请等待学院后续选拔结果通知。\n申请人提交报名前，请务必仔细阅读文末附件资料。\n语言要求：\nPublic assessment 公开考试 | Minimum requirement 最低要求分数\nCET4 | 530\nCET6 | 430\nIELTS | Overall: 6.0\nTOEFL | IBT: 80 CBT: 213 PBT: 550\n※注意事项※\n申请人提交报名前，已确认充分了解并认可遵循以下事项：\n下载并仔细阅读本通知中的附件资料；\n提交报名时已征得家长的支持与同意；\n主动通过了解拟赴高校的师资配备、学分制度、课程内容等细节内容，知悉并接受外出交换可能导致学习期限延长的风险；\n主动向外事机构了解目的地国家的签证政策并按照其要求准备相关材料；\n仔细阅读《中山大学本科生交流交换、联合培养管理细则》《中山大学本科生学籍管理规定》《研究生出国（申报）及回国登记流程》《旅游学院学生因公临时出国（境）申报流程及外事纪律介绍》等相关管理办法及规定，严格按相关要求执行（获取渠道可参考文末）；\n出国期间仍需缴纳中山大学学费。学生赴外期间，中山大学仍需负责对其学籍管理、成绩转换与管理等工作；\n在外期间须遵守对方院校的规章制度，并时常向中大辅导员及导师汇报情况，日常与家长保持联系。\n*相关管理办法及规定获取渠道：\n中山大学教务部：https://jwb.sysu.edu.cn/sysurules/xj\n中山大学研究生院：https://graduate.sysu.edu.cn/guide\n中山大学旅游学院：https://stm.sysu.edu.cn/article/2533\n中山大学国际交流与合作处：https://eao.sysu.edu.cn/cgj/index.htm\n联系人：杨凌姗老师（可企业微信联系）\n联系邮箱：yanglsh25@mail.sysu.edu.cn\n联系电话：0756-3668279",
+    "source_url": "https://stm.sysu.edu.cn/node/4635",
+    "notice_version": "旅游学院通知（2025-09-26）",
+    "expect_valid_notice": true,
+    "gold_project": {
+      "project_id": "SYSU-TOURISM-2026S-UTM",
+      "university": "澳门旅游大学",
+      "project_name": "澳门旅游大学交换项目",
+      "country_region": "澳门",
+      "project_type": "院级",
+      "academic_term": "2026春",
+      "eligible_students": {
+        "all_colleges": false,
+        "colleges": [
+          "旅游学院"
+        ],
+        "majors": [],
+        "grades": [],
+        "raw_text": "旅游学院全日制本科生及研究生（在开始交换前，在中大至少已完成两个学期的学习）"
+      },
+      "gpa_requirement": null,
+      "language_requirements": [
+        {
+          "test_type": "CET-4",
+          "min_total": 530,
+          "min_subscores": {},
+          "raw_text": "CET4 530"
+        },
+        {
+          "test_type": "CET-6",
+          "min_total": 430,
+          "min_subscores": {},
+          "raw_text": "CET6 430"
+        },
+        {
+          "test_type": "IELTS",
+          "min_total": 6.0,
+          "min_subscores": {},
+          "raw_text": "IELTS Overall: 6.0"
+        },
+        {
+          "test_type": "TOEFL iBT",
+          "min_total": 80,
+          "min_subscores": {},
+          "raw_text": "TOEFL IBT: 80"
+        },
+        {
+          "test_type": "TOEFL CBT",
+          "min_total": 213,
+          "min_subscores": {},
+          "raw_text": "TOEFL CBT: 213"
+        },
+        {
+          "test_type": "TOEFL PBT",
+          "min_total": 550,
+          "min_subscores": {},
+          "raw_text": "TOEFL PBT: 550"
+        }
+      ],
+      "application_deadline": "2025-10-08",
+      "language_deadline": null,
+      "required_documents": [
+        "申请表（附件1）",
+        "成绩单（中英双语版）",
+        "个人简历",
+        "英语水平公开考试成绩证明",
+        "居民身份证扫描件"
+      ],
+      "source_url": "https://stm.sysu.edu.cn/node/4635",
+      "application_status": "截止",
+      "allow_late_language": "未知",
+      "exchange_period": {
+        "start_ym": "2026-01",
+        "end_ym": "2026-06",
+        "raw_text": "2026年1月7日-2026年6月3日"
+      },
+      "is_historical_batch": "是",
+      "conflict_note": "中大公开考试表列院内选派标准。接收校2025/2026 Partner Information Sheet另列第二学期提名截止2025-10-15、学生申请截止2025-11-30（PDF第1页），属于接收校流程，与中大院内报名2025-10-08不是同一日期字段。接收校英语要求为另一来源条件。 接收校英语要求的适用范围是“Applicable only for students from institutions in which English is not the medium of instruction”，并另列 IELTS 6.0、TOEFL IBT 80/CBT 213/PBT 550、CET4 530、CET6 430、TOEIC 750；此为接收校补充条件，未并入中大院内 LanguageOption。",
+      "evidence": {
+        "university": [
+          {
+            "quote": "澳门旅游大学Macao University of Tourism",
+            "location": "通知（二）澳门旅游大学项目段",
+            "source_url": "https://stm.sysu.edu.cn/node/4635",
+            "notice_version": "旅游学院通知；发布日期2025-09-26",
+            "is_missing": false,
+            "missing_reason": null,
+            "conflict_flag": false
+          }
+        ],
+        "country_region": [
+          {
+            "quote": "澳门旅游大学Macao University of Tourism",
+            "location": "通知（二）澳门旅游大学项目段",
+            "source_url": "https://stm.sysu.edu.cn/node/4635",
+            "notice_version": "旅游学院通知；发布日期2025-09-26",
+            "is_missing": false,
+            "missing_reason": null,
+            "conflict_flag": false
+          }
+        ],
+        "project_type": [
+          {
+            "quote": "旅游学院全日制本科生及研究生（在开始交换前，在中大至少已完成两个学期的学习）",
+            "location": "通知UTM项目段选派年级；依据已确认口径映射为院级，通知未直接标注级别",
+            "source_url": "https://stm.sysu.edu.cn/node/4635",
+            "notice_version": "旅游学院通知；发布日期2025-09-26；分类映射",
+            "is_missing": false,
+            "missing_reason": null,
+            "conflict_flag": false
+          }
+        ],
+        "academic_term": [
+          {
+            "quote": "拟选派我校本科生于2026年春季学期赴境外高校交流学习",
+            "location": "通知导语/标题的学期表述",
+            "source_url": "https://stm.sysu.edu.cn/node/4635",
+            "notice_version": "旅游学院通知；发布日期2025-09-26",
+            "is_missing": false,
+            "missing_reason": null,
+            "conflict_flag": false
+          }
+        ],
+        "eligible_students": [
+          {
+            "quote": "旅游学院全日制本科生及研究生（在开始交换前，在中大至少已完成两个学期的学习）",
+            "location": "通知UTM项目段选派年级",
+            "source_url": "https://stm.sysu.edu.cn/node/4635",
+            "notice_version": "旅游学院通知；发布日期2025-09-26",
+            "is_missing": false,
+            "missing_reason": null,
+            "conflict_flag": false
+          }
+        ],
+        "gpa_requirement": [
+          {
+            "quote": null,
+            "location": "通知（二）澳门旅游大学项目段；未见GPA门槛",
+            "source_url": "https://stm.sysu.edu.cn/node/4635",
+            "notice_version": "旅游学院通知；发布日期2025-09-26",
+            "is_missing": true,
+            "missing_reason": "原文未提及GPA门槛",
+            "conflict_flag": false
+          }
+        ],
+        "language_requirements": [
+          {
+            "quote": "CET4 530；CET6 430；IELTS Overall: 6.0；TOEFL IBT: 80 CBT: 213 PBT: 550",
+            "location": "UTM项目之后、立教项目之前的公开考试表；依页面顺序为UTM中大院内标准",
+            "source_url": "https://stm.sysu.edu.cn/node/4635",
+            "notice_version": "旅游学院通知；2025-09-26；中大院内",
+            "is_missing": false,
+            "missing_reason": null,
+            "conflict_flag": false
+          },
+          {
+            "quote": "Applicable only for students from institutions in which English is not the medium of instruction:",
+            "location": "UTM 2025-2026 Info sheet to Partner Institutions，PDF第2页 English Proficiency Requirement",
+            "source_url": "https://stm.sysu.edu.cn/sites/default/files/2025-09/%E6%97%85%E6%B8%B8%E5%AD%A6%E9%99%A22026%E6%98%A5%E5%AD%A3%E5%AD%A6%E6%9C%9F%E4%BA%A4%E6%8D%A2%E9%A1%B9%E7%9B%AE%E8%B5%84%E6%96%99.rar",
+            "notice_version": "接收校补充资料；UTM 2025/2026 Partner Information Sheet；PDF第2页",
+            "is_missing": false,
+            "missing_reason": null,
+            "conflict_flag": false
+          },
+          {
+            "quote": "- IELTS: 6.0 overall",
+            "location": "UTM 2025-2026 Info sheet to Partner Institutions，PDF第2页 English Proficiency Requirement",
+            "source_url": "https://stm.sysu.edu.cn/sites/default/files/2025-09/%E6%97%85%E6%B8%B8%E5%AD%A6%E9%99%A22026%E6%98%A5%E5%AD%A3%E5%AD%A6%E6%9C%9F%E4%BA%A4%E6%8D%A2%E9%A1%B9%E7%9B%AE%E8%B5%84%E6%96%99.rar",
+            "notice_version": "接收校补充资料；UTM 2025/2026 Partner Information Sheet；PDF第2页",
+            "is_missing": false,
+            "missing_reason": null,
+            "conflict_flag": false
+          },
+          {
+            "quote": "- TOEFL: IBT: 80 / CBT: 213 / PBT: 550",
+            "location": "UTM 2025-2026 Info sheet to Partner Institutions，PDF第2页 English Proficiency Requirement",
+            "source_url": "https://stm.sysu.edu.cn/sites/default/files/2025-09/%E6%97%85%E6%B8%B8%E5%AD%A6%E9%99%A22026%E6%98%A5%E5%AD%A3%E5%AD%A6%E6%9C%9F%E4%BA%A4%E6%8D%A2%E9%A1%B9%E7%9B%AE%E8%B5%84%E6%96%99.rar",
+            "notice_version": "接收校补充资料；UTM 2025/2026 Partner Information Sheet；PDF第2页",
+            "is_missing": false,
+            "missing_reason": null,
+            "conflict_flag": false
+          },
+          {
+            "quote": "- CET4: 530",
+            "location": "UTM 2025-2026 Info sheet to Partner Institutions，PDF第2页 English Proficiency Requirement",
+            "source_url": "https://stm.sysu.edu.cn/sites/default/files/2025-09/%E6%97%85%E6%B8%B8%E5%AD%A6%E9%99%A22026%E6%98%A5%E5%AD%A3%E5%AD%A6%E6%9C%9F%E4%BA%A4%E6%8D%A2%E9%A1%B9%E7%9B%AE%E8%B5%84%E6%96%99.rar",
+            "notice_version": "接收校补充资料；UTM 2025/2026 Partner Information Sheet；PDF第2页",
+            "is_missing": false,
+            "missing_reason": null,
+            "conflict_flag": false
+          },
+          {
+            "quote": "- CET6: 430",
+            "location": "UTM 2025-2026 Info sheet to Partner Institutions，PDF第2页 English Proficiency Requirement",
+            "source_url": "https://stm.sysu.edu.cn/sites/default/files/2025-09/%E6%97%85%E6%B8%B8%E5%AD%A6%E9%99%A22026%E6%98%A5%E5%AD%A3%E5%AD%A6%E6%9C%9F%E4%BA%A4%E6%8D%A2%E9%A1%B9%E7%9B%AE%E8%B5%84%E6%96%99.rar",
+            "notice_version": "接收校补充资料；UTM 2025/2026 Partner Information Sheet；PDF第2页",
+            "is_missing": false,
+            "missing_reason": null,
+            "conflict_flag": false
+          },
+          {
+            "quote": "- TOEIC: 750",
+            "location": "UTM 2025-2026 Info sheet to Partner Institutions，PDF第2页 English Proficiency Requirement",
+            "source_url": "https://stm.sysu.edu.cn/sites/default/files/2025-09/%E6%97%85%E6%B8%B8%E5%AD%A6%E9%99%A22026%E6%98%A5%E5%AD%A3%E5%AD%A6%E6%9C%9F%E4%BA%A4%E6%8D%A2%E9%A1%B9%E7%9B%AE%E8%B5%84%E6%96%99.rar",
+            "notice_version": "接收校补充资料；UTM 2025/2026 Partner Information Sheet；PDF第2页",
+            "is_missing": false,
+            "missing_reason": null,
+            "conflict_flag": false
+          }
+        ],
+        "application_deadline": [
+          {
+            "quote": "报名截止时间：2025年10月8日前",
+            "location": "通知UTM项目段报名截止；中大院内报名截止",
+            "source_url": "https://stm.sysu.edu.cn/node/4635",
+            "notice_version": "旅游学院通知；发布日期2025-09-26；中大院内",
+            "is_missing": false,
+            "missing_reason": null,
+            "conflict_flag": false
+          }
+        ],
+        "application_status": [
+          {
+            "quote": "报名截止时间：2025年10月8日前",
+            "location": "通知UTM项目段报名截止；按2026-12-05判断",
+            "source_url": "https://stm.sysu.edu.cn/node/4635",
+            "notice_version": "旅游学院通知；发布日期2025-09-26",
+            "is_missing": false,
+            "missing_reason": null,
+            "conflict_flag": false
+          }
+        ],
+        "language_deadline": [
+          {
+            "quote": null,
+            "location": "通知（二）澳门旅游大学项目段；未见语言成绩单独截止日",
+            "source_url": "https://stm.sysu.edu.cn/node/4635",
+            "notice_version": "旅游学院通知；发布日期2025-09-26",
+            "is_missing": true,
+            "missing_reason": "原文未提及语言成绩单独截止日期",
+            "conflict_flag": false
+          }
+        ],
+        "required_documents": [
+          {
+            "quote": "申请表（附件1）、成绩单（中英双语版），连同个人简历、英语水平公开考试成绩证明以及居民身份证扫描件",
+            "location": "通知UTM项目段报名材料",
+            "source_url": "https://stm.sysu.edu.cn/node/4635",
+            "notice_version": "旅游学院通知；发布日期2025-09-26",
+            "is_missing": false,
+            "missing_reason": null,
+            "conflict_flag": false
+          }
+        ],
+        "allow_late_language": [
+          {
+            "quote": null,
+            "location": "通知（二）澳门旅游大学项目段；未见补交语言成绩条款",
+            "source_url": "https://stm.sysu.edu.cn/node/4635",
+            "notice_version": "旅游学院通知；发布日期2025-09-26",
+            "is_missing": true,
+            "missing_reason": "原文未提及是否允许补交语言成绩",
+            "conflict_flag": false
+          }
+        ],
+        "exchange_period": [
+          {
+            "quote": "学习时间：2026年1月7日-2026年6月3日",
+            "location": "通知UTM项目段学习时间",
+            "source_url": "https://stm.sysu.edu.cn/node/4635",
+            "notice_version": "旅游学院通知；发布日期2025-09-26",
+            "is_missing": false,
+            "missing_reason": null,
+            "conflict_flag": false
+          }
+        ],
+        "is_historical_batch": [
+          {
+            "quote": "学习时间：2026年1月7日-2026年6月3日",
+            "location": "交换期于2026年6月3日结束，至当前日期已结束。",
+            "source_url": "https://stm.sysu.edu.cn/node/4635",
+            "notice_version": "旅游学院通知；发布日期2025-09-26；按2026-12-05判断",
+            "is_missing": false,
+            "missing_reason": null,
+            "conflict_flag": false
+          }
+        ],
+        "conflict_note": [
+          {
+            "quote": "Applicable only for students from institutions in which English is not the medium of instruction:",
+            "location": "UTM 2025-2026 Info sheet to Partner Institutions，PDF第2页 English Proficiency Requirement",
+            "source_url": "https://stm.sysu.edu.cn/sites/default/files/2025-09/%E6%97%85%E6%B8%B8%E5%AD%A6%E9%99%A22026%E6%98%A5%E5%AD%A3%E5%AD%A6%E6%9C%9F%E4%BA%A4%E6%8D%A2%E9%A1%B9%E7%9B%AE%E8%B5%84%E6%96%99.rar",
+            "notice_version": "接收校补充资料；UTM 2025/2026 Partner Information Sheet；PDF第2页",
+            "is_missing": false,
+            "missing_reason": null,
+            "conflict_flag": false
+          },
+          {
+            "quote": "- IELTS: 6.0 overall",
+            "location": "UTM 2025-2026 Info sheet to Partner Institutions，PDF第2页 English Proficiency Requirement",
+            "source_url": "https://stm.sysu.edu.cn/sites/default/files/2025-09/%E6%97%85%E6%B8%B8%E5%AD%A6%E9%99%A22026%E6%98%A5%E5%AD%A3%E5%AD%A6%E6%9C%9F%E4%BA%A4%E6%8D%A2%E9%A1%B9%E7%9B%AE%E8%B5%84%E6%96%99.rar",
+            "notice_version": "接收校补充资料；UTM 2025/2026 Partner Information Sheet；PDF第2页",
+            "is_missing": false,
+            "missing_reason": null,
+            "conflict_flag": false
+          },
+          {
+            "quote": "- TOEFL: IBT: 80 / CBT: 213 / PBT: 550",
+            "location": "UTM 2025-2026 Info sheet to Partner Institutions，PDF第2页 English Proficiency Requirement",
+            "source_url": "https://stm.sysu.edu.cn/sites/default/files/2025-09/%E6%97%85%E6%B8%B8%E5%AD%A6%E9%99%A22026%E6%98%A5%E5%AD%A3%E5%AD%A6%E6%9C%9F%E4%BA%A4%E6%8D%A2%E9%A1%B9%E7%9B%AE%E8%B5%84%E6%96%99.rar",
+            "notice_version": "接收校补充资料；UTM 2025/2026 Partner Information Sheet；PDF第2页",
+            "is_missing": false,
+            "missing_reason": null,
+            "conflict_flag": false
+          },
+          {
+            "quote": "- CET4: 530",
+            "location": "UTM 2025-2026 Info sheet to Partner Institutions，PDF第2页 English Proficiency Requirement",
+            "source_url": "https://stm.sysu.edu.cn/sites/default/files/2025-09/%E6%97%85%E6%B8%B8%E5%AD%A6%E9%99%A22026%E6%98%A5%E5%AD%A3%E5%AD%A6%E6%9C%9F%E4%BA%A4%E6%8D%A2%E9%A1%B9%E7%9B%AE%E8%B5%84%E6%96%99.rar",
+            "notice_version": "接收校补充资料；UTM 2025/2026 Partner Information Sheet；PDF第2页",
+            "is_missing": false,
+            "missing_reason": null,
+            "conflict_flag": false
+          },
+          {
+            "quote": "- CET6: 430",
+            "location": "UTM 2025-2026 Info sheet to Partner Institutions，PDF第2页 English Proficiency Requirement",
+            "source_url": "https://stm.sysu.edu.cn/sites/default/files/2025-09/%E6%97%85%E6%B8%B8%E5%AD%A6%E9%99%A22026%E6%98%A5%E5%AD%A3%E5%AD%A6%E6%9C%9F%E4%BA%A4%E6%8D%A2%E9%A1%B9%E7%9B%AE%E8%B5%84%E6%96%99.rar",
+            "notice_version": "接收校补充资料；UTM 2025/2026 Partner Information Sheet；PDF第2页",
+            "is_missing": false,
+            "missing_reason": null,
+            "conflict_flag": false
+          },
+          {
+            "quote": "- TOEIC: 750",
+            "location": "UTM 2025-2026 Info sheet to Partner Institutions，PDF第2页 English Proficiency Requirement",
+            "source_url": "https://stm.sysu.edu.cn/sites/default/files/2025-09/%E6%97%85%E6%B8%B8%E5%AD%A6%E9%99%A22026%E6%98%A5%E5%AD%A3%E5%AD%A6%E6%9C%9F%E4%BA%A4%E6%8D%A2%E9%A1%B9%E7%9B%AE%E8%B5%84%E6%96%99.rar",
+            "notice_version": "接收校补充资料；UTM 2025/2026 Partner Information Sheet；PDF第2页",
+            "is_missing": false,
+            "missing_reason": null,
+            "conflict_flag": false
+          }
+        ]
+      },
+      "missing_reasons": {
+        "gpa_requirement": "原文未提及GPA门槛",
+        "language_deadline": "原文未提及语言成绩单独截止日期",
+        "allow_late_language": "原文未提及是否允许补交语言成绩"
+      },
+      "verification_status": "AI待复核",
+      "verified_at": null,
+      "is_demo_fixture": false,
+      "is_session_only": false
+    },
+    "gold_eligibility_status": null,
+    "notes": "源HTML：data/raw/2025-09-26_tourism_2026_spring_exchange_notice.html（拆分澳门旅游大学）；含6种外语OR替代分数表（CET-4/CET-6/IELTS/TOEFL iBT/CBT/PBT）与精确起止年月。"
+  },
+  {
+    "case_id": "REAL-TOURISM-2026S-RIKKYO",
+    "title": "旅游学院·日本立教大学 2026春（多校拆分/无GPA与无语言门槛/历史批次）",
+    "source_file": null,
+    "raw_text": "旅游学院关于选派本科生及研究生于2026年春季学期赴境外高校交流学习的通知\n发布日期：2025-09-26\n根据中山大学与境外高校签署的学生交换项目协议，拟选派我校本科生于2026年春季学期赴境外高校交流学习，现将有关事项公布如下：\n（三）日本立教大学Rikkyo University（学校官网：https://tourism.rikkyo.ac.jp/)\n报名截止时间：2025年10月10日前，更多信息请下载阅读文末附件\n立教大学（Rikkyo University），是日本一所著名的私立大学，创立于1922年。校区分别位于东京都丰岛区和埼玉县新座市。是日本排名前十的私立名校，也是东京都内五大名门学府\"MARCH\"(M明治大学、A青山学院大学、R立教大学、C中央大学和H法政大学)成员之一。2014年被日本文部科学省选定为37所超级国际化大学计划成员大学之一。\n立教大学坐拥文、法、经、理、社会，心理等二十七系、十大学部、十五个研究生院。作为日本首个开设观光学部和研究科的大学，在该领域有着丰富的教育和研究成果。\n学习时间：2026年3月—2026年7月\n人数：本科生2人、研究生2人\n费用：交换生需在中山大学进行学籍注册及向中山大学缴纳学费及相关费用，无须缴交接收学校的学费。交换生应自行负担以下费用：食宿费、旅费、医疗费、保险费、书籍费、交通费、证件费、签证（注）费及其他个人支出。交换生必须购买接收大学规定的相关强制保险。保险费由学生自行承担。\n选派年级：旅游学院全日制本科生及研究生（在开始交换前，在中大至少已完成两个学期的学习）\n报名材料：截止日期前，符合条件的学生填写申请表（附件1）、入学至今成绩单（中英双语版）、个人简历（中文及英文）、个人证件照一张，发送至文末的联系邮箱。邮件命名为“学号+姓名+立教 2026春季”。提交报名后请等待学院后续选拔通知，通过选拔者方可登录立教系统完成申请。\n※注意事项※\n申请人提交报名前，已确认充分了解并认可遵循以下事项：\n下载并仔细阅读本通知中的附件资料；\n提交报名时已征得家长的支持与同意；\n主动通过了解拟赴高校的师资配备、学分制度、课程内容等细节内容，知悉并接受外出交换可能导致学习期限延长的风险；\n主动向外事机构了解目的地国家的签证政策并按照其要求准备相关材料；\n仔细阅读《中山大学本科生交流交换、联合培养管理细则》《中山大学本科生学籍管理规定》《研究生出国（申报）及回国登记流程》《旅游学院学生因公临时出国（境）申报流程及外事纪律介绍》等相关管理办法及规定，严格按相关要求执行（获取渠道可参考文末）；\n出国期间仍需缴纳中山大学学费。学生赴外期间，中山大学仍需负责对其学籍管理、成绩转换与管理等工作；\n在外期间须遵守对方院校的规章制度，并时常向中大辅导员及导师汇报情况，日常与家长保持联系。\n*相关管理办法及规定获取渠道：\n中山大学教务部：https://jwb.sysu.edu.cn/sysurules/xj\n中山大学研究生院：https://graduate.sysu.edu.cn/guide\n中山大学旅游学院：https://stm.sysu.edu.cn/article/2533\n中山大学国际交流与合作处：https://eao.sysu.edu.cn/cgj/index.htm\n联系人：杨凌姗老师（可企业微信联系）\n联系邮箱：yanglsh25@mail.sysu.edu.cn\n联系电话：0756-3668279",
+    "source_url": "https://stm.sysu.edu.cn/node/4635",
+    "notice_version": "旅游学院通知（2025-09-26）",
+    "expect_valid_notice": true,
+    "gold_project": {
+      "project_id": "SYSU-TOURISM-2026S-RIKKYO",
+      "university": "立教大学",
+      "project_name": "立教大学交换项目",
+      "country_region": "日本",
+      "project_type": "院级",
+      "academic_term": "2026春",
+      "eligible_students": {
+        "all_colleges": false,
+        "colleges": [
+          "旅游学院"
+        ],
+        "majors": [],
+        "grades": [],
+        "raw_text": "旅游学院全日制本科生及研究生（在开始交换前，在中大至少已完成两个学期的学习）"
+      },
+      "gpa_requirement": null,
+      "language_requirements": null,
+      "application_deadline": "2025-10-10",
+      "language_deadline": null,
+      "required_documents": [
+        "申请表（附件1）",
+        "入学至今成绩单（中英双语版）",
+        "个人简历（中文及英文）",
+        "个人证件照一张"
+      ],
+      "source_url": "https://stm.sysu.edu.cn/node/4635",
+      "application_status": "截止",
+      "allow_late_language": "未知",
+      "exchange_period": {
+        "start_ym": "2026-03",
+        "end_ym": "2026-07",
+        "raw_text": "2026年3月—2026年7月"
+      },
+      "is_historical_batch": "是",
+      "conflict_note": "接收校2026 Spring Guidelines（官方RAR内PDF第5页）列英语/日语标准化考试证明为有则提交，课程章节另提示个别课程可能有语言要求；非中大选派门槛。接收校提名2025-09-01至10-31、申请2025-10-01至11-15（PDF第1页），与院内截止2025-10-10属不同流程，不标冲突。",
+      "evidence": {
+        "university": [
+          {
+            "quote": "日本立教大学Rikkyo University",
+            "location": "通知（三）立教大学项目段",
+            "source_url": "https://stm.sysu.edu.cn/node/4635",
+            "notice_version": "旅游学院通知；发布日期2025-09-26",
+            "is_missing": false,
+            "missing_reason": null,
+            "conflict_flag": false
+          }
+        ],
+        "country_region": [
+          {
+            "quote": "日本立教大学Rikkyo University",
+            "location": "通知（三）立教大学项目段",
+            "source_url": "https://stm.sysu.edu.cn/node/4635",
+            "notice_version": "旅游学院通知；发布日期2025-09-26",
+            "is_missing": false,
+            "missing_reason": null,
+            "conflict_flag": false
+          }
+        ],
+        "project_type": [
+          {
+            "quote": "旅游学院全日制本科生及研究生（在开始交换前，在中大至少已完成两个学期的学习）",
+            "location": "通知立教项目段选派年级；依据已确认口径映射为院级，通知未直接标注级别",
+            "source_url": "https://stm.sysu.edu.cn/node/4635",
+            "notice_version": "旅游学院通知；发布日期2025-09-26；分类映射",
+            "is_missing": false,
+            "missing_reason": null,
+            "conflict_flag": false
+          }
+        ],
+        "academic_term": [
+          {
+            "quote": "拟选派我校本科生于2026年春季学期赴境外高校交流学习",
+            "location": "通知导语/标题的学期表述",
+            "source_url": "https://stm.sysu.edu.cn/node/4635",
+            "notice_version": "旅游学院通知；发布日期2025-09-26",
+            "is_missing": false,
+            "missing_reason": null,
+            "conflict_flag": false
+          }
+        ],
+        "eligible_students": [
+          {
+            "quote": "旅游学院全日制本科生及研究生（在开始交换前，在中大至少已完成两个学期的学习）",
+            "location": "通知立教项目段选派年级",
+            "source_url": "https://stm.sysu.edu.cn/node/4635",
+            "notice_version": "旅游学院通知；发布日期2025-09-26",
+            "is_missing": false,
+            "missing_reason": null,
+            "conflict_flag": false
+          }
+        ],
+        "gpa_requirement": [
+          {
+            "quote": null,
+            "location": "通知（三）立教大学项目段；未见GPA门槛",
+            "source_url": "https://stm.sysu.edu.cn/node/4635",
+            "notice_version": "旅游学院通知；发布日期2025-09-26",
+            "is_missing": true,
+            "missing_reason": "原文未提及GPA门槛",
+            "conflict_flag": false
+          }
+        ],
+        "language_requirements": [
+          {
+            "quote": null,
+            "location": "通知立教项目段未见院内语言要求",
+            "source_url": "https://stm.sysu.edu.cn/node/4635",
+            "notice_version": "旅游学院通知；发布日期2025-09-26",
+            "is_missing": true,
+            "missing_reason": "中大通知未提及立教院内语言门槛",
+            "conflict_flag": false
+          }
+        ],
+        "application_deadline": [
+          {
+            "quote": "报名截止时间：2025年10月10日前",
+            "location": "通知立教项目段报名截止；中大院内报名截止",
+            "source_url": "https://stm.sysu.edu.cn/node/4635",
+            "notice_version": "旅游学院通知；发布日期2025-09-26；中大院内",
+            "is_missing": false,
+            "missing_reason": null,
+            "conflict_flag": false
+          }
+        ],
+        "application_status": [
+          {
+            "quote": "报名截止时间：2025年10月10日前",
+            "location": "通知立教项目段报名截止；按2026-12-05判断",
+            "source_url": "https://stm.sysu.edu.cn/node/4635",
+            "notice_version": "旅游学院通知；发布日期2025-09-26",
+            "is_missing": false,
+            "missing_reason": null,
+            "conflict_flag": false
+          }
+        ],
+        "language_deadline": [
+          {
+            "quote": null,
+            "location": "通知（三）立教大学项目段；未见语言成绩单独截止日",
+            "source_url": "https://stm.sysu.edu.cn/node/4635",
+            "notice_version": "旅游学院通知；发布日期2025-09-26",
+            "is_missing": true,
+            "missing_reason": "原文未提及语言成绩单独截止日期",
+            "conflict_flag": false
+          }
+        ],
+        "required_documents": [
+          {
+            "quote": "申请表（附件1）、入学至今成绩单（中英双语版）、个人简历（中文及英文）、个人证件照一张",
+            "location": "通知立教项目段报名材料",
+            "source_url": "https://stm.sysu.edu.cn/node/4635",
+            "notice_version": "旅游学院通知；发布日期2025-09-26",
+            "is_missing": false,
+            "missing_reason": null,
+            "conflict_flag": false
+          }
+        ],
+        "allow_late_language": [
+          {
+            "quote": null,
+            "location": "通知（三）立教大学项目段；未见补交语言成绩条款",
+            "source_url": "https://stm.sysu.edu.cn/node/4635",
+            "notice_version": "旅游学院通知；发布日期2025-09-26",
+            "is_missing": true,
+            "missing_reason": "原文未提及是否允许补交语言成绩",
+            "conflict_flag": false
+          }
+        ],
+        "exchange_period": [
+          {
+            "quote": "学习时间：2026年3月—2026年7月",
+            "location": "通知立教项目段学习时间",
+            "source_url": "https://stm.sysu.edu.cn/node/4635",
+            "notice_version": "旅游学院通知；发布日期2025-09-26",
+            "is_missing": false,
+            "missing_reason": null,
+            "conflict_flag": false
+          }
+        ],
+        "is_historical_batch": [
+          {
+            "quote": "学习时间：2026年3月—2026年7月",
+            "location": "交换期于2026年7月结束，至当前日期已结束。",
+            "source_url": "https://stm.sysu.edu.cn/node/4635",
+            "notice_version": "旅游学院通知；发布日期2025-09-26；按2026-12-05判断",
+            "is_missing": false,
+            "missing_reason": null,
+            "conflict_flag": false
+          }
+        ],
+        "conflict_note": [
+          {
+            "quote": "Nomination September 1 to October 31, 2025; Application October 1 to November 15, 2025",
+            "location": "Rikkyo University Spring 2026 Application Guidelines，PDF第1页“Application & Admission Schedule”",
+            "source_url": "https://stm.sysu.edu.cn/sites/default/files/2025-09/%E6%97%85%E6%B8%B8%E5%AD%A6%E9%99%A22026%E6%98%A5%E5%AD%A3%E5%AD%A6%E6%9C%9F%E4%BA%A4%E6%8D%A2%E9%A1%B9%E7%9B%AE%E8%B5%84%E6%96%99.rar",
+            "notice_version": "接收校补充资料；Rikkyo Spring 2026 Application Guidelines；PDF第1页",
+            "is_missing": false,
+            "missing_reason": null,
+            "conflict_flag": false
+          }
+        ]
+      },
+      "missing_reasons": {
+        "gpa_requirement": "原文未提及GPA门槛",
+        "language_requirements": "中大通知未提及院内语言门槛；接收校附件只把标准化英语/日语证明列为如有则提交，未列统一最低要求。",
+        "language_deadline": "原文未提及语言成绩单独截止日期",
+        "allow_late_language": "原文未提及是否允许补交语言成绩"
+      },
+      "verification_status": "AI待复核",
+      "verified_at": null,
+      "is_demo_fixture": false,
+      "is_session_only": false
+    },
+    "gold_eligibility_status": null,
+    "notes": "源HTML：data/raw/2025-09-26_tourism_2026_spring_exchange_notice.html（拆分日本立教大学）；验证无GPA/无语言门槛时显式置null并标注缺失。"
+  },
+  {
+    "case_id": "REAL-TOURISM-2026F-RIKKYO",
+    "title": "旅游学院·日本立教大学 2026秋（完整单校通知/限三专业/定性GPA与语言）",
+    "source_file": null,
+    "raw_text": "旅游学院关于选派本科生及研究生于2026年秋季学期赴日本立教大学交流学习的通知\n发布人：杨凌姗\n发布日期：2026-02-02\n根据我校与日本立教大学合作协议，拟选派我院本科生于2026年秋季学期赴日本立教大学交流学习，现将有关事项公布如下：\n一、项目信息\n（一）学校名称：日本立教大学Rikkyo University（https://english.rikkyo.ac.jp）\n（二）学习时间：2026年8月—2027年1月\n（三）人数：本科生及研究生各2人\n（四）费用：交换生需在中山大学进行学籍注册及向中山大学缴纳学费及相关费用，无须缴交接收学校的学费。交换生应自行负担以下费用：食宿费、旅费、医疗费、保险费、书籍费、交通费、证件费、签证（注）费及其他个人支出。交换生必须购买接收大学规定的相关强制保险。 保险费由学生自行承担。\n二、选派对象及报名条件\n（一）选派对象：旅游学院全日制本科生（在开始交换前，在中大至少已完成两个学期的学习）；选派专业：旅游管理、酒店管理、会展经济与管理。\n（二）政治思想表现好，有正确的世界观、人生观和价值观；品德优良，遵纪守法，无违规违纪记录。\n（三）学习成绩优良，重考或重修后无不及格成绩，具有较强的学习能力、实践能力和创新能力。\n（四）身心健康，能够圆满完成派出学习期间的学习任务。\n（五）派出境外高校学习的学生，须具有较好的英语或日语听说读写能力。\n（六）对于录取后无客观原因而放弃名额者，一年内不再受理其相关申请。\n三、选派程序和时间安排\n（一）学生报名。2026年2月8日前，符合条件的学生填写申请表（附件1）、成绩单（中英双语版），连同个人简历、英语水平公开考试成绩证明，发送至yanglsh25@mail.sysu.edu.cn。邮件命名为“学号+姓名+立教 2026秋季”。\n（二）遴选公示。2026年2月15日前，按《中山大学本科生交流交换、联合培养管理细则》（教务部主页-规章制度可查询）规定组织遴选、公示结果、报合作高校。最终录取结果，以接收学校通知为准。\n（三）行前教育。拟派出学生应参加所在院系组织的行前教育，并按要求办理相关手续。\n联系人：杨老师\n联系电话：0756-3668279\n附件： 中山大学赴境外高校交换生申请表\n旅游学院\n2026年2月2日",
+    "source_url": "https://stm.sysu.edu.cn/article/4683",
+    "notice_version": "旅游学院通知（2026-02-02）",
+    "expect_valid_notice": true,
+    "gold_project": {
+      "project_id": "SYSU-TOURISM-2026F-RIKKYO",
+      "university": "立教大学",
+      "project_name": "立教大学交换项目",
+      "country_region": "日本",
+      "project_type": "院级",
+      "academic_term": "2026秋",
+      "eligible_students": {
+        "all_colleges": false,
+        "colleges": [
+          "旅游学院"
+        ],
+        "majors": [
+          "旅游管理",
+          "酒店管理",
+          "会展经济与管理"
+        ],
+        "grades": [],
+        "raw_text": "旅游学院全日制本科生（在开始交换前，在中大至少已完成两个学期的学习）"
+      },
+      "gpa_requirement": {
+        "min_gpa": null,
+        "scale": null,
+        "scale_label": null,
+        "raw_text": "学习成绩优良，重考或重修后无不及格成绩，具有较强的学习能力、实践能力和创新能力。"
+      },
+      "language_requirements": null,
+      "application_deadline": "2026-02-08",
+      "language_deadline": null,
+      "required_documents": [
+        "申请表（附件1）",
+        "成绩单（中英双语版）",
+        "个人简历",
+        "英语水平公开考试成绩证明"
+      ],
+      "source_url": "https://stm.sysu.edu.cn/article/4683",
+      "application_status": "截止",
+      "allow_late_language": "未知",
+      "exchange_period": {
+        "start_ym": "2026-08",
+        "end_ym": "2027-01",
+        "raw_text": "2026年8月—2027年1月"
+      },
+      "is_historical_batch": "否",
+      "conflict_note": "没有找到立教接收校2026秋项目条件附件；通知RAR仅含中大申请表。中大通知要求较好的英语或日语听说读写能力，无数值门槛，报名材料另要求英语公开考试成绩证明。",
+      "evidence": {
+        "university": [
+          {
+            "quote": "根据我校与日本立教大学合作协议，拟选派我院本科生于2026年秋季学期赴日本立教大学交流学习",
+            "location": "通知导语",
+            "source_url": "https://stm.sysu.edu.cn/article/4683",
+            "notice_version": "旅游学院通知；发布日期2026-02-02",
+            "is_missing": false,
+            "missing_reason": null,
+            "conflict_flag": false
+          }
+        ],
+        "country_region": [
+          {
+            "quote": "根据我校与日本立教大学合作协议，拟选派我院本科生于2026年秋季学期赴日本立教大学交流学习",
+            "location": "通知导语",
+            "source_url": "https://stm.sysu.edu.cn/article/4683",
+            "notice_version": "旅游学院通知；发布日期2026-02-02",
+            "is_missing": false,
+            "missing_reason": null,
+            "conflict_flag": false
+          }
+        ],
+        "project_type": [
+          {
+            "quote": "旅游学院全日制本科生（在开始交换前，在中大至少已完成两个学期的学习）",
+            "location": "通知“二、选派对象及报名条件”第（一）项；依据已确认口径映射为院级，通知未直接标注级别",
+            "source_url": "https://stm.sysu.edu.cn/article/4683",
+            "notice_version": "旅游学院通知；发布日期2026-02-02；分类映射",
+            "is_missing": false,
+            "missing_reason": null,
+            "conflict_flag": false
+          }
+        ],
+        "academic_term": [
+          {
+            "quote": "根据我校与日本立教大学合作协议，拟选派我院本科生于2026年秋季学期赴日本立教大学交流学习",
+            "location": "通知导语/标题的学期表述",
+            "source_url": "https://stm.sysu.edu.cn/article/4683",
+            "notice_version": "旅游学院通知；发布日期2026-02-02",
+            "is_missing": false,
+            "missing_reason": null,
+            "conflict_flag": false
+          }
+        ],
+        "eligible_students": [
+          {
+            "quote": "旅游学院全日制本科生（在开始交换前，在中大至少已完成两个学期的学习）",
+            "location": "通知“二、选派对象及报名条件”第（一）项",
+            "source_url": "https://stm.sysu.edu.cn/article/4683",
+            "notice_version": "旅游学院通知；发布日期2026-02-02",
+            "is_missing": false,
+            "missing_reason": null,
+            "conflict_flag": false
+          },
+          {
+            "quote": "选派专业：旅游管理、酒店管理、会展经济与管理。",
+            "location": "通知“二、选派对象及报名条件”第（一）项选派专业",
+            "source_url": "https://stm.sysu.edu.cn/article/4683",
+            "notice_version": "旅游学院通知；发布日期2026-02-02",
+            "is_missing": false,
+            "missing_reason": null,
+            "conflict_flag": false
+          }
+        ],
+        "gpa_requirement": [
+          {
+            "quote": "学习成绩优良，重考或重修后无不及格成绩，具有较强的学习能力、实践能力和创新能力。",
+            "location": "通知“二、选派对象及报名条件”第（三）项",
+            "source_url": "https://stm.sysu.edu.cn/article/4683",
+            "notice_version": "旅游学院通知；发布日期2026-02-02",
+            "is_missing": false,
+            "missing_reason": null,
+            "conflict_flag": false
+          },
+          {
+            "quote": null,
+            "location": "同一条件段未列GPA数值或分制",
+            "source_url": "https://stm.sysu.edu.cn/article/4683",
+            "notice_version": "旅游学院通知；发布日期2026-02-02",
+            "is_missing": true,
+            "missing_reason": "原文未提及GPA数值门槛",
+            "conflict_flag": false
+          }
+        ],
+        "language_requirements": [
+          {
+            "quote": "派出境外高校学习的学生，须具有较好的英语或日语听说读写能力。",
+            "location": "通知“二、选派对象及报名条件”第（五）项",
+            "source_url": "https://stm.sysu.edu.cn/article/4683",
+            "notice_version": "旅游学院通知；发布日期2026-02-02",
+            "is_missing": false,
+            "missing_reason": null,
+            "conflict_flag": false
+          },
+          {
+            "quote": null,
+            "location": "同一条仅定性描述；无考试类型或最低分",
+            "source_url": "https://stm.sysu.edu.cn/article/4683",
+            "notice_version": "旅游学院通知；发布日期2026-02-02",
+            "is_missing": true,
+            "missing_reason": "原文未提及具体语言考试或最低分",
+            "conflict_flag": false
+          }
+        ],
+        "application_deadline": [
+          {
+            "quote": "2026年2月8日前",
+            "location": "通知“三、选派程序和时间安排”第（一）项学生报名；中大院内报名截止",
+            "source_url": "https://stm.sysu.edu.cn/article/4683",
+            "notice_version": "旅游学院通知；发布日期2026-02-02；中大院内",
+            "is_missing": false,
+            "missing_reason": null,
+            "conflict_flag": false
+          }
+        ],
+        "application_status": [
+          {
+            "quote": "2026年2月8日前",
+            "location": "通知“三、选派程序和时间安排”第（一）项学生报名；按2026-12-05判断",
+            "source_url": "https://stm.sysu.edu.cn/article/4683",
+            "notice_version": "旅游学院通知；发布日期2026-02-02",
+            "is_missing": false,
+            "missing_reason": null,
+            "conflict_flag": false
+          }
+        ],
+        "language_deadline": [
+          {
+            "quote": null,
+            "location": "通知导语；未见语言成绩单独截止日",
+            "source_url": "https://stm.sysu.edu.cn/article/4683",
+            "notice_version": "旅游学院通知；发布日期2026-02-02",
+            "is_missing": true,
+            "missing_reason": "原文未提及语言成绩单独截止日期",
+            "conflict_flag": false
+          }
+        ],
+        "required_documents": [
+          {
+            "quote": "填写申请表（附件1）、成绩单（中英双语版），连同个人简历、英语水平公开考试成绩证明",
+            "location": "通知“三、选派程序和时间安排”第（一）项学生报名",
+            "source_url": "https://stm.sysu.edu.cn/article/4683",
+            "notice_version": "旅游学院通知；发布日期2026-02-02",
+            "is_missing": false,
+            "missing_reason": null,
+            "conflict_flag": false
+          }
+        ],
+        "allow_late_language": [
+          {
+            "quote": null,
+            "location": "通知导语；未见补交语言成绩条款",
+            "source_url": "https://stm.sysu.edu.cn/article/4683",
+            "notice_version": "旅游学院通知；发布日期2026-02-02",
+            "is_missing": true,
+            "missing_reason": "原文未提及是否允许补交语言成绩",
+            "conflict_flag": false
+          }
+        ],
+        "exchange_period": [
+          {
+            "quote": "学习时间：2026年8月—2027年1月",
+            "location": "通知“二、项目信息”（二）学习时间",
+            "source_url": "https://stm.sysu.edu.cn/article/4683",
+            "notice_version": "旅游学院通知；发布日期2026-02-02",
+            "is_missing": false,
+            "missing_reason": null,
+            "conflict_flag": false
+          }
+        ],
+        "is_historical_batch": [
+          {
+            "quote": "学习时间：2026年8月—2027年1月",
+            "location": "交换期至2027年1月，当前日期2026-12-05时尚未结束；报名截止不等于批次结束。",
+            "source_url": "https://stm.sysu.edu.cn/article/4683",
+            "notice_version": "旅游学院通知；发布日期2026-02-02；按2026-12-05判断",
+            "is_missing": false,
+            "missing_reason": null,
+            "conflict_flag": false
+          }
+        ]
+      },
+      "missing_reasons": {
+        "gpa_requirement": "通知有学习成绩定性要求，但未提及GPA数值门槛。",
+        "language_requirements": "通知仅有英语或日语听说读写能力定性要求，未提供考试类型或最低分。",
+        "language_deadline": "原文未提及语言成绩单独截止日期",
+        "allow_late_language": "原文未提及是否允许补交语言成绩"
+      },
+      "verification_status": "AI待复核",
+      "verified_at": null,
+      "is_demo_fixture": false,
+      "is_session_only": false
+    },
+    "gold_eligibility_status": null,
+    "notes": "源HTML：data/raw/2026-02-02_tourism_2026_fall_rikkyo_notice.html（完整单校正文）；复核原件后 gold_project 补正了原文明确列出的3个选派专业，并将仅有定性描述的语言条件置为 null。"
+  },
+  {
+    "case_id": "REAL-TOURISM-2026F-UTM",
+    "title": "旅游学院·澳门旅游大学 2026秋（完整单校通知/7语种OR表/双学期辨识）",
+    "source_file": null,
+    "raw_text": "旅游学院关于选派本科生及研究生于2026年秋季学期赴澳门旅游大学交流学习的通知\n发布人：杨凌姗\n发布日期：2026-03-20\n报名截止时间：2026年4月10日前，请务必下载并详细阅读文末附件\n根据我校与澳门旅游大学合作协议，拟选派我校学生于2026年秋季学期赴澳门旅游大学交流学习，现将有关事项公布如下：\n一、项目信息\n（一）学校名称：澳门旅游大学Macao University of Tourism（https://www.utm.edu.mo/）\n（二）学习时间：2026/2027学年\n第一学期：2026年8月18日至2027年1月6日\n第二学期：2027年1月13日至2027年6月2日\n（三）人数：每学期2人\n（四）费用：交换生须在中山大学进行学籍注册及向中山大学缴纳学费及相关费用，无需缴交澳门旅游大学的学费。交换生应自行负担其在澳门旅游大学期间的食宿费、旅费、书籍费、交通费、证件费、签证（注）费、及其他个人支出。\n学生需根据所在国/地区法律或接收学校的规定，购买相关的强制保险，保险费由学生自行承担。赴澳门旅游大学的交换生必须购买意外及医疗保险。\n二、选派对象及报名条件\n（一）选派年级：旅游学院全日制本科生、全日制研究生（在开始交换前，在中大至少已完成两个学期的学习）；\n选派专业：旅游管理、酒店管理、会展经济与管理。\n（二）政治思想表现好，有正确的世界观、人生观和价值观；品德优良，遵纪守法，无违规违纪记录。\n（三）学习成绩优良，重考或重修后无不及格成绩，具有较强的学习能力、实践能力和创新能力。\n（四）身心健康，能够圆满完成派出学习期间的学习任务。\n（五）派出境外高校学习的学生，须具有较好的英语听说读写能力。符合合作项目的英语语言要求如下：\nPublic assessment 公开考试 | Minimum requirement 最低要求分数\nCET4 | 530\nCET6 | 430\nIELTS | 6.0overall\nTOEFL | IBT: 80 CBT: 213 PBT: 550\nTOEIC | 750\n（六）对于录取后无客观原因而放弃名额者，一年内不再受理其相关申请。\n三、选派程序和时间安排\n（一）学生报名。2026年4月10日前，符合条件的学生填写申请表（附件1），连同个人简历、在校期间成绩单、英语水平公开考试成绩证明以及身份证扫描件,发送至 yanglsh25@mail.sysu.edu.cn。邮件命名为“学号+姓名+UTM 2026年秋季”。\n（二）遴选公示。4月15日前，按《中山大学本科生交流交换、联合培养管理细则》（教务部主页-规章制度可查询）规定组织遴选、公示结果、报合作高校。最终录取结果，以接收学校通知为准。\n（三）行前教育。拟派出学生应参加所在院系组织的行前教育，并按要求办理相关手续。\n联系人：杨老师\n联系电话：0756-3668279\n附件：1. 中山大学赴境外高校交换生申请表\n2. 澳门旅游大学交流项目介绍",
+    "source_url": "https://stm.sysu.edu.cn/article/4955",
+    "notice_version": "旅游学院通知（2026-03-20）",
+    "expect_valid_notice": true,
+    "gold_project": {
+      "project_id": "SYSU-TOURISM-2026F-UTM",
+      "university": "澳门旅游大学",
+      "project_name": "澳门旅游大学交换项目",
+      "country_region": "澳门",
+      "project_type": "院级",
+      "academic_term": "2026秋",
+      "eligible_students": {
+        "all_colleges": false,
+        "colleges": [
+          "旅游学院"
+        ],
+        "majors": [
+          "旅游管理",
+          "酒店管理",
+          "会展经济与管理"
+        ],
+        "grades": [],
+        "raw_text": "旅游学院全日制本科生、全日制研究生（在开始交换前，在中大至少已完成两个学期的学习）"
+      },
+      "gpa_requirement": {
+        "min_gpa": null,
+        "scale": null,
+        "scale_label": null,
+        "raw_text": "学习成绩优良，重考或重修后无不及格成绩，具有较强的学习能力、实践能力和创新能力。"
+      },
+      "language_requirements": [
+        {
+          "test_type": "CET-4",
+          "min_total": 530,
+          "min_subscores": {},
+          "raw_text": "CET4 530"
+        },
+        {
+          "test_type": "CET-6",
+          "min_total": 430,
+          "min_subscores": {},
+          "raw_text": "CET6 430"
+        },
+        {
+          "test_type": "IELTS",
+          "min_total": 6.0,
+          "min_subscores": {},
+          "raw_text": "IELTS 6.0 overall"
+        },
+        {
+          "test_type": "TOEFL iBT",
+          "min_total": 80,
+          "min_subscores": {},
+          "raw_text": "TOEFL IBT: 80"
+        },
+        {
+          "test_type": "TOEFL CBT",
+          "min_total": 213,
+          "min_subscores": {},
+          "raw_text": "TOEFL CBT: 213"
+        },
+        {
+          "test_type": "TOEFL PBT",
+          "min_total": 550,
+          "min_subscores": {},
+          "raw_text": "TOEFL PBT: 550"
+        },
+        {
+          "test_type": "TOEIC",
+          "min_total": 750,
+          "min_subscores": {},
+          "raw_text": "TOEIC 750"
+        }
+      ],
+      "application_deadline": "2026-04-10",
+      "language_deadline": null,
+      "required_documents": [
+        "申请表（附件1）",
+        "个人简历",
+        "在校期间成绩单",
+        "英语水平公开考试成绩证明",
+        "身份证扫描件"
+      ],
+      "source_url": "https://stm.sysu.edu.cn/article/4955",
+      "application_status": "截止",
+      "allow_late_language": "未知",
+      "exchange_period": {
+        "start_ym": "2026-08",
+        "end_ym": "2027-01",
+        "raw_text": "2026/2027学年第一学期：2026年8月18日至2027年1月6日"
+      },
+      "is_historical_batch": "否",
+      "conflict_note": "中大通知列院内英语标准。接收校2026/2027简章（RAR内PDF第1页）列第一学期提名截止2026-04-30、录取通知书发送2026-06-30、学生网申截止2026-06-30；与中大院内截止2026-04-10非同一流程。附件课程日期2026-08-24至2026-12-18（含考试），与中大项目时间范围用途不同，不标冲突。",
+      "evidence": {
+        "university": [
+          {
+            "quote": "根据我校与澳门旅游大学合作协议，拟选派我校学生于2026年秋季学期赴澳门旅游大学交流学习",
+            "location": "通知导语",
+            "source_url": "https://stm.sysu.edu.cn/article/4955",
+            "notice_version": "旅游学院通知；发布日期2026-03-20",
+            "is_missing": false,
+            "missing_reason": null,
+            "conflict_flag": false
+          }
+        ],
+        "country_region": [
+          {
+            "quote": "根据我校与澳门旅游大学合作协议，拟选派我校学生于2026年秋季学期赴澳门旅游大学交流学习",
+            "location": "通知导语",
+            "source_url": "https://stm.sysu.edu.cn/article/4955",
+            "notice_version": "旅游学院通知；发布日期2026-03-20",
+            "is_missing": false,
+            "missing_reason": null,
+            "conflict_flag": false
+          }
+        ],
+        "project_type": [
+          {
+            "quote": "旅游学院全日制本科生、全日制研究生（在开始交换前，在中大至少已完成两个学期的学习）",
+            "location": "通知“二、选派对象及报名条件”第（一）项；依据已确认口径映射为院级，通知未直接标注级别",
+            "source_url": "https://stm.sysu.edu.cn/article/4955",
+            "notice_version": "旅游学院通知；发布日期2026-03-20；分类映射",
+            "is_missing": false,
+            "missing_reason": null,
+            "conflict_flag": false
+          }
+        ],
+        "academic_term": [
+          {
+            "quote": "根据我校与澳门旅游大学合作协议，拟选派我校学生于2026年秋季学期赴澳门旅游大学交流学习",
+            "location": "通知导语/标题的学期表述",
+            "source_url": "https://stm.sysu.edu.cn/article/4955",
+            "notice_version": "旅游学院通知；发布日期2026-03-20",
+            "is_missing": false,
+            "missing_reason": null,
+            "conflict_flag": false
+          }
+        ],
+        "eligible_students": [
+          {
+            "quote": "旅游学院全日制本科生、全日制研究生（在开始交换前，在中大至少已完成两个学期的学习）",
+            "location": "通知“二、选派对象及报名条件”第（一）项",
+            "source_url": "https://stm.sysu.edu.cn/article/4955",
+            "notice_version": "旅游学院通知；发布日期2026-03-20",
+            "is_missing": false,
+            "missing_reason": null,
+            "conflict_flag": false
+          },
+          {
+            "quote": "选派专业：旅游管理、酒店管理、会展经济与管理。",
+            "location": "通知“二、选派对象及报名条件”第（一）项选派专业",
+            "source_url": "https://stm.sysu.edu.cn/article/4955",
+            "notice_version": "旅游学院通知；发布日期2026-03-20",
+            "is_missing": false,
+            "missing_reason": null,
+            "conflict_flag": false
+          }
+        ],
+        "gpa_requirement": [
+          {
+            "quote": "学习成绩优良，重考或重修后无不及格成绩，具有较强的学习能力、实践能力和创新能力。",
+            "location": "通知“二、选派对象及报名条件”第（三）项",
+            "source_url": "https://stm.sysu.edu.cn/article/4955",
+            "notice_version": "旅游学院通知；发布日期2026-03-20",
+            "is_missing": false,
+            "missing_reason": null,
+            "conflict_flag": false
+          },
+          {
+            "quote": null,
+            "location": "同一条件段未列GPA数值或分制",
+            "source_url": "https://stm.sysu.edu.cn/article/4955",
+            "notice_version": "旅游学院通知；发布日期2026-03-20",
+            "is_missing": true,
+            "missing_reason": "原文未提及GPA数值门槛",
+            "conflict_flag": false
+          }
+        ],
+        "language_requirements": [
+          {
+            "quote": "CET4 530 CET6 430 IELTS 6.0overall TOEFL IBT: 80 CBT: 213 PBT: 550 TOEIC 750",
+            "location": "通知“二、选派对象及报名条件”第（五）项及公开考试表；中大院内条件",
+            "source_url": "https://stm.sysu.edu.cn/article/4955",
+            "notice_version": "旅游学院通知；发布日期2026-03-20；中大院内",
+            "is_missing": false,
+            "missing_reason": null,
+            "conflict_flag": false
+          }
+        ],
+        "application_deadline": [
+          {
+            "quote": "报名截止时间：2026年4月10日前",
+            "location": "通知页面首段及“三、选派程序和时间安排”第（一）项；中大院内报名截止",
+            "source_url": "https://stm.sysu.edu.cn/article/4955",
+            "notice_version": "旅游学院通知；发布日期2026-03-20；中大院内",
+            "is_missing": false,
+            "missing_reason": null,
+            "conflict_flag": false
+          }
+        ],
+        "application_status": [
+          {
+            "quote": "报名截止时间：2026年4月10日前",
+            "location": "通知页面首段及“三、选派程序和时间安排”第（一）项；按2026-12-05判断",
+            "source_url": "https://stm.sysu.edu.cn/article/4955",
+            "notice_version": "旅游学院通知；发布日期2026-03-20",
+            "is_missing": false,
+            "missing_reason": null,
+            "conflict_flag": false
+          }
+        ],
+        "language_deadline": [
+          {
+            "quote": null,
+            "location": "通知导语；未见语言成绩单独截止日",
+            "source_url": "https://stm.sysu.edu.cn/article/4955",
+            "notice_version": "旅游学院通知；发布日期2026-03-20",
+            "is_missing": true,
+            "missing_reason": "原文未提及语言成绩单独截止日期",
+            "conflict_flag": false
+          }
+        ],
+        "required_documents": [
+          {
+            "quote": "填写申请表（附件1），连同个人简历、在校期间成绩单、英语水平公开考试成绩证明以及身份证扫描件",
+            "location": "通知“三、选派程序和时间安排”第（一）项学生报名",
+            "source_url": "https://stm.sysu.edu.cn/article/4955",
+            "notice_version": "旅游学院通知；发布日期2026-03-20",
+            "is_missing": false,
+            "missing_reason": null,
+            "conflict_flag": false
+          }
+        ],
+        "allow_late_language": [
+          {
+            "quote": null,
+            "location": "通知导语；未见补交语言成绩条款",
+            "source_url": "https://stm.sysu.edu.cn/article/4955",
+            "notice_version": "旅游学院通知；发布日期2026-03-20",
+            "is_missing": true,
+            "missing_reason": "原文未提及是否允许补交语言成绩",
+            "conflict_flag": false
+          }
+        ],
+        "exchange_period": [
+          {
+            "quote": "第一学期：2026年8月18日至2027年1月6日",
+            "location": "通知“一、项目信息”（二）学习时间；取第一学期对应2026秋批次",
+            "source_url": "https://stm.sysu.edu.cn/article/4955",
+            "notice_version": "旅游学院通知；发布日期2026-03-20",
+            "is_missing": false,
+            "missing_reason": null,
+            "conflict_flag": false
+          }
+        ],
+        "is_historical_batch": [
+          {
+            "quote": "第一学期：2026年8月18日至2027年1月6日",
+            "location": "第一学期结束日2027-01-06晚于当前日期2026-12-05，批次尚未结束。",
+            "source_url": "https://stm.sysu.edu.cn/article/4955",
+            "notice_version": "旅游学院通知；发布日期2026-03-20；按2026-12-05判断",
+            "is_missing": false,
+            "missing_reason": null,
+            "conflict_flag": false
+          }
+        ],
+        "conflict_note": [
+          {
+            "quote": "2026/2027 第一學期 30/04/2026 30/06/2026 30/06/2026",
+            "location": "UTM 2026/2027 Exchange Guide，PDF第1页“提名及申请日期”（依列标题依次为提名截止、发送录取通知、学生网上申请截止）",
+            "source_url": "https://stm.sysu.edu.cn/sites/default/files/2026-03/%E6%BE%B3%E9%97%A8%E6%97%85%E6%B8%B8%E5%A4%A7%E5%AD%A6%202026%20Fall%20Exchange%E4%BB%8B%E7%BB%8D.rar",
+            "notice_version": "接收校补充资料；UTM 2026/2027 Exchange Guide；PDF第1页",
+            "is_missing": false,
+            "missing_reason": null,
+            "conflict_flag": false
+          },
+          {
+            "quote": "24/08/2026-18/12/2026",
+            "location": "UTM 2026/2027 Exchange Guide，PDF第1页“抵达及学习日期”；接收校课程/考试日程",
+            "source_url": "https://stm.sysu.edu.cn/sites/default/files/2026-03/%E6%BE%B3%E9%97%A8%E6%97%85%E6%B8%B8%E5%A4%A7%E5%AD%A6%202026%20Fall%20Exchange%E4%BB%8B%E7%BB%8D.rar",
+            "notice_version": "接收校补充资料；UTM 2026/2027 Exchange Guide；PDF第1页",
+            "is_missing": false,
+            "missing_reason": null,
+            "conflict_flag": false
+          }
+        ]
+      },
+      "missing_reasons": {
+        "gpa_requirement": "通知有学习成绩定性要求，但未提及GPA数值门槛。",
+        "language_deadline": "原文未提及语言成绩单独截止日期",
+        "allow_late_language": "原文未提及是否允许补交语言成绩"
+      },
+      "verification_status": "AI待复核",
+      "verified_at": null,
+      "is_demo_fixture": false,
+      "is_session_only": false
+    },
+    "gold_eligibility_status": null,
+    "notes": "源HTML：data/raw/2026-03-20_tourism_2026_fall_utm_notice.html（完整单校正文）；含7种外语OR替代（含TOEIC 750）、限3专业，且需从两学期时间表中正确选取第一学期（2026-08~2027-01）。"
+  },
+  {
+    "case_id": "REAL-TOURISM-2027S-MCI",
+    "title": "旅游学院·奥地利MCI 2027春（多校拆分/9语种+小分表/院内vs外方截止辨识）",
+    "source_file": null,
+    "raw_text": "旅游学院关于选派本科生及研究生于2027年春季学期赴境外高校交流学习的通知（9.23更新）\n发布人：杨凌姗\n发布日期：2026-09-21\n根据中山大学与境外高校签署的学生交换项目协议，拟选派我校本科生及研究生于2027年春季学期赴境外高校交流学习，现将有关事项公布如下：\n（三）奥地利因斯布鲁克管理大学，又称：因斯布鲁克管理中心 Management Center Innsbruck（学校官网：https://www.mci4me.at/en/）\n报名截止时间：2026年10月7日23:59，更多信息请下载阅读文末附件\n因斯布鲁克管理大学（Management Center Innsbruck），简称“MCI”，于1995至1996年间创立，是欧洲的一所著名商学院，奥地利领先的高等教育机构之一。MCI位于奥地利因斯布鲁克，因斯布鲁克是奥地利蒂罗尔州的首府，奥地利第五大城市，坐落在阿尔卑斯山谷之中，旁边流淌着因河，北临德国，南临意大利，西通瑞士，东往奥地利首都维也纳。因斯布鲁克举办过两届冬季奥运会，是国际旅游胜地。MCI是大德语区仅有的几所荣获AACSB (Association to Advance Collegiate Schools of Business) 国际商学院促进协会认证的商学院之一，在奥地利仅两所商学院获得此认证。\n学习时间：2027年3月2日—6月30日\n人数：本科生2人\n费用：交换生需在中山大学进行学籍注册及向中山大学缴纳学费及相关费用，无须缴交接收学校的学费。交换生应自行负担以下费用：食宿费、旅费、医疗费、保险费、书籍费、交通费、证件费、签证（注）费及其他个人支出。交换生必须购买接收大学规定的相关强制保险。保险费由学生自行承担。\n选派年级：旅游学院全日制本科生（在开始交换前，在中大至少已完成两个学年的学习）\n语言要求：MCI要求所有交换生具备英语水平证明，接受以下标准化考试成绩：\n英语水平证明 | 本科最低要求\nCEFR 等级 | B2\nTOEFL iBT | 75/Band 4.5\nTOEFL pBT | 540\nIELTS Academic （机考或线下） | 5.5\nPTE Academic | 50\nCambridge English Business Vantage （ BEC ） | Vantage-160\nCambridge English Advanced （ CAE ） | 160\nOxford Test of English | 111 in all skills\nLanguageCert Academic | 60\n注：以上最低分数适用于听说读写各单项及总分。\n报名材料：截止日期前，符合条件的学生填写申请表（附件1）、入学至今成绩单（中英双语版）、个人简历（中文及英文）、个人证件照一张，发送至文末联系邮箱。邮件命名为“学号+姓名+MCI 2027春季”。提交报名后请等待学院后续选拔结果通知；经学院选拔提名后，被提名学生须于2026年11月1日前完成MCI在线申请。\n※注意事项※\n申请人提交报名前，已确认充分了解并认可遵循以下事项：\n1. 下载并仔细阅读本通知中的附件资料；\n2. 提交报名时已征得家长的支持与同意；\n3. 主动通过了解拟赴高校的师资配备、学分制度、课程内容等细节内容，知悉并接受外出交换可能导致学习期限延长的风险；\n4. 主动向外事机构了解目的地国家的签证政策并按照其要求准备相关材料；\n5. 仔细阅读《中山大学本科生交流交换、联合培养管理细则》《中山大学本科生学籍管理规定》《研究生出国（申报）及回国登记流程》《旅游学院学生因公临时出国（境）申报流程及外事纪律介绍》等相关管理办法及规定，严格按相关要求执行（获取渠道可参考文末）；\n6. 出国期间仍需缴纳中山大学学费。学生赴外期间，中山大学仍需负责对其学籍管理、成绩转换与管理等工作；\n7. 在外期间须遵守对方院校的规章制度，并时常向中大辅导员及导师汇报情况，日常与家长保持联系。\n*相关管理办法及规定获取渠道：\n中山大学教务部：https://jwb.sysu.edu.cn/sysurules/xj\n中山大学研究生院：https://graduate.sysu.edu.cn/guide\n中山大学旅游学院：https://stm.sysu.edu.cn/article/2533\n中山大学国际交流与合作处：https://eao.sysu.edu.cn/visit/guide\n联系人：杨凌姗老师（可企业微信联系）\n联系邮箱：\n联系电话：0756-3668279",
+    "source_url": "https://stm.sysu.edu.cn/article/5548",
+    "notice_version": "旅游学院通知（2026-09-21/9.23更新）",
+    "expect_valid_notice": true,
+    "gold_project": {
+      "project_id": "SYSU-TOURISM-2027S-MCI",
+      "university": "因斯布鲁克管理大学（Management Center Innsbruck）",
+      "project_name": "MCI交换项目",
+      "country_region": "奥地利",
+      "project_type": "院级",
+      "academic_term": "2027春",
+      "eligible_students": {
+        "all_colleges": false,
+        "colleges": [
+          "旅游学院"
+        ],
+        "majors": [],
+        "grades": [],
+        "raw_text": "旅游学院全日制本科生（在开始交换前，在中大至少已完成两个学年的学习）"
+      },
+      "gpa_requirement": null,
+      "language_requirements": [
+        {
+          "test_type": "CEFR",
+          "min_total": null,
+          "min_subscores": {},
+          "raw_text": "CEFR等级B2；注：以上最低分数适用于听说读写各单项及总分。"
+        },
+        {
+          "test_type": "TOEFL iBT",
+          "min_total": 75,
+          "min_subscores": {},
+          "raw_text": "TOEFL iBT 75/Band 4.5；原文注释称最低分数适用于听说读写各单项及总分，但未明确75与Band 4.5如何映射到四个分项，故不推算。"
+        },
+        {
+          "test_type": "TOEFL pBT",
+          "min_total": 540,
+          "min_subscores": {},
+          "raw_text": "TOEFL pBT 540；原文注释称最低分数适用于听说读写各单项及总分，但未给出可无歧义映射到各分项的分数，故不推算。"
+        },
+        {
+          "test_type": "IELTS Academic",
+          "min_total": 5.5,
+          "min_subscores": {
+            "listening": 5.5,
+            "reading": 5.5,
+            "writing": 5.5,
+            "speaking": 5.5
+          },
+          "raw_text": "IELTS Academic（机考或线下）5.5；注：以上最低分数适用于听说读写各单项及总分。"
+        },
+        {
+          "test_type": "PTE Academic",
+          "min_total": 50,
+          "min_subscores": {
+            "listening": 50,
+            "reading": 50,
+            "writing": 50,
+            "speaking": 50
+          },
+          "raw_text": "PTE Academic 50；注：以上最低分数适用于听说读写各单项及总分。"
+        },
+        {
+          "test_type": "Cambridge English Business Vantage (BEC)",
+          "min_total": 160,
+          "min_subscores": {
+            "listening": 160,
+            "reading": 160,
+            "writing": 160,
+            "speaking": 160
+          },
+          "raw_text": "Cambridge English Business Vantage（BEC）Vantage-160；注：以上最低分数适用于听说读写各单项及总分。"
+        },
+        {
+          "test_type": "Cambridge English Advanced (CAE)",
+          "min_total": 160,
+          "min_subscores": {
+            "listening": 160,
+            "reading": 160,
+            "writing": 160,
+            "speaking": 160
+          },
+          "raw_text": "Cambridge English Advanced（CAE）160；注：以上最低分数适用于听说读写各单项及总分。"
+        },
+        {
+          "test_type": "Oxford Test of English",
+          "min_total": 111,
+          "min_subscores": {
+            "listening": 111,
+            "reading": 111,
+            "writing": 111,
+            "speaking": 111
+          },
+          "raw_text": "Oxford Test of English 111 in all skills；注：以上最低分数适用于听说读写各单项及总分。"
+        },
+        {
+          "test_type": "LanguageCert Academic",
+          "min_total": 60,
+          "min_subscores": {
+            "listening": 60,
+            "reading": 60,
+            "writing": 60,
+            "speaking": 60
+          },
+          "raw_text": "LanguageCert Academic 60；注：以上最低分数适用于听说读写各单项及总分。"
+        }
+      ],
+      "application_deadline": "2026-10-07",
+      "language_deadline": null,
+      "required_documents": [
+        "申请表（附件1）",
+        "入学至今成绩单（中英双语版）",
+        "个人简历（中文及英文）",
+        "个人证件照一张"
+      ],
+      "source_url": "https://stm.sysu.edu.cn/article/5548",
+      "application_status": "截止",
+      "allow_late_language": "未知",
+      "exchange_period": {
+        "start_ym": "2027-03",
+        "end_ym": "2027-06",
+        "raw_text": "2027年3月2日—6月30日"
+      },
+      "is_historical_batch": "否",
+      "conflict_note": "项目层级按用户确认填写院级。日期按不同流程分别保存：中大院内报名截止2026-10-07；MCI接收校Spring term申请截止November 01，仅作为接收校阶段说明，未写入application_deadline，也不标为同一字段冲突。MCI FACT SHEET的英语教师证明是接收校申请材料选项，不替代中大通知的标准化考试门槛。TOEFL 75/Band 4.5按原文保留，未推算分项映射；Schema的min_subscores只能保存数值，具体映射待人工确认。",
+      "evidence": {
+        "university": [
+          {
+            "quote": "（三）奥地利因斯布鲁克管理大学，又称：因斯布鲁克管理中心 Management Center Innsbruck",
+            "location": "通知“（三）奥地利因斯布鲁克管理大学”项目段",
+            "source_url": "https://stm.sysu.edu.cn/article/5548",
+            "notice_version": "旅游学院通知；正文发布日期2026-09-21",
+            "is_missing": false,
+            "missing_reason": null,
+            "conflict_flag": false
+          }
+        ],
+        "country_region": [
+          {
+            "quote": "奥地利因斯布鲁克管理大学",
+            "location": "通知“（三）奥地利因斯布鲁克管理大学”项目段",
+            "source_url": "https://stm.sysu.edu.cn/article/5548",
+            "notice_version": "旅游学院通知；正文发布日期2026-09-21",
+            "is_missing": false,
+            "missing_reason": null,
+            "conflict_flag": false
+          }
+        ],
+        "project_type": [
+          {
+            "quote": "旅游学院全日制本科生（在开始交换前，在中大至少已完成两个学年的学习）",
+            "location": "通知“（三）MCI”项目段，“选派年级”；项目类型按用户确认",
+            "source_url": "https://stm.sysu.edu.cn/article/5548",
+            "notice_version": "旅游学院通知；按用户确认映射为院级",
+            "is_missing": false,
+            "missing_reason": null,
+            "conflict_flag": false
+          }
+        ],
+        "academic_term": [
+          {
+            "quote": "拟选派我校本科生及研究生于2027年春季学期赴境外高校交流学习",
+            "location": "通知导语；MCI项目段另列2027年3月2日至6月30日",
+            "source_url": "https://stm.sysu.edu.cn/article/5548",
+            "notice_version": "旅游学院通知；正文发布日期2026-09-21",
+            "is_missing": false,
+            "missing_reason": null,
+            "conflict_flag": false
+          }
+        ],
+        "eligible_students": [
+          {
+            "quote": "旅游学院全日制本科生（在开始交换前，在中大至少已完成两个学年的学习）",
+            "location": "通知“（三）MCI”项目段，“选派年级”",
+            "source_url": "https://stm.sysu.edu.cn/article/5548",
+            "notice_version": "旅游学院通知；正文发布日期2026-09-21",
+            "is_missing": false,
+            "missing_reason": null,
+            "conflict_flag": false
+          }
+        ],
+        "gpa_requirement": [
+          {
+            "quote": null,
+            "location": "通知“（三）MCI”项目段；未见GPA条款",
+            "source_url": "https://stm.sysu.edu.cn/article/5548",
+            "notice_version": "旅游学院通知；正文发布日期2026-09-21",
+            "is_missing": true,
+            "missing_reason": "原文未提及GPA门槛",
+            "conflict_flag": false
+          }
+        ],
+        "language_requirements": [
+          {
+            "quote": "MCI 要求所有交换生具备英语水平证明，接受以下标准化考试成绩：",
+            "location": "通知“（三）MCI”项目段，“语言要求”表格前导语",
+            "source_url": "https://stm.sysu.edu.cn/article/5548",
+            "notice_version": "旅游学院通知；正文发布日期2026-09-21",
+            "is_missing": false,
+            "missing_reason": null,
+            "conflict_flag": false
+          },
+          {
+            "quote": "CEFR 等级 B2",
+            "location": "通知“（三）MCI”项目段，“语言要求”表格",
+            "source_url": "https://stm.sysu.edu.cn/article/5548",
+            "notice_version": "旅游学院通知；正文发布日期2026-09-21",
+            "is_missing": false,
+            "missing_reason": null,
+            "conflict_flag": false
+          },
+          {
+            "quote": "TOEFL iBT 75/Band 4.5",
+            "location": "通知“（三）MCI”项目段，“语言要求”表格",
+            "source_url": "https://stm.sysu.edu.cn/article/5548",
+            "notice_version": "旅游学院通知；正文发布日期2026-09-21",
+            "is_missing": false,
+            "missing_reason": null,
+            "conflict_flag": false
+          },
+          {
+            "quote": "TOEFL pBT 540",
+            "location": "通知“（三）MCI”项目段，“语言要求”表格",
+            "source_url": "https://stm.sysu.edu.cn/article/5548",
+            "notice_version": "旅游学院通知；正文发布日期2026-09-21",
+            "is_missing": false,
+            "missing_reason": null,
+            "conflict_flag": false
+          },
+          {
+            "quote": "IELTS Academic （机考或线下） 5.5",
+            "location": "通知“（三）MCI”项目段，“语言要求”表格",
+            "source_url": "https://stm.sysu.edu.cn/article/5548",
+            "notice_version": "旅游学院通知；正文发布日期2026-09-21",
+            "is_missing": false,
+            "missing_reason": null,
+            "conflict_flag": false
+          },
+          {
+            "quote": "PTE Academic 50",
+            "location": "通知“（三）MCI”项目段，“语言要求”表格",
+            "source_url": "https://stm.sysu.edu.cn/article/5548",
+            "notice_version": "旅游学院通知；正文发布日期2026-09-21",
+            "is_missing": false,
+            "missing_reason": null,
+            "conflict_flag": false
+          },
+          {
+            "quote": "Cambridge English Business Vantage （ BEC ） Vantage-160",
+            "location": "通知“（三）MCI”项目段，“语言要求”表格",
+            "source_url": "https://stm.sysu.edu.cn/article/5548",
+            "notice_version": "旅游学院通知；正文发布日期2026-09-21",
+            "is_missing": false,
+            "missing_reason": null,
+            "conflict_flag": false
+          },
+          {
+            "quote": "Cambridge English Advanced （ CAE ） 160",
+            "location": "通知“（三）MCI”项目段，“语言要求”表格",
+            "source_url": "https://stm.sysu.edu.cn/article/5548",
+            "notice_version": "旅游学院通知；正文发布日期2026-09-21",
+            "is_missing": false,
+            "missing_reason": null,
+            "conflict_flag": false
+          },
+          {
+            "quote": "Oxford Test of English 111 in all skills",
+            "location": "通知“（三）MCI”项目段，“语言要求”表格",
+            "source_url": "https://stm.sysu.edu.cn/article/5548",
+            "notice_version": "旅游学院通知；正文发布日期2026-09-21",
+            "is_missing": false,
+            "missing_reason": null,
+            "conflict_flag": false
+          },
+          {
+            "quote": "LanguageCert Academic 60",
+            "location": "通知“（三）MCI”项目段，“语言要求”表格",
+            "source_url": "https://stm.sysu.edu.cn/article/5548",
+            "notice_version": "旅游学院通知；正文发布日期2026-09-21",
+            "is_missing": false,
+            "missing_reason": null,
+            "conflict_flag": false
+          },
+          {
+            "quote": "注：以上最低分数适用于听说读写各单项及总分。",
+            "location": "中大通知MCI语言要求表格后的注释",
+            "source_url": "https://stm.sysu.edu.cn/article/5548",
+            "notice_version": "旅游学院通知；正文发布日期2026-09-21",
+            "is_missing": false,
+            "missing_reason": null,
+            "conflict_flag": false
+          }
+        ],
+        "application_deadline": [
+          {
+            "quote": "报名截止时间：2026年10月7日23:59",
+            "location": "通知“（三）MCI”项目段；中大院内报名截止",
+            "source_url": "https://stm.sysu.edu.cn/article/5548",
+            "notice_version": "旅游学院通知；正文发布日期2026-09-21",
+            "is_missing": false,
+            "missing_reason": null,
+            "conflict_flag": false
+          }
+        ],
+        "conflict_note": [
+          {
+            "quote": "Spring term",
+            "location": "MCI FACT SHEET PDF第1页，“Important dates”表格；接收校Spring term一行",
+            "source_url": "https://stm.sysu.edu.cn/sites/default/files/2026-09/2027%E6%98%A5%E5%AD%A3-MCI%E5%9B%A0%E6%96%AF%E5%B8%83%E9%B2%81%E5%85%8B%E7%AE%A1%E7%90%86%E4%B8%AD%E5%BF%83%E4%BA%A4%E6%8D%A2%E9%A1%B9%E7%9B%AE%E8%B5%84%E6%96%99.pdf",
+            "notice_version": "MCI FACT SHEET for Incoming Students；接收校附件",
+            "is_missing": false,
+            "missing_reason": null,
+            "conflict_flag": false
+          },
+          {
+            "quote": "November 01",
+            "location": "MCI FACT SHEET PDF第1页，“Important dates”表格；接收校申请截止日期",
+            "source_url": "https://stm.sysu.edu.cn/sites/default/files/2026-09/2027%E6%98%A5%E5%AD%A3-MCI%E5%9B%A0%E6%96%AF%E5%B8%83%E9%B2%81%E5%85%8B%E7%AE%A1%E7%90%86%E4%B8%AD%E5%BF%83%E4%BA%A4%E6%8D%A2%E9%A1%B9%E7%9B%AE%E8%B5%84%E6%96%99.pdf",
+            "notice_version": "MCI FACT SHEET for Incoming Students；接收校附件",
+            "is_missing": false,
+            "missing_reason": null,
+            "conflict_flag": false
+          },
+          {
+            "quote": "Language proficiency test result",
+            "location": "MCI FACT SHEET PDF第1页，“Required Documents for Application”；接收校材料要求",
+            "source_url": "https://stm.sysu.edu.cn/sites/default/files/2026-09/2027%E6%98%A5%E5%AD%A3-MCI%E5%9B%A0%E6%96%AF%E5%B8%83%E9%B2%81%E5%85%8B%E7%AE%A1%E7%90%86%E4%B8%AD%E5%BF%83%E4%BA%A4%E6%8D%A2%E9%A1%B9%E7%9B%AE%E8%B5%84%E6%96%99.pdf",
+            "notice_version": "MCI FACT SHEET for Incoming Students；接收校附件",
+            "is_missing": false,
+            "missing_reason": null,
+            "conflict_flag": false
+          },
+          {
+            "quote": "OR proof of English proficiency issued by your home university’s English lecturer",
+            "location": "MCI FACT SHEET PDF第1页，“Required Documents for Application”；接收校材料要求",
+            "source_url": "https://stm.sysu.edu.cn/sites/default/files/2026-09/2027%E6%98%A5%E5%AD%A3-MCI%E5%9B%A0%E6%96%AF%E5%B8%83%E9%B2%81%E5%85%8B%E7%AE%A1%E7%90%86%E4%B8%AD%E5%BF%83%E4%BA%A4%E6%8D%A2%E9%A1%B9%E7%9B%AE%E8%B5%84%E6%96%99.pdf",
+            "notice_version": "MCI FACT SHEET for Incoming Students；接收校附件",
+            "is_missing": false,
+            "missing_reason": null,
+            "conflict_flag": false
+          }
+        ],
+        "application_status": [
+          {
+            "quote": "报名截止时间：2026年10月7日23:59",
+            "location": "通知“（三）MCI”项目段；按2026-12-05判断为截止",
+            "source_url": "https://stm.sysu.edu.cn/article/5548",
+            "notice_version": "旅游学院通知；状态按院内截止日和当前日期确定",
+            "is_missing": false,
+            "missing_reason": null,
+            "conflict_flag": false
+          }
+        ],
+        "language_deadline": [
+          {
+            "quote": null,
+            "location": "通知“（三）MCI”项目段；未见语言成绩单独截止日",
+            "source_url": "https://stm.sysu.edu.cn/article/5548",
+            "notice_version": "旅游学院通知；正文发布日期2026-09-21",
+            "is_missing": true,
+            "missing_reason": "原文未提及语言成绩单独截止日期",
+            "conflict_flag": false
+          }
+        ],
+        "required_documents": [
+          {
+            "quote": "填写申请表（附件1）、入学至今成绩单（中英双语版）、个人简历（中文及英文）、个人证件照一张",
+            "location": "通知“（三）MCI”项目段，“报名材料”；中大院内申请",
+            "source_url": "https://stm.sysu.edu.cn/article/5548",
+            "notice_version": "旅游学院通知；正文发布日期2026-09-21",
+            "is_missing": false,
+            "missing_reason": null,
+            "conflict_flag": false
+          }
+        ],
+        "allow_late_language": [
+          {
+            "quote": null,
+            "location": "通知“（三）MCI”项目段；未见语言成绩补交条款",
+            "source_url": "https://stm.sysu.edu.cn/article/5548",
+            "notice_version": "旅游学院通知；正文发布日期2026-09-21",
+            "is_missing": true,
+            "missing_reason": "原文未提及是否允许补交语言成绩",
+            "conflict_flag": false
+          }
+        ],
+        "exchange_period": [
+          {
+            "quote": "学习时间：2027年3月2日—6月30日",
+            "location": "通知“（三）MCI”项目段，“学习时间”",
+            "source_url": "https://stm.sysu.edu.cn/article/5548",
+            "notice_version": "旅游学院通知；正文发布日期2026-09-21",
+            "is_missing": false,
+            "missing_reason": null,
+            "conflict_flag": false
+          }
+        ],
+        "is_historical_batch": [
+          {
+            "quote": "学习时间：2027年3月2日—6月30日",
+            "location": "通知“（三）MCI”项目段；交换期晚于2026-12-05",
+            "source_url": "https://stm.sysu.edu.cn/article/5548",
+            "notice_version": "按当前日期2026-12-05判断",
+            "is_missing": false,
+            "missing_reason": null,
+            "conflict_flag": false
+          }
+        ]
+      },
+      "missing_reasons": {
+        "gpa_requirement": "原文未提及GPA门槛",
+        "language_deadline": "原文未提及语言成绩单独截止日期",
+        "allow_late_language": "原文未提及是否允许补交语言成绩"
+      },
+      "verification_status": "AI待复核",
+      "verified_at": null,
+      "is_demo_fixture": false,
+      "is_session_only": false
+    },
+    "gold_eligibility_status": null,
+    "notes": "源HTML：data/raw/2026-09-21_tourism_2027_spring_exchange_notice.html（拆分MCI）；含9行外语及小分表（注：最低分适用于听说读写各单项及总分），并测试区分中大院内截止（2026-10-07）与外方在线申请截止（2026-11-01）。"
+  },
+  {
+    "case_id": "REAL-TOURISM-2027S-UTM",
+    "title": "旅游学院·澳门旅游大学 2027春（多校拆分/定性英语证书/未来批次）",
+    "source_file": null,
+    "raw_text": "旅游学院关于选派本科生及研究生于2027年春季学期赴境外高校交流学习的通知（9.23更新）\n发布人：杨凌姗\n发布日期：2026-09-21\n根据中山大学与境外高校签署的学生交换项目协议，拟选派我校本科生及研究生于2027年春季学期赴境外高校交流学习，现将有关事项公布如下：\n（一）澳门旅游大学 Macao University of Tourism（学校官网：www.utm.edu.mo）\n报名截止时间：2026年10月11日23:59，更多信息请查阅https://www.international.utm.edu.mo/inbound-exchange-programmes，报名请下载阅读文末附件\n澳门旅游大学于1995年成立，前身为澳门旅游学院。大学为澳门公立高等院校，受澳门特别行政区政府社会文化司监督，提供文旅和款待相关管理学位和专业培训课程，课程范畴包括：酒店、旅游、文化与遗产、文化创意、会展、休闲娱乐、康体活动、厨艺、餐饮、智慧科技、商业、品牌及市场营销、传播及语言等。大学致力为学生提供优质的旅游教育，近年教学及研究水平持续提升，发展成为一所提供学士、硕士、博士学位，以及持续教育和国际认证课程的高等院校。于QS 2025年世界大学排名榜中，在「款待及休闲管理」学科排名全球第13，亚洲第3及澳门第1。\n学习时间：2027年1月18日—6月2日 (暂定)\n名额：合计3名\n费用：交换生需在中山大学进行学籍注册及向中山大学缴纳学费及相关费用，无须缴交澳门旅游大学的学费。交换生应自行负担其在澳门旅游大学期间的食宿费、旅费、书籍费、交通费、证件费、签证（注）费及其他个人支出。赴澳门旅游大学的交换生必须购买意外及医疗保险，保险费由学生自行承担。\n选派年级：旅游学院全日制本科生及研究生（在开始交换前，在中大至少已完成两个学期的学习）\n语言要求：非以英语为授课语言的院校的学生，须提供英语水平证书；英语水平达标者，将于提名截止后一个月内获发录取通知书。\n报名材料：截止日期前，符合条件的学生填写提名表格（附件1），连同英文履历（包括学生的联络电邮）、内地居民身份证扫描本、英语水平证书（如适用），发送至文末联系邮箱，邮件命名为“学号+姓名+UTM 2027春季”。提交报名后请等待学院后续选拔结果通知。\n注：由2026/2027学年起，研究生课程将安排在氹仔校区和横琴校区上课。\n※注意事项※\n申请人提交报名前，已确认充分了解并认可遵循以下事项：\n1. 下载并仔细阅读本通知中的附件资料；\n2. 提交报名时已征得家长的支持与同意；\n3. 主动通过了解拟赴高校的师资配备、学分制度、课程内容等细节内容，知悉并接受外出交换可能导致学习期限延长的风险；\n4. 主动向外事机构了解目的地国家的签证政策并按照其要求准备相关材料；\n5. 仔细阅读《中山大学本科生交流交换、联合培养管理细则》《中山大学本科生学籍管理规定》《研究生出国（申报）及回国登记流程》《旅游学院学生因公临时出国（境）申报流程及外事纪律介绍》等相关管理办法及规定，严格按相关要求执行（获取渠道可参考文末）；\n6. 出国期间仍需缴纳中山大学学费。学生赴外期间，中山大学仍需负责对其学籍管理、成绩转换与管理等工作；\n7. 在外期间须遵守对方院校的规章制度，并时常向中大辅导员及导师汇报情况，日常与家长保持联系。\n*相关管理办法及规定获取渠道：\n中山大学教务部：https://jwb.sysu.edu.cn/sysurules/xj\n中山大学研究生院：https://graduate.sysu.edu.cn/guide\n中山大学旅游学院：https://stm.sysu.edu.cn/article/2533\n中山大学国际交流与合作处：https://eao.sysu.edu.cn/visit/guide\n联系人：杨凌姗老师（可企业微信联系）\n联系邮箱：\n联系电话：0756-3668279",
+    "source_url": "https://stm.sysu.edu.cn/article/5548",
+    "notice_version": "旅游学院通知（2026-09-21/9.23更新）",
+    "expect_valid_notice": true,
+    "gold_project": {
+      "project_id": "SYSU-TOURISM-2027S-UTM",
+      "university": "澳门旅游大学",
+      "project_name": "澳门旅游大学交换项目",
+      "country_region": "澳门",
+      "project_type": "院级",
+      "academic_term": "2027春",
+      "eligible_students": {
+        "all_colleges": false,
+        "colleges": [
+          "旅游学院"
+        ],
+        "majors": [],
+        "grades": [],
+        "raw_text": "旅游学院全日制本科生及研究生（在开始交换前，在中大至少已完成两个学期的学习）"
+      },
+      "gpa_requirement": null,
+      "language_requirements": null,
+      "application_deadline": "2026-10-11",
+      "language_deadline": null,
+      "required_documents": [
+        "提名表格（附件1）",
+        "英文履历（包括学生的联络电邮）",
+        "内地居民身份证扫描本",
+        "英语水平证书（如适用）"
+      ],
+      "source_url": "https://stm.sysu.edu.cn/article/5548",
+      "application_status": "截止",
+      "allow_late_language": "未知",
+      "exchange_period": {
+        "start_ym": "2027-01",
+        "end_ym": "2027-06",
+        "raw_text": "2027年1月18日—6月2日（暂定）"
+      },
+      "is_historical_batch": "否",
+      "conflict_note": "Schema要求LanguageOption.test_type为字符串；此处按原文填入通用表述“英语水平证书”，不代表具体考试。原文未列考试类型或分数，待后续人工确认。",
+      "evidence": {
+        "university": [
+          {
+            "quote": "（一）澳门旅游大学 Macao University of Tourism",
+            "location": "通知“（一）澳门旅游大学”项目段",
+            "source_url": "https://stm.sysu.edu.cn/article/5548",
+            "notice_version": "旅游学院通知；标题标注9.23更新，正文发布日期2026-09-21",
+            "is_missing": false,
+            "missing_reason": null,
+            "conflict_flag": false
+          }
+        ],
+        "country_region": [
+          {
+            "quote": "澳门旅游大学于1995年成立，前身为澳门旅游学院。大学为澳门公立高等院校",
+            "location": "通知“（一）澳门旅游大学”项目介绍段",
+            "source_url": "https://stm.sysu.edu.cn/article/5548",
+            "notice_version": "旅游学院通知；正文发布日期2026-09-21",
+            "is_missing": false,
+            "missing_reason": null,
+            "conflict_flag": false
+          }
+        ],
+        "project_type": [
+          {
+            "quote": "旅游学院全日制本科生及研究生（在开始交换前，在中大至少已完成两个学期的学习）",
+            "location": "通知“（一）澳门旅游大学”项目段，“选派年级”",
+            "source_url": "https://stm.sysu.edu.cn/article/5548",
+            "notice_version": "旅游学院通知；按用户确认映射为院级",
+            "is_missing": false,
+            "missing_reason": null,
+            "conflict_flag": false
+          }
+        ],
+        "academic_term": [
+          {
+            "quote": "拟选派我校本科生及研究生于2027年春季学期赴境外高校交流学习",
+            "location": "通知导语",
+            "source_url": "https://stm.sysu.edu.cn/article/5548",
+            "notice_version": "旅游学院通知；正文发布日期2026-09-21",
+            "is_missing": false,
+            "missing_reason": null,
+            "conflict_flag": false
+          }
+        ],
+        "eligible_students": [
+          {
+            "quote": "旅游学院全日制本科生及研究生（在开始交换前，在中大至少已完成两个学期的学习）",
+            "location": "通知“（一）澳门旅游大学”项目段，“选派年级”",
+            "source_url": "https://stm.sysu.edu.cn/article/5548",
+            "notice_version": "旅游学院通知；正文发布日期2026-09-21",
+            "is_missing": false,
+            "missing_reason": null,
+            "conflict_flag": false
+          }
+        ],
+        "gpa_requirement": [
+          {
+            "quote": null,
+            "location": "通知“（一）澳门旅游大学”项目段；未见GPA条款",
+            "source_url": "https://stm.sysu.edu.cn/article/5548",
+            "notice_version": "旅游学院通知；正文发布日期2026-09-21",
+            "is_missing": true,
+            "missing_reason": "原文未提及GPA门槛",
+            "conflict_flag": false
+          }
+        ],
+        "language_requirements": [
+          {
+            "quote": "非以英语为授课语言的院校的学生，须提供英语水平证书；英语水平达标者，将于提名截止后一个月内获发录取通知书。",
+            "location": "通知“（一）澳门旅游大学”项目段，“语言要求”",
+            "source_url": "https://stm.sysu.edu.cn/article/5548",
+            "notice_version": "旅游学院通知；正文发布日期2026-09-21",
+            "is_missing": false,
+            "missing_reason": null,
+            "conflict_flag": false
+          },
+          {
+            "quote": null,
+            "location": "同上；具体考试类型和最低分数未列出",
+            "source_url": "https://stm.sysu.edu.cn/article/5548",
+            "notice_version": "旅游学院通知；正文发布日期2026-09-21",
+            "is_missing": true,
+            "missing_reason": "原文未提及具体考试类型或最低分数",
+            "conflict_flag": false
+          }
+        ],
+        "application_deadline": [
+          {
+            "quote": "报名截止时间：2026年10月11日23:59",
+            "location": "通知“（一）澳门旅游大学”项目段；中大院内报名截止",
+            "source_url": "https://stm.sysu.edu.cn/article/5548",
+            "notice_version": "旅游学院通知；正文发布日期2026-09-21",
+            "is_missing": false,
+            "missing_reason": null,
+            "conflict_flag": false
+          }
+        ],
+        "application_status": [
+          {
+            "quote": "报名截止时间：2026年10月11日23:59",
+            "location": "通知“（一）澳门旅游大学”项目段；按2026-12-05判断为截止",
+            "source_url": "https://stm.sysu.edu.cn/article/5548",
+            "notice_version": "旅游学院通知；状态按截止日和当前日期确定",
+            "is_missing": false,
+            "missing_reason": null,
+            "conflict_flag": false
+          }
+        ],
+        "language_deadline": [
+          {
+            "quote": null,
+            "location": "通知“（一）澳门旅游大学”项目段；未见语言成绩单独截止日",
+            "source_url": "https://stm.sysu.edu.cn/article/5548",
+            "notice_version": "旅游学院通知；正文发布日期2026-09-21",
+            "is_missing": true,
+            "missing_reason": "原文未提及语言成绩单独截止日期",
+            "conflict_flag": false
+          }
+        ],
+        "required_documents": [
+          {
+            "quote": "填写提名表格（附件1），连同英文履历（包括学生的联络电邮）、内地居民身份证扫描本、英语水平证书（如适用）",
+            "location": "通知“（一）澳门旅游大学”项目段，“报名材料”",
+            "source_url": "https://stm.sysu.edu.cn/article/5548",
+            "notice_version": "旅游学院通知；正文发布日期2026-09-21",
+            "is_missing": false,
+            "missing_reason": null,
+            "conflict_flag": false
+          }
+        ],
+        "allow_late_language": [
+          {
+            "quote": null,
+            "location": "通知“（一）澳门旅游大学”项目段；未见语言成绩补交条款",
+            "source_url": "https://stm.sysu.edu.cn/article/5548",
+            "notice_version": "旅游学院通知；正文发布日期2026-09-21",
+            "is_missing": true,
+            "missing_reason": "原文未提及是否允许补交语言成绩",
+            "conflict_flag": false
+          }
+        ],
+        "exchange_period": [
+          {
+            "quote": "学习时间：2027年1月18日—6月2日（暂定）",
+            "location": "通知“（一）澳门旅游大学”项目段，“学习时间”",
+            "source_url": "https://stm.sysu.edu.cn/article/5548",
+            "notice_version": "旅游学院通知；正文发布日期2026-09-21",
+            "is_missing": false,
+            "missing_reason": null,
+            "conflict_flag": false
+          }
+        ],
+        "is_historical_batch": [
+          {
+            "quote": "学习时间：2027年1月18日—6月2日（暂定）",
+            "location": "通知“（一）澳门旅游大学”项目段；交换期晚于2026-12-05",
+            "source_url": "https://stm.sysu.edu.cn/article/5548",
+            "notice_version": "按当前日期2026-12-05判断",
+            "is_missing": false,
+            "missing_reason": null,
+            "conflict_flag": false
+          }
+        ]
+      },
+      "missing_reasons": {
+        "gpa_requirement": "原文未提及GPA门槛",
+        "language_requirements": "原文要求部分学生提供英语水平证书，但未提及具体考试类型或最低分数",
+        "language_deadline": "原文未提及语言成绩单独截止日期",
+        "allow_late_language": "原文未提及是否允许补交语言成绩"
+      },
+      "verification_status": "AI待复核",
+      "verified_at": null,
+      "is_demo_fixture": false,
+      "is_session_only": false
+    },
+    "gold_eligibility_status": null,
+    "notes": "源HTML：data/raw/2026-09-21_tourism_2027_spring_exchange_notice.html（拆分澳门旅游大学）；原文仅要求非英语授课院校提供英语水平证书而未给考试/分数，gold_project 将 language_requirements 置 null。"
+  },
+  {
+    "case_id": "NEG-BLANK-APP-FORM",
+    "title": "反例1：空白中山大学赴境外高校交换生申请表与院系推荐自评表",
+    "source_file": null,
+    "raw_text": "中山大学本科生赴境外高校交换学习申请表（拟推荐自评表）\n一、申请人基本信息\n姓名：________  性别：____  学号：____________  出生日期：____年__月__日\n所在院系：____________  主修专业：____________  入学年级：____级\n手机号码：____________  电子邮箱：________________  身份证号：__________________\n二、学业与外语水平自填栏\n累计平均学分绩点（GPA）：______（分制：____）  专业成绩排名：____ / ____\n外语考试类别（雅思/托福/六级等）：________  总分：____  各单项分：听__ 读__ 写__ 说__\n拟申请交流院校及学期（学生自填）：________________________\n三、个人承诺与审核签章\n本人承诺以上所填信息真实有效。申请人签字：________  日期：____年__月__日\n家长知情同意签字：________  联系电话：____________\n院系本科教务审核及推荐意见（盖章）：________________________  负责人签字：________",
+    "source_url": null,
+    "notice_version": "空白申请表反例",
+    "expect_valid_notice": false,
+    "gold_project": null,
+    "gold_eligibility_status": null,
+    "notes": "反例拦截测试：含交换关键词但属于空白学生填报表，无任何具体海外院校条件门槛，应被拒识拦截。"
+  },
+  {
+    "case_id": "NEG-IRRELEVANT-COURSE-NOTICE",
+    "title": "反例2：无关校园通知（本科生选课及退补选时间安排）",
+    "source_file": null,
+    "raw_text": "中山大学教务部关于2026学年秋季学期本科生选课及退补选工作的通知\n发布日期：2026-08-18\n各学院、直属系：\n根据学校2026学年校历安排，现将2026学年秋季学期本科生选课及退补选有关事项通知如下：\n一、选课时间安排\n第一阶段（必修课与专选课预选）：2026年8月24日10:00至8月27日17:00。\n第二阶段（通识课抽签及余量补选）：2026年9月1日10:00至9月4日17:00。\n第三阶段（开学后试听退补选）：2026年9月7日10:00至9月11日17:00，逾期系统自动关闭，不再受理人工退课。\n二、注意事项\n1. 本科生每学期修读学分原则上不超过28学分，跨校区选课请留意通勤时间冲突。\n2. 请各院系本科教务老师做好选课指导与学籍核对工作。\n中山大学教务部\n2026年8月18日",
+    "source_url": null,
+    "notice_version": "无关教务通知反例",
+    "expect_valid_notice": false,
+    "gold_project": null,
+    "gold_eligibility_status": null,
+    "notes": "反例拦截测试：包含中大教务部、学院、本科生与多个截止日期，但属于普通校内选课通知，非国际交换项目通知。"
+  },
+  {
+    "case_id": "NEG-IRRELEVANT-LECTURE-NOTICE",
+    "title": "反例3：无关院系学术讲座预告",
+    "source_file": null,
+    "raw_text": "岭南学术论坛第412期讲座预告：数字金融与跨境资本流动的新趋势\n发布日期：2026-10-12\n主讲人：张明教授（中国社会科学院世界经济与政治研究所）\n时间：2026年10月16日（周五）下午15:00-17:00\n地点：中山大学南校园岭南堂三楼陈荣捷讲学厅\n面向听众：岭南学院本科生、研究生及校内外感兴趣师生，免预约直接入场。\n讲座摘要：本次讲座围绕全球利率周期变化背景下新兴市场跨境资本流动波动机制展开实证讨论，欢迎各位师生踊跃参加。\n岭南学院科研与学科建设办公室\n2026年10月12日",
+    "source_url": null,
+    "notice_version": "无关讲座通知反例",
+    "expect_valid_notice": false,
+    "gold_project": null,
+    "gold_eligibility_status": null,
+    "notes": "反例拦截测试：岭南学院官方学术讲座预告，不含海外交换项目信息，应被拒识拦截。"
+  }
+]

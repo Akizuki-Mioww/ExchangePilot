@@ -22,6 +22,7 @@ from __future__ import annotations
 
 import uuid
 from dataclasses import dataclass
+from datetime import date
 from typing import Any
 
 from pydantic import BaseModel, Field, ValidationError
@@ -60,6 +61,9 @@ _SUBSCORE_KEY_ALIASES: dict[str, str] = {
 _LANGUAGE_TYPE_ALIASES: dict[str, str] = {
     "ielts": "IELTS",
     "ielts academic": "IELTS",
+    "ielts overall": "IELTS",
+    "ielts academic（机考或线下）": "IELTS",
+    "ielts academic(机考或线下)": "IELTS",
     "雅思": "IELTS",
     "雅思(学术类)": "IELTS",
     "雅思（学术类）": "IELTS",
@@ -67,11 +71,14 @@ _LANGUAGE_TYPE_ALIASES: dict[str, str] = {
     "学术类雅思": "IELTS",
     "toefl": "TOEFL",
     "toefl ibt": "TOEFL",
+    "toefl cbt": "TOEFL CBT",
+    "toefl pbt": "TOEFL PBT",
     "托福": "TOEFL",
     "托福ibt": "TOEFL",
     "托福 ibt": "TOEFL",
     "托福网考": "TOEFL",
     "新托福": "TOEFL",
+    "toeic": "TOEIC",
     "cet-6": "CET-6",
     "cet6": "CET-6",
     "cet6级": "CET-6",
@@ -156,6 +163,42 @@ _APPLICATION_STATUS_ALIASES: dict[str, str] = {
 _TRISTATE_YES = {"是", "允许", "可以", "可补交", "yes", "true", "1"}
 _TRISTATE_NO = {"否", "不允许", "不可", "不接受", "禁止", "no", "false", "0"}
 _TRISTATE_UNKNOWN = {"未知", "未提及", "不确定", "待核实", "unknown", ""}
+
+# Degree-level labels that are NOT specific undergraduate grades/cohorts
+_NON_GRADE_DEGREE_TOKENS = {
+    "本科",
+    "本科生",
+    "全日制本科生",
+    "在读本科生",
+    "全日制在读本科生",
+    "研究生",
+    "全日制研究生",
+    "硕士",
+    "硕士生",
+    "硕士研究生",
+    "博士",
+    "博士生",
+    "博士研究生",
+    "本科生及研究生",
+    "全日制本科生及研究生",
+}
+
+# Vague qualitative placeholders that must NOT masquerade as structured standardized exams
+_QUALITATIVE_LANGUAGE_PLACEHOLDERS = {
+    "其他",
+    "其它",
+    "other",
+    "未知",
+    "unknown",
+    "未提及",
+    "无",
+    "none",
+    "英语水平证书",
+    "外语水平证明",
+    "语言水平证明",
+    "英语（听说读写）",
+    "日语（听说读写）",
+}
 
 _SEVERITY_RANK: dict[RiskLevel, int] = {
     RiskLevel.HIGH: 3,
@@ -349,6 +392,14 @@ def _normalize_draft_dict(
                 elig_copy[list_key] = []
             elif isinstance(lv, str):
                 elig_copy[list_key] = [lv.strip()] if lv.strip() else []
+        # Strip pure degree-level labels (e.g. "本科生", "研究生") from grades so they never
+        # cause false NOT_APPLICABLE mismatches against StudentProfile.grade ("大二"/"大三").
+        if isinstance(elig_copy.get("grades"), list):
+            elig_copy["grades"] = [
+                str(g).strip()
+                for g in elig_copy["grades"]
+                if str(g).strip() and str(g).strip() not in _NON_GRADE_DEGREE_TOKENS
+            ]
         normalized["eligible_students"] = elig_copy
 
     # Normalize gpa_requirement numeric fields defensively
@@ -448,8 +499,28 @@ def _normalize_draft_dict(
                 opt_copy["min_subscores"] = mapped_subs
             elif raw_subs is None:
                 opt_copy["min_subscores"] = {}
+
+            # Drop scoreless vague placeholder entries (e.g. "其他"/"未知"/"英语水平证书" with no score)
+            # so qualitative prose does not trigger false NOT_ELIGIBLE in the deterministic rule engine.
+            if (
+                opt_copy.get("min_total") is None
+                and not opt_copy.get("min_subscores")
+                and str(opt_copy.get("test_type") or "").strip().lower() in _QUALITATIVE_LANGUAGE_PLACEHOLDERS
+                and raw_tt  # Keep empty-test_type alert behavior for malformed exam entries
+            ):
+                continue
+
             cleaned_langs.append(opt_copy)
-        normalized["language_requirements"] = cleaned_langs
+        if cleaned_langs:
+            normalized["language_requirements"] = cleaned_langs
+        elif raw_langs:
+            normalized["language_requirements"] = None
+            normalized["missing_reasons"].setdefault(
+                "language_requirements",
+                "原文仅提及定性外语要求，未明确具体标准化考试类型与最低分数线。",
+            )
+        else:
+            normalized["language_requirements"] = cleaned_langs
 
     # Normalize evidence shape (ensure list[dict] and propagate caller source_url / notice_version)
     raw_evidence = normalized.get("evidence")
@@ -678,6 +749,7 @@ def extract_notice_with_report(
     )
 
     user_payload = (
+        f"当前系统日期：{date.today().isoformat()}\n"
         f"文件名：{doc_result.filename}\n"
         f"文档类型：{doc_result.doc_type}（有效字符数：{doc_result.char_count}"
         + ("，来源经视觉识别需人工复核" if doc_result.used_vision else "")

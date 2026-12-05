@@ -202,3 +202,40 @@ def test_python_m_backend_database_seed_subprocess(tmp_path: Path) -> None:
     assert proc.returncode == 0
     assert "[PASS]" in proc.stdout
     assert "VERIFIED-SUBPROC-01" in proc.stdout
+
+
+def test_seed_and_validate_only_skip_eval_manifest_json(
+    tmp_path: Path,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    db_path = tmp_path / "skip_manifest.db"
+    verified_dir = tmp_path / "verified"
+    verified_dir.mkdir()
+
+    valid_item = _sample_verified_dict("VERIFIED-KEEP-01", "早稻田大学")
+    (verified_dir / "SYSU-KEEP-01.json").write_text(
+        json.dumps(valid_item, ensure_ascii=False, indent=2),
+        encoding="utf-8",
+    )
+    # Place an evaluation manifest JSON in the same directory; it must be ignored by both
+    # --validate-only and seed_database().
+    (verified_dir / "eval_manifest.json").write_text(
+        json.dumps([{"case_id": "DEMO-01", "expect_valid_notice": False}], ensure_ascii=False),
+        encoding="utf-8",
+    )
+
+    rc = seed_main(["--validate-only", "--verified-dir", str(verified_dir)])
+    out = capsys.readouterr().out
+    assert rc == 0
+    assert "扫描 JSON 文件数：1" in out
+    assert "VERIFIED-KEEP-01" in out
+
+    summary = seed_database(
+        db_path=db_path,
+        include_fixtures=False,
+        reset=True,
+        verified_dir=verified_dir,
+    )
+    assert summary["verified_loaded"] == 1
+    assert summary["total_projects"] == 1
+

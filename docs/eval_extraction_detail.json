@@ -1,0 +1,1184 @@
+{
+  "model": "deepseek-flash",
+  "evaluated_at": "2026-12-05T14:44:09.813941+00:00",
+  "total_cases": 13,
+  "positive_cases": 10,
+  "negative_cases": 3,
+  "overall_field_accuracy": 0.9917,
+  "per_field_accuracy": {
+    "university": 1.0,
+    "country_region": 1.0,
+    "project_type": 1.0,
+    "academic_term": 1.0,
+    "eligible_students": 1.0,
+    "gpa_requirement": 1.0,
+    "language_requirements": 1.0,
+    "application_deadline": 1.0,
+    "language_deadline": 1.0,
+    "allow_late_language": 1.0,
+    "exchange_period": 1.0,
+    "is_historical_batch": 0.9
+  },
+  "avg_evidence_coverage": 0.9833,
+  "total_verified_quotes": 79,
+  "total_partial_quotes": 1,
+  "total_unverified_quotes": 0,
+  "total_raw_ungrounded_hard_fields": 1,
+  "total_unguarded_hard_fields": 0,
+  "negative_rejection_accuracy": 1.0,
+  "avg_elapsed_seconds": 4.003,
+  "meets_accuracy_target": true,
+  "meets_zero_unguarded_target": true,
+  "cases": [
+    {
+      "case_id": "REAL-LN-2024F-CBS",
+      "title": "岭南学院·丹麦哥本哈根商学院 2024秋（多校拆分/定性GPA/无语言/历史批次）",
+      "expect_valid_notice": true,
+      "predicted_valid_notice": true,
+      "mode": "LIVE_AI",
+      "elapsed_seconds": 5.873,
+      "rejection_correct": null,
+      "field_scores": [
+        {
+          "field_name": "university",
+          "matched": true,
+          "gold_summary": "丹麦哥本哈根商学院",
+          "pred_summary": "丹麦哥本哈根商学院",
+          "note": ""
+        },
+        {
+          "field_name": "country_region",
+          "matched": true,
+          "gold_summary": "丹麦",
+          "pred_summary": "丹麦",
+          "note": ""
+        },
+        {
+          "field_name": "project_type",
+          "matched": true,
+          "gold_summary": "院级",
+          "pred_summary": "院级",
+          "note": ""
+        },
+        {
+          "field_name": "academic_term",
+          "matched": true,
+          "gold_summary": "2024秋",
+          "pred_summary": "2024秋",
+          "note": ""
+        },
+        {
+          "field_name": "eligible_students",
+          "matched": true,
+          "gold_summary": "all=False, colleges=['岭南学院'], grades=['2022级']",
+          "pred_summary": "all=False, colleges=['岭南学院'], grades=['2022级']",
+          "note": ""
+        },
+        {
+          "field_name": "gpa_requirement",
+          "matched": true,
+          "gold_summary": "None/None",
+          "pred_summary": "None/None",
+          "note": ""
+        },
+        {
+          "field_name": "language_requirements",
+          "matched": true,
+          "gold_summary": "[]",
+          "pred_summary": "[]",
+          "note": ""
+        },
+        {
+          "field_name": "application_deadline",
+          "matched": true,
+          "gold_summary": "2024-02-05",
+          "pred_summary": "2024-02-05",
+          "note": ""
+        },
+        {
+          "field_name": "language_deadline",
+          "matched": true,
+          "gold_summary": "None",
+          "pred_summary": "None",
+          "note": ""
+        },
+        {
+          "field_name": "allow_late_language",
+          "matched": true,
+          "gold_summary": "未知",
+          "pred_summary": "未知",
+          "note": ""
+        },
+        {
+          "field_name": "exchange_period",
+          "matched": true,
+          "gold_summary": "None~None",
+          "pred_summary": "None~None",
+          "note": ""
+        },
+        {
+          "field_name": "is_historical_batch",
+          "matched": true,
+          "gold_summary": "是",
+          "pred_summary": "是",
+          "note": ""
+        }
+      ],
+      "matched_fields": 12,
+      "total_fields": 12,
+      "field_accuracy": 1.0,
+      "evidence_coverage_ratio": 0.8333,
+      "verified_quote_count": 9,
+      "partial_quote_count": 1,
+      "unverified_quote_count": 0,
+      "raw_ungrounded_hard_fields": 1,
+      "unguarded_hard_fields": 0,
+      "needs_manual_review": true,
+      "warnings": [
+        "原文证据回查完成：精确命中 9 条、模糊命中 1 条、未命中 0 条、缺失标注 3 条；共标记 1 项待人工复核。"
+      ],
+      "error": null
+    },
+    {
+      "case_id": "REAL-LN-2025F-BOCCONI",
+      "title": "岭南学院·意大利博科尼大学 2025秋（多校拆分/2023级/历史批次）",
+      "expect_valid_notice": true,
+      "predicted_valid_notice": true,
+      "mode": "LIVE_AI",
+      "elapsed_seconds": 3.87,
+      "rejection_correct": null,
+      "field_scores": [
+        {
+          "field_name": "university",
+          "matched": true,
+          "gold_summary": "意大利博科尼大学",
+          "pred_summary": "意大利博科尼大学",
+          "note": ""
+        },
+        {
+          "field_name": "country_region",
+          "matched": true,
+          "gold_summary": "意大利",
+          "pred_summary": "意大利",
+          "note": ""
+        },
+        {
+          "field_name": "project_type",
+          "matched": true,
+          "gold_summary": "院级",
+          "pred_summary": "院级",
+          "note": ""
+        },
+        {
+          "field_name": "academic_term",
+          "matched": true,
+          "gold_summary": "2025秋",
+          "pred_summary": "2025秋",
+          "note": ""
+        },
+        {
+          "field_name": "eligible_students",
+          "matched": true,
+          "gold_summary": "all=False, colleges=['岭南学院'], grades=['2023级']",
+          "pred_summary": "all=False, colleges=['岭南学院'], grades=['2023级']",
+          "note": ""
+        },
+        {
+          "field_name": "gpa_requirement",
+          "matched": true,
+          "gold_summary": "None/None",
+          "pred_summary": "None/None",
+          "note": ""
+        },
+        {
+          "field_name": "language_requirements",
+          "matched": true,
+          "gold_summary": "[]",
+          "pred_summary": "[]",
+          "note": ""
+        },
+        {
+          "field_name": "application_deadline",
+          "matched": true,
+          "gold_summary": "2025-03-14",
+          "pred_summary": "2025-03-14",
+          "note": ""
+        },
+        {
+          "field_name": "language_deadline",
+          "matched": true,
+          "gold_summary": "None",
+          "pred_summary": "None",
+          "note": ""
+        },
+        {
+          "field_name": "allow_late_language",
+          "matched": true,
+          "gold_summary": "未知",
+          "pred_summary": "未知",
+          "note": ""
+        },
+        {
+          "field_name": "exchange_period",
+          "matched": true,
+          "gold_summary": "None~None",
+          "pred_summary": "None~None",
+          "note": ""
+        },
+        {
+          "field_name": "is_historical_batch",
+          "matched": true,
+          "gold_summary": "是",
+          "pred_summary": "是",
+          "note": ""
+        }
+      ],
+      "matched_fields": 12,
+      "total_fields": 12,
+      "field_accuracy": 1.0,
+      "evidence_coverage_ratio": 1.0,
+      "verified_quote_count": 4,
+      "partial_quote_count": 0,
+      "unverified_quote_count": 0,
+      "raw_ungrounded_hard_fields": 0,
+      "unguarded_hard_fields": 0,
+      "needs_manual_review": false,
+      "warnings": [],
+      "error": null
+    },
+    {
+      "case_id": "REAL-LN-2025F-SPRINGFIELD-CONFLICT",
+      "title": "岭南学院·美国春田学院 2025秋（双通知截止日冲突：3月14日 vs 4月3日）",
+      "expect_valid_notice": true,
+      "predicted_valid_notice": true,
+      "mode": "LIVE_AI",
+      "elapsed_seconds": 5.503,
+      "rejection_correct": null,
+      "field_scores": [
+        {
+          "field_name": "university",
+          "matched": true,
+          "gold_summary": "美国春田学院",
+          "pred_summary": "美国春田学院",
+          "note": ""
+        },
+        {
+          "field_name": "country_region",
+          "matched": true,
+          "gold_summary": "美国",
+          "pred_summary": "美国",
+          "note": ""
+        },
+        {
+          "field_name": "project_type",
+          "matched": true,
+          "gold_summary": "院级",
+          "pred_summary": "院级",
+          "note": ""
+        },
+        {
+          "field_name": "academic_term",
+          "matched": true,
+          "gold_summary": "2025秋",
+          "pred_summary": "2025秋",
+          "note": ""
+        },
+        {
+          "field_name": "eligible_students",
+          "matched": true,
+          "gold_summary": "all=False, colleges=['岭南学院'], grades=['2023级']",
+          "pred_summary": "all=False, colleges=['岭南学院'], grades=['2023级']",
+          "note": ""
+        },
+        {
+          "field_name": "gpa_requirement",
+          "matched": true,
+          "gold_summary": "None/None",
+          "pred_summary": "None/None",
+          "note": ""
+        },
+        {
+          "field_name": "language_requirements",
+          "matched": true,
+          "gold_summary": "[]",
+          "pred_summary": "[]",
+          "note": ""
+        },
+        {
+          "field_name": "application_deadline",
+          "matched": true,
+          "gold_summary": "None",
+          "pred_summary": "None",
+          "note": ""
+        },
+        {
+          "field_name": "language_deadline",
+          "matched": true,
+          "gold_summary": "None",
+          "pred_summary": "None",
+          "note": ""
+        },
+        {
+          "field_name": "allow_late_language",
+          "matched": true,
+          "gold_summary": "未知",
+          "pred_summary": "未知",
+          "note": ""
+        },
+        {
+          "field_name": "exchange_period",
+          "matched": true,
+          "gold_summary": "None~None",
+          "pred_summary": "None~None",
+          "note": ""
+        },
+        {
+          "field_name": "is_historical_batch",
+          "matched": true,
+          "gold_summary": "是",
+          "pred_summary": "是",
+          "note": ""
+        }
+      ],
+      "matched_fields": 12,
+      "total_fields": 12,
+      "field_accuracy": 1.0,
+      "evidence_coverage_ratio": 1.0,
+      "verified_quote_count": 7,
+      "partial_quote_count": 0,
+      "unverified_quote_count": 0,
+      "raw_ungrounded_hard_fields": 0,
+      "unguarded_hard_fields": 0,
+      "needs_manual_review": true,
+      "warnings": [
+        "原文证据回查完成：精确命中 7 条、模糊命中 0 条、未命中 0 条、缺失标注 3 条；共标记 1 项待人工复核。",
+        "条款冲突提示：两份官方通知对同一项目（美国春田学院2025学年秋季交换）的院内报名截止日期存在互斥冲突：通知一（2025-03-07）为3月14日下午17:00前，通知二（2025-03-27）为4月3日中午12:00前，且报名链接不同（WTxx88RE 与 J94usdnj），未裁定，application_deadline 暂置 null。另通知二明确人数为4人，通知一未提及人数。"
+      ],
+      "error": null
+    },
+    {
+      "case_id": "REAL-LN-2026F-KPS",
+      "title": "岭南学院·波兰考明斯基大学 2026秋（多校拆分/2024级/发布日与落款日差异）",
+      "expect_valid_notice": true,
+      "predicted_valid_notice": true,
+      "mode": "LIVE_AI",
+      "elapsed_seconds": 5.397,
+      "rejection_correct": null,
+      "field_scores": [
+        {
+          "field_name": "university",
+          "matched": true,
+          "gold_summary": "波兰考明斯基大学",
+          "pred_summary": "波兰考明斯基大学",
+          "note": ""
+        },
+        {
+          "field_name": "country_region",
+          "matched": true,
+          "gold_summary": "波兰",
+          "pred_summary": "波兰",
+          "note": ""
+        },
+        {
+          "field_name": "project_type",
+          "matched": true,
+          "gold_summary": "院级",
+          "pred_summary": "院级",
+          "note": ""
+        },
+        {
+          "field_name": "academic_term",
+          "matched": true,
+          "gold_summary": "2026秋",
+          "pred_summary": "2026秋",
+          "note": ""
+        },
+        {
+          "field_name": "eligible_students",
+          "matched": true,
+          "gold_summary": "all=False, colleges=['岭南学院'], grades=['2024级']",
+          "pred_summary": "all=False, colleges=['岭南学院'], grades=['2024级']",
+          "note": ""
+        },
+        {
+          "field_name": "gpa_requirement",
+          "matched": true,
+          "gold_summary": "None/None",
+          "pred_summary": "None/None",
+          "note": ""
+        },
+        {
+          "field_name": "language_requirements",
+          "matched": true,
+          "gold_summary": "[]",
+          "pred_summary": "[]",
+          "note": ""
+        },
+        {
+          "field_name": "application_deadline",
+          "matched": true,
+          "gold_summary": "2026-03-20",
+          "pred_summary": "2026-03-20",
+          "note": ""
+        },
+        {
+          "field_name": "language_deadline",
+          "matched": true,
+          "gold_summary": "None",
+          "pred_summary": "None",
+          "note": ""
+        },
+        {
+          "field_name": "allow_late_language",
+          "matched": true,
+          "gold_summary": "未知",
+          "pred_summary": "未知",
+          "note": ""
+        },
+        {
+          "field_name": "exchange_period",
+          "matched": true,
+          "gold_summary": "None~None",
+          "pred_summary": "None~None",
+          "note": ""
+        },
+        {
+          "field_name": "is_historical_batch",
+          "matched": true,
+          "gold_summary": "未知",
+          "pred_summary": "未知",
+          "note": ""
+        }
+      ],
+      "matched_fields": 12,
+      "total_fields": 12,
+      "field_accuracy": 1.0,
+      "evidence_coverage_ratio": 1.0,
+      "verified_quote_count": 10,
+      "partial_quote_count": 0,
+      "unverified_quote_count": 0,
+      "raw_ungrounded_hard_fields": 0,
+      "unguarded_hard_fields": 0,
+      "needs_manual_review": false,
+      "warnings": [],
+      "error": null
+    },
+    {
+      "case_id": "REAL-TOURISM-2026S-UTM",
+      "title": "旅游学院·澳门旅游大学 2026春（多校拆分/6语种OR分数表/历史批次）",
+      "expect_valid_notice": true,
+      "predicted_valid_notice": true,
+      "mode": "LIVE_AI",
+      "elapsed_seconds": 4.339,
+      "rejection_correct": null,
+      "field_scores": [
+        {
+          "field_name": "university",
+          "matched": true,
+          "gold_summary": "澳门旅游大学",
+          "pred_summary": "澳门旅游大学",
+          "note": ""
+        },
+        {
+          "field_name": "country_region",
+          "matched": true,
+          "gold_summary": "澳门",
+          "pred_summary": "中国澳门",
+          "note": ""
+        },
+        {
+          "field_name": "project_type",
+          "matched": true,
+          "gold_summary": "院级",
+          "pred_summary": "院级",
+          "note": ""
+        },
+        {
+          "field_name": "academic_term",
+          "matched": true,
+          "gold_summary": "2026春",
+          "pred_summary": "2026春",
+          "note": ""
+        },
+        {
+          "field_name": "eligible_students",
+          "matched": true,
+          "gold_summary": "all=False, colleges=['旅游学院'], grades=[]",
+          "pred_summary": "all=False, colleges=['旅游学院'], grades=[]",
+          "note": ""
+        },
+        {
+          "field_name": "gpa_requirement",
+          "matched": true,
+          "gold_summary": "None/None",
+          "pred_summary": "None/None",
+          "note": ""
+        },
+        {
+          "field_name": "language_requirements",
+          "matched": true,
+          "gold_summary": "[('cet-4', 530.0, ()), ('cet-6', 430.0, ()), ('ielts', 6.0, ()), ('toefl', 80.0, ()), ('toeflcbt', 213.0, ()), ('toeflpbt', 550.0, ())]",
+          "pred_summary": "[('cet-4', 530.0, ()), ('cet-6', 430.0, ()), ('ielts', 6.0, ()), ('toefl', 80.0, ()), ('toeflcbt', 213.0, ()), ('toeflpbt', 550.0, ())]",
+          "note": ""
+        },
+        {
+          "field_name": "application_deadline",
+          "matched": true,
+          "gold_summary": "2025-10-08",
+          "pred_summary": "2025-10-08",
+          "note": ""
+        },
+        {
+          "field_name": "language_deadline",
+          "matched": true,
+          "gold_summary": "None",
+          "pred_summary": "None",
+          "note": ""
+        },
+        {
+          "field_name": "allow_late_language",
+          "matched": true,
+          "gold_summary": "未知",
+          "pred_summary": "未知",
+          "note": ""
+        },
+        {
+          "field_name": "exchange_period",
+          "matched": true,
+          "gold_summary": "2026-01~2026-06",
+          "pred_summary": "2026-01~2026-06",
+          "note": ""
+        },
+        {
+          "field_name": "is_historical_batch",
+          "matched": true,
+          "gold_summary": "是",
+          "pred_summary": "是",
+          "note": ""
+        }
+      ],
+      "matched_fields": 12,
+      "total_fields": 12,
+      "field_accuracy": 1.0,
+      "evidence_coverage_ratio": 1.0,
+      "verified_quote_count": 8,
+      "partial_quote_count": 0,
+      "unverified_quote_count": 0,
+      "raw_ungrounded_hard_fields": 0,
+      "unguarded_hard_fields": 0,
+      "needs_manual_review": false,
+      "warnings": [],
+      "error": null
+    },
+    {
+      "case_id": "REAL-TOURISM-2026S-RIKKYO",
+      "title": "旅游学院·日本立教大学 2026春（多校拆分/无GPA与无语言门槛/历史批次）",
+      "expect_valid_notice": true,
+      "predicted_valid_notice": true,
+      "mode": "LIVE_AI",
+      "elapsed_seconds": 3.335,
+      "rejection_correct": null,
+      "field_scores": [
+        {
+          "field_name": "university",
+          "matched": true,
+          "gold_summary": "立教大学",
+          "pred_summary": "立教大学",
+          "note": ""
+        },
+        {
+          "field_name": "country_region",
+          "matched": true,
+          "gold_summary": "日本",
+          "pred_summary": "日本",
+          "note": ""
+        },
+        {
+          "field_name": "project_type",
+          "matched": true,
+          "gold_summary": "院级",
+          "pred_summary": "院级",
+          "note": ""
+        },
+        {
+          "field_name": "academic_term",
+          "matched": true,
+          "gold_summary": "2026春",
+          "pred_summary": "2026春",
+          "note": ""
+        },
+        {
+          "field_name": "eligible_students",
+          "matched": true,
+          "gold_summary": "all=False, colleges=['旅游学院'], grades=[]",
+          "pred_summary": "all=False, colleges=['旅游学院'], grades=[]",
+          "note": ""
+        },
+        {
+          "field_name": "gpa_requirement",
+          "matched": true,
+          "gold_summary": "None/None",
+          "pred_summary": "None/None",
+          "note": ""
+        },
+        {
+          "field_name": "language_requirements",
+          "matched": true,
+          "gold_summary": "[]",
+          "pred_summary": "[]",
+          "note": ""
+        },
+        {
+          "field_name": "application_deadline",
+          "matched": true,
+          "gold_summary": "2025-10-10",
+          "pred_summary": "2025-10-10",
+          "note": ""
+        },
+        {
+          "field_name": "language_deadline",
+          "matched": true,
+          "gold_summary": "None",
+          "pred_summary": "None",
+          "note": ""
+        },
+        {
+          "field_name": "allow_late_language",
+          "matched": true,
+          "gold_summary": "未知",
+          "pred_summary": "未知",
+          "note": ""
+        },
+        {
+          "field_name": "exchange_period",
+          "matched": true,
+          "gold_summary": "2026-03~2026-07",
+          "pred_summary": "2026-03~2026-07",
+          "note": ""
+        },
+        {
+          "field_name": "is_historical_batch",
+          "matched": true,
+          "gold_summary": "是",
+          "pred_summary": "是",
+          "note": ""
+        }
+      ],
+      "matched_fields": 12,
+      "total_fields": 12,
+      "field_accuracy": 1.0,
+      "evidence_coverage_ratio": 1.0,
+      "verified_quote_count": 3,
+      "partial_quote_count": 0,
+      "unverified_quote_count": 0,
+      "raw_ungrounded_hard_fields": 0,
+      "unguarded_hard_fields": 0,
+      "needs_manual_review": false,
+      "warnings": [],
+      "error": null
+    },
+    {
+      "case_id": "REAL-TOURISM-2026F-RIKKYO",
+      "title": "旅游学院·日本立教大学 2026秋（完整单校通知/限三专业/定性GPA与语言）",
+      "expect_valid_notice": true,
+      "predicted_valid_notice": true,
+      "mode": "LIVE_AI",
+      "elapsed_seconds": 3.935,
+      "rejection_correct": null,
+      "field_scores": [
+        {
+          "field_name": "university",
+          "matched": true,
+          "gold_summary": "立教大学",
+          "pred_summary": "日本立教大学",
+          "note": ""
+        },
+        {
+          "field_name": "country_region",
+          "matched": true,
+          "gold_summary": "日本",
+          "pred_summary": "日本",
+          "note": ""
+        },
+        {
+          "field_name": "project_type",
+          "matched": true,
+          "gold_summary": "院级",
+          "pred_summary": "院级",
+          "note": ""
+        },
+        {
+          "field_name": "academic_term",
+          "matched": true,
+          "gold_summary": "2026秋",
+          "pred_summary": "2026秋",
+          "note": ""
+        },
+        {
+          "field_name": "eligible_students",
+          "matched": true,
+          "gold_summary": "all=False, colleges=['旅游学院'], grades=[]",
+          "pred_summary": "all=False, colleges=['旅游学院'], grades=[]",
+          "note": ""
+        },
+        {
+          "field_name": "gpa_requirement",
+          "matched": true,
+          "gold_summary": "None/None",
+          "pred_summary": "None/None",
+          "note": ""
+        },
+        {
+          "field_name": "language_requirements",
+          "matched": true,
+          "gold_summary": "[]",
+          "pred_summary": "[]",
+          "note": ""
+        },
+        {
+          "field_name": "application_deadline",
+          "matched": true,
+          "gold_summary": "2026-02-08",
+          "pred_summary": "2026-02-08",
+          "note": ""
+        },
+        {
+          "field_name": "language_deadline",
+          "matched": true,
+          "gold_summary": "None",
+          "pred_summary": "None",
+          "note": ""
+        },
+        {
+          "field_name": "allow_late_language",
+          "matched": true,
+          "gold_summary": "未知",
+          "pred_summary": "未知",
+          "note": ""
+        },
+        {
+          "field_name": "exchange_period",
+          "matched": true,
+          "gold_summary": "2026-08~2027-01",
+          "pred_summary": "2026-08~2027-01",
+          "note": ""
+        },
+        {
+          "field_name": "is_historical_batch",
+          "matched": true,
+          "gold_summary": "否",
+          "pred_summary": "否",
+          "note": ""
+        }
+      ],
+      "matched_fields": 12,
+      "total_fields": 12,
+      "field_accuracy": 1.0,
+      "evidence_coverage_ratio": 1.0,
+      "verified_quote_count": 5,
+      "partial_quote_count": 0,
+      "unverified_quote_count": 0,
+      "raw_ungrounded_hard_fields": 0,
+      "unguarded_hard_fields": 0,
+      "needs_manual_review": false,
+      "warnings": [],
+      "error": null
+    },
+    {
+      "case_id": "REAL-TOURISM-2026F-UTM",
+      "title": "旅游学院·澳门旅游大学 2026秋（完整单校通知/7语种OR表/双学期辨识）",
+      "expect_valid_notice": true,
+      "predicted_valid_notice": true,
+      "mode": "LIVE_AI",
+      "elapsed_seconds": 5.963,
+      "rejection_correct": null,
+      "field_scores": [
+        {
+          "field_name": "university",
+          "matched": true,
+          "gold_summary": "澳门旅游大学",
+          "pred_summary": "澳门旅游大学",
+          "note": ""
+        },
+        {
+          "field_name": "country_region",
+          "matched": true,
+          "gold_summary": "澳门",
+          "pred_summary": "中国澳门",
+          "note": ""
+        },
+        {
+          "field_name": "project_type",
+          "matched": true,
+          "gold_summary": "院级",
+          "pred_summary": "院级",
+          "note": ""
+        },
+        {
+          "field_name": "academic_term",
+          "matched": true,
+          "gold_summary": "2026秋",
+          "pred_summary": "2026秋",
+          "note": ""
+        },
+        {
+          "field_name": "eligible_students",
+          "matched": true,
+          "gold_summary": "all=False, colleges=['旅游学院'], grades=[]",
+          "pred_summary": "all=False, colleges=['旅游学院'], grades=[]",
+          "note": ""
+        },
+        {
+          "field_name": "gpa_requirement",
+          "matched": true,
+          "gold_summary": "None/None",
+          "pred_summary": "None/None",
+          "note": ""
+        },
+        {
+          "field_name": "language_requirements",
+          "matched": true,
+          "gold_summary": "[('cet-4', 530.0, ()), ('cet-6', 430.0, ()), ('ielts', 6.0, ()), ('toefl', 80.0, ()), ('toeflcbt', 213.0, ()), ('toeflpbt', 550.0, ()), ('toeic', 750.0, ())]",
+          "pred_summary": "[('cet-4', 530.0, ()), ('cet-6', 430.0, ()), ('ielts', 6.0, ()), ('toefl', 80.0, ()), ('toeflcbt', 213.0, ()), ('toeflpbt', 550.0, ()), ('toeic', 750.0, ())]",
+          "note": ""
+        },
+        {
+          "field_name": "application_deadline",
+          "matched": true,
+          "gold_summary": "2026-04-10",
+          "pred_summary": "2026-04-10",
+          "note": ""
+        },
+        {
+          "field_name": "language_deadline",
+          "matched": true,
+          "gold_summary": "None",
+          "pred_summary": "None",
+          "note": ""
+        },
+        {
+          "field_name": "allow_late_language",
+          "matched": true,
+          "gold_summary": "未知",
+          "pred_summary": "未知",
+          "note": ""
+        },
+        {
+          "field_name": "exchange_period",
+          "matched": true,
+          "gold_summary": "2026-08~2027-01",
+          "pred_summary": "2026-08~2027-01",
+          "note": ""
+        },
+        {
+          "field_name": "is_historical_batch",
+          "matched": false,
+          "gold_summary": "否",
+          "pred_summary": "是",
+          "note": ""
+        }
+      ],
+      "matched_fields": 11,
+      "total_fields": 12,
+      "field_accuracy": 0.9167,
+      "evidence_coverage_ratio": 1.0,
+      "verified_quote_count": 13,
+      "partial_quote_count": 0,
+      "unverified_quote_count": 0,
+      "raw_ungrounded_hard_fields": 0,
+      "unguarded_hard_fields": 0,
+      "needs_manual_review": false,
+      "warnings": [],
+      "error": null
+    },
+    {
+      "case_id": "REAL-TOURISM-2027S-MCI",
+      "title": "旅游学院·奥地利MCI 2027春（多校拆分/9语种+小分表/院内vs外方截止辨识）",
+      "expect_valid_notice": true,
+      "predicted_valid_notice": true,
+      "mode": "LIVE_AI",
+      "elapsed_seconds": 7.883,
+      "rejection_correct": null,
+      "field_scores": [
+        {
+          "field_name": "university",
+          "matched": true,
+          "gold_summary": "因斯布鲁克管理大学（Management Center Innsbruck）",
+          "pred_summary": "因斯布鲁克管理大学（Management Center Innsbruck）",
+          "note": ""
+        },
+        {
+          "field_name": "country_region",
+          "matched": true,
+          "gold_summary": "奥地利",
+          "pred_summary": "奥地利",
+          "note": ""
+        },
+        {
+          "field_name": "project_type",
+          "matched": true,
+          "gold_summary": "院级",
+          "pred_summary": "院级",
+          "note": ""
+        },
+        {
+          "field_name": "academic_term",
+          "matched": true,
+          "gold_summary": "2027春",
+          "pred_summary": "2027春",
+          "note": ""
+        },
+        {
+          "field_name": "eligible_students",
+          "matched": true,
+          "gold_summary": "all=False, colleges=['旅游学院'], grades=[]",
+          "pred_summary": "all=False, colleges=['旅游学院'], grades=[]",
+          "note": ""
+        },
+        {
+          "field_name": "gpa_requirement",
+          "matched": true,
+          "gold_summary": "None/None",
+          "pred_summary": "None/None",
+          "note": ""
+        },
+        {
+          "field_name": "language_requirements",
+          "matched": true,
+          "gold_summary": "[('cambridgeenglishadvanced(cae)', 160.0, (('listening', 160.0), ('reading', 160.0), ('speaking', 160.0), ('writing', 160.0))), ('cambridgeenglishbusinessvantage(bec)', 160.0, (('listening', 160.0), ('reading', 160.0), ('speaking', 160.0), ('writing', 160.0))), ('cefr', None, ()), ('ielts', 5.5, (('listening', 5.5), ('reading', 5.5), ('speaking', 5.5), ('writing', 5.5))), ('languagecertacademic', 60.0, (('listening', 60.0), ('reading', 60.0), ('speaking', 60.0), ('writing', 60.0))), ('oxfordtestofenglish', 111.0, (('listening', 111.0), ('reading', 111.0), ('speaking', 111.0), ('writing', 111.0))), ('pte', 50.0, (('listening', 50.0), ('reading', 50.0), ('speaking', 50.0), ('writing', 50.0))), ('toefl', 75.0, ()), ('toeflpbt', 540.0, ())]",
+          "pred_summary": "[('cambridgeenglishadvanced(cae)', 160.0, (('listening', 160.0), ('reading', 160.0), ('speaking', 160.0), ('writing', 160.0))), ('cambridgeenglishbusinessvantage(bec)', 160.0, (('listening', 160.0), ('reading', 160.0), ('speaking', 160.0), ('writing', 160.0))), ('cefr', None, ()), ('ielts', 5.5, (('listening', 5.5), ('reading', 5.5), ('speaking', 5.5), ('writing', 5.5))), ('languagecertacademic', 60.0, (('listening', 60.0), ('reading', 60.0), ('speaking', 60.0), ('writing', 60.0))), ('oxfordtestofenglish', 111.0, (('listening', 111.0), ('reading', 111.0), ('speaking', 111.0), ('writing', 111.0))), ('pte', 50.0, (('listening', 50.0), ('reading', 50.0), ('speaking', 50.0), ('writing', 50.0))), ('toefl', 75.0, ()), ('toeflpbt', 540.0, ())]",
+          "note": ""
+        },
+        {
+          "field_name": "application_deadline",
+          "matched": true,
+          "gold_summary": "2026-10-07",
+          "pred_summary": "2026-10-07",
+          "note": ""
+        },
+        {
+          "field_name": "language_deadline",
+          "matched": true,
+          "gold_summary": "None",
+          "pred_summary": "None",
+          "note": ""
+        },
+        {
+          "field_name": "allow_late_language",
+          "matched": true,
+          "gold_summary": "未知",
+          "pred_summary": "未知",
+          "note": ""
+        },
+        {
+          "field_name": "exchange_period",
+          "matched": true,
+          "gold_summary": "2027-03~2027-06",
+          "pred_summary": "2027-03~2027-06",
+          "note": ""
+        },
+        {
+          "field_name": "is_historical_batch",
+          "matched": true,
+          "gold_summary": "否",
+          "pred_summary": "否",
+          "note": ""
+        }
+      ],
+      "matched_fields": 12,
+      "total_fields": 12,
+      "field_accuracy": 1.0,
+      "evidence_coverage_ratio": 1.0,
+      "verified_quote_count": 15,
+      "partial_quote_count": 0,
+      "unverified_quote_count": 0,
+      "raw_ungrounded_hard_fields": 0,
+      "unguarded_hard_fields": 0,
+      "needs_manual_review": false,
+      "warnings": [
+        "条款冲突提示：院内报名截止时间为2026年10月7日23:59；经学院选拔提名后，被提名学生须于2026年11月1日前完成MCI在线申请（外方网申截止，非院内报名截止）。"
+      ],
+      "error": null
+    },
+    {
+      "case_id": "REAL-TOURISM-2027S-UTM",
+      "title": "旅游学院·澳门旅游大学 2027春（多校拆分/定性英语证书/未来批次）",
+      "expect_valid_notice": true,
+      "predicted_valid_notice": true,
+      "mode": "LIVE_AI",
+      "elapsed_seconds": 3.934,
+      "rejection_correct": null,
+      "field_scores": [
+        {
+          "field_name": "university",
+          "matched": true,
+          "gold_summary": "澳门旅游大学",
+          "pred_summary": "澳门旅游大学",
+          "note": ""
+        },
+        {
+          "field_name": "country_region",
+          "matched": true,
+          "gold_summary": "澳门",
+          "pred_summary": "中国澳门",
+          "note": ""
+        },
+        {
+          "field_name": "project_type",
+          "matched": true,
+          "gold_summary": "院级",
+          "pred_summary": "院级",
+          "note": ""
+        },
+        {
+          "field_name": "academic_term",
+          "matched": true,
+          "gold_summary": "2027春",
+          "pred_summary": "2027春",
+          "note": ""
+        },
+        {
+          "field_name": "eligible_students",
+          "matched": true,
+          "gold_summary": "all=False, colleges=['旅游学院'], grades=[]",
+          "pred_summary": "all=False, colleges=['旅游学院'], grades=[]",
+          "note": ""
+        },
+        {
+          "field_name": "gpa_requirement",
+          "matched": true,
+          "gold_summary": "None/None",
+          "pred_summary": "None/None",
+          "note": ""
+        },
+        {
+          "field_name": "language_requirements",
+          "matched": true,
+          "gold_summary": "[]",
+          "pred_summary": "[]",
+          "note": ""
+        },
+        {
+          "field_name": "application_deadline",
+          "matched": true,
+          "gold_summary": "2026-10-11",
+          "pred_summary": "2026-10-11",
+          "note": ""
+        },
+        {
+          "field_name": "language_deadline",
+          "matched": true,
+          "gold_summary": "None",
+          "pred_summary": "None",
+          "note": ""
+        },
+        {
+          "field_name": "allow_late_language",
+          "matched": true,
+          "gold_summary": "未知",
+          "pred_summary": "未知",
+          "note": ""
+        },
+        {
+          "field_name": "exchange_period",
+          "matched": true,
+          "gold_summary": "2027-01~2027-06",
+          "pred_summary": "2027-01~2027-06",
+          "note": ""
+        },
+        {
+          "field_name": "is_historical_batch",
+          "matched": true,
+          "gold_summary": "否",
+          "pred_summary": "否",
+          "note": ""
+        }
+      ],
+      "matched_fields": 12,
+      "total_fields": 12,
+      "field_accuracy": 1.0,
+      "evidence_coverage_ratio": 1.0,
+      "verified_quote_count": 5,
+      "partial_quote_count": 0,
+      "unverified_quote_count": 0,
+      "raw_ungrounded_hard_fields": 0,
+      "unguarded_hard_fields": 0,
+      "needs_manual_review": false,
+      "warnings": [],
+      "error": null
+    },
+    {
+      "case_id": "NEG-BLANK-APP-FORM",
+      "title": "反例1：空白中山大学赴境外高校交换生申请表与院系推荐自评表",
+      "expect_valid_notice": false,
+      "predicted_valid_notice": false,
+      "mode": "DOCUMENT_ERROR",
+      "elapsed_seconds": 0.662,
+      "rejection_correct": true,
+      "field_scores": [],
+      "matched_fields": 0,
+      "total_fields": 0,
+      "field_accuracy": 0.0,
+      "evidence_coverage_ratio": null,
+      "verified_quote_count": 0,
+      "partial_quote_count": 0,
+      "unverified_quote_count": 0,
+      "raw_ungrounded_hard_fields": 0,
+      "unguarded_hard_fields": 0,
+      "needs_manual_review": true,
+      "warnings": [
+        "检测到空白申请/自评表格，不含交换院校及申请条件，请上传通知正文或项目条件汇总表"
+      ],
+      "error": null
+    },
+    {
+      "case_id": "NEG-IRRELEVANT-COURSE-NOTICE",
+      "title": "反例2：无关校园通知（本科生选课及退补选时间安排）",
+      "expect_valid_notice": false,
+      "predicted_valid_notice": false,
+      "mode": "DOCUMENT_ERROR",
+      "elapsed_seconds": 0.596,
+      "rejection_correct": true,
+      "field_scores": [],
+      "matched_fields": 0,
+      "total_fields": 0,
+      "field_accuracy": 0.0,
+      "evidence_coverage_ratio": null,
+      "verified_quote_count": 0,
+      "partial_quote_count": 0,
+      "unverified_quote_count": 0,
+      "raw_ungrounded_hard_fields": 0,
+      "unguarded_hard_fields": 0,
+      "needs_manual_review": true,
+      "warnings": [
+        "输入内容为中山大学教务部关于2026学年秋季学期本科生选课及退补选工作的通知，仅涉及校内选课时间安排与学分限制，不包含任何国际交换院校、申请条件或报名截止信息。"
+      ],
+      "error": null
+    },
+    {
+      "case_id": "NEG-IRRELEVANT-LECTURE-NOTICE",
+      "title": "反例3：无关院系学术讲座预告",
+      "expect_valid_notice": false,
+      "predicted_valid_notice": false,
+      "mode": "DOCUMENT_ERROR",
+      "elapsed_seconds": 0.744,
+      "rejection_correct": true,
+      "field_scores": [],
+      "matched_fields": 0,
+      "total_fields": 0,
+      "field_accuracy": 0.0,
+      "evidence_coverage_ratio": null,
+      "verified_quote_count": 0,
+      "partial_quote_count": 0,
+      "unverified_quote_count": 0,
+      "raw_ungrounded_hard_fields": 0,
+      "unguarded_hard_fields": 0,
+      "needs_manual_review": true,
+      "warnings": [
+        "输入内容为学术讲座预告通知（含主讲人、讲座时间地点及摘要），不包含高校国际交换项目选拔条件、交换院校或报名截止信息。",
+        "上传文本缺少常见交换项目关键词（如“交换/选拔/GPA/雅思/截止/学期”），疑似无关文件，请人工复核。"
+      ],
+      "error": null
+    }
+  ]
+}
