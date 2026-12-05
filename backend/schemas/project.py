@@ -35,8 +35,12 @@ class GpaRequirement(BaseModel):
 class LanguageOption(BaseModel):
     """One accepted language exam option (multiple options represent OR alternatives)."""
 
-    test_type: str = Field(..., description="外语考试类型，如 IELTS / TOEFL / CET-6")
-    min_total: float | None = Field(default=None, description="总分最低要求")
+    test_type: str = Field(..., description="外语考试类型，如 IELTS / TOEFL / CET-6 / JLPT / TOPIK")
+    min_total: float | None = Field(default=None, description="总分最低要求（分数制考试使用）")
+    min_level: str | None = Field(
+        default=None,
+        description="等级制考试最低级别，如 JLPT 的 N1–N5、TOPIK 的 1级–6级",
+    )
     min_subscores: dict[str, float] = Field(
         default_factory=dict,
         description="单项小分要求，键名统一使用 listening/reading/writing/speaking",

@@ -13,14 +13,7 @@
     "raw_text": "旅游学院全日制本科生及研究生（在开始交换前，在中大至少已完成两个学期的学习）"
   },
   "gpa_requirement": null,
-  "language_requirements": [
-    {
-      "test_type": "英语水平证书",
-      "min_total": null,
-      "min_subscores": {},
-      "raw_text": "非以英语为授课语言的院校的学生，须提供英语水平证书；英语水平达标者，将于提名截止后一个月内获发录取通知书。原文未指定考试类型或最低分。"
-    }
-  ],
+  "language_requirements": null,
   "application_deadline": "2026-10-11",
   "language_deadline": null,
   "required_documents": [

@@ -25,6 +25,10 @@ class WhatIfOverrides(BaseModel):
         ge=0.0,
         description="假设调整后的外语总分",
     )
+    language_level: str | None = Field(
+        default=None,
+        description="假设调整后的外语等级（用于等级制考试，如 JLPT N1–N5 / TOPIK 1级–6级）",
+    )
     language_subscores: dict[str, float] | None = Field(
         default=None,
         description="假设调整后的单项小分，如 {'writing': 6.0}",

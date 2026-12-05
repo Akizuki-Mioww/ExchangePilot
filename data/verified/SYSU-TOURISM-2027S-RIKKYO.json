@@ -15,20 +15,7 @@
     "raw_text": "旅游学院全日制本科生及研究生（在开始交换前，在中大至少已完成两个学期的学习）"
   },
   "gpa_requirement": null,
-  "language_requirements": [
-    {
-      "test_type": "英语",
-      "min_total": null,
-      "min_subscores": {},
-      "raw_text": "Applicants are expected to have an English or Japanese proficiency equivalent to CEFR B2 level or higher to take courses at Rikkyo University."
-    },
-    {
-      "test_type": "日语",
-      "min_total": null,
-      "min_subscores": {},
-      "raw_text": "Applicants are expected to have an English or Japanese proficiency equivalent to CEFR B2 level or higher to take courses at Rikkyo University."
-    }
-  ],
+  "language_requirements": null,
   "application_deadline": "2026-10-11",
   "language_deadline": null,
   "required_documents": [
@@ -234,6 +221,7 @@
   },
   "missing_reasons": {
     "gpa_requirement": "中大通知未提及GPA门槛",
+    "language_requirements": "中大通知未提及具体语言考试类型或最低分数线；接收校附件要求英语或日语相当于CEFR B2及以上水平，待人工核实。",
     "language_deadline": "原文未提及语言成绩单独截止日期",
     "allow_late_language": "原文未提及是否允许补交语言成绩"
   },

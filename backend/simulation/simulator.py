@@ -29,7 +29,11 @@ def apply_overrides(profile: StudentProfile, overrides: WhatIfOverrides) -> Stud
     if overrides.expected_score_release_date is not None:
         sim.expected_score_release_date = overrides.expected_score_release_date or None
 
-    if overrides.language_total_score is not None or overrides.language_subscores is not None:
+    if (
+        overrides.language_total_score is not None
+        or overrides.language_level is not None
+        or overrides.language_subscores is not None
+    ):
         target_type = (overrides.language_test_type or "IELTS").strip()
         target_family = canonical_test_type(target_type)
         existing = next(
@@ -48,6 +52,7 @@ def apply_overrides(profile: StudentProfile, overrides: WhatIfOverrides) -> Stud
             existing = LanguageScore(
                 test_type=target_family or target_type.upper(),
                 total_score=overrides.language_total_score,
+                level=overrides.language_level,
                 subscores=dict(overrides.language_subscores or {}),
                 is_estimated=True,
             )
@@ -55,6 +60,8 @@ def apply_overrides(profile: StudentProfile, overrides: WhatIfOverrides) -> Stud
         else:
             if overrides.language_total_score is not None:
                 existing.total_score = overrides.language_total_score
+            if overrides.language_level is not None:
+                existing.level = overrides.language_level
             if overrides.language_subscores:
                 merged = dict(existing.subscores)
                 for key, val in overrides.language_subscores.items():

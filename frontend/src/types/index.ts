@@ -52,6 +52,7 @@ export interface GpaRequirement {
 export interface LanguageOption {
   test_type: string;
   min_total: number | null;
+  min_level?: string | null;
   min_subscores: Record<string, number>;
   raw_text: string | null;
 }
@@ -99,6 +100,7 @@ export interface ProjectListResponse {
 export interface LanguageScore {
   test_type: string;
   total_score: number | null;
+  level?: string | null;
   subscores: Record<string, number | null>;
   score_valid_until: string | null;
   is_estimated: boolean;
@@ -218,6 +220,7 @@ export interface WhatIfOverrides {
   gpa_scale?: number | null;
   language_test_type?: string | null;
   language_total_score?: number | null;
+  language_level?: string | null;
   language_subscores?: Record<string, number> | null;
   expected_exam_date?: string | null;
   expected_score_release_date?: string | null;

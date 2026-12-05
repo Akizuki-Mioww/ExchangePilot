@@ -112,6 +112,7 @@
       "gpa": 3.5,
       "language_test_type": "IELTS",
       "language_total_score": 6.5,
+      "language_level": null,
       "language_subscores": { "writing": 6.0 },
       "expected_score_release_date": "2026-03-28"
     },

@@ -8,8 +8,12 @@ from pydantic import BaseModel, Field
 class LanguageScore(BaseModel):
     """Single language test score record in the student profile."""
 
-    test_type: str = Field(..., description="外语考试类型，如 IELTS / TOEFL / CET-6")
-    total_score: float | None = Field(default=None, description="总分")
+    test_type: str = Field(..., description="外语考试类型，如 IELTS / TOEFL / CET-6 / JLPT / TOPIK")
+    total_score: float | None = Field(default=None, description="总分（分数制考试必填，等级制考试可选）")
+    level: str | None = Field(
+        default=None,
+        description="等级制考试级别，如 JLPT 的 N1–N5、TOPIK 的 1级–6级",
+    )
     subscores: dict[str, float | None] = Field(
         default_factory=dict,
         description="单项小分，键名：listening / reading / writing / speaking",

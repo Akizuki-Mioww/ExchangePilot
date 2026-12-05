@@ -20,6 +20,7 @@ Principles:
 
 from __future__ import annotations
 
+import re
 import uuid
 from dataclasses import dataclass
 from datetime import date
@@ -256,6 +257,37 @@ def _dedupe_warnings(items: list[str]) -> list[str]:
     return result
 
 
+_YM_RE = re.compile(r"^\d{4}-\d{2}$")
+_JLPT_LEVEL_EXTRACT_RE = re.compile(r"(?<![A-Za-z0-9])N\s*([1-5])(?![0-9])", re.IGNORECASE)
+_TOPIK_LEVEL_EXTRACT_RE = re.compile(r"(?:TOPIK\s*[IⅠⅡ]*\s*)?([1-6])\s*(?:级|級)", re.IGNORECASE)
+_TOPIK_DIGIT_RE = re.compile(r"^(?:level\s*|lv\.?\s*)?([1-6])$", re.IGNORECASE)
+
+
+def _normalize_min_level(test_type: str, raw_level: Any, raw_text: str | None = None) -> str | None:
+    """Normalize JLPT (N1-N5) and TOPIK (1级-6级) level values deterministically."""
+    tt_l = test_type.strip().lower()
+    if "jlpt" in tt_l or "日语" in tt_l or "日本语" in tt_l:
+        for src in (str(raw_level) if raw_level is not None else "", test_type, raw_text or ""):
+            m = _JLPT_LEVEL_EXTRACT_RE.search(src)
+            if m:
+                return f"N{m.group(1)}"
+        return None
+    if "topik" in tt_l or "韩语" in tt_l or "韩国语" in tt_l:
+        for idx, src in enumerate((str(raw_level) if raw_level is not None else "", test_type, raw_text or "")):
+            m = _TOPIK_LEVEL_EXTRACT_RE.search(src)
+            if m:
+                return f"{m.group(1)}级"
+            if idx == 0 and src.strip():
+                b = _TOPIK_DIGIT_RE.match(src.strip())
+                if b:
+                    return f"{b.group(1)}级"
+        return None
+    if raw_level is None:
+        return None
+    cleaned = str(raw_level).strip()
+    return cleaned or None
+
+
 def _coerce_optional_float(raw: Any) -> tuple[float | None, bool]:
     """Parse float or numeric string safely. Returns (value, had_invalid_nonempty_input)."""
     if raw is None:
@@ -380,6 +412,15 @@ def _normalize_draft_dict(
         alerts=alerts,
     )
 
+    # Deterministic calendar reconciliation when explicit exchange_period.end_ym (YYYY-MM) is present:
+    # avoids LLM date-arithmetic drift (e.g. marking an ongoing 2026-08~2027-01 term as historical).
+    raw_ep = normalized.get("exchange_period")
+    if isinstance(raw_ep, dict):
+        end_ym = str(raw_ep.get("end_ym") or "").strip()
+        if _YM_RE.match(end_ym):
+            today_ym = date.today().strftime("%Y-%m")
+            normalized["is_historical_batch"] = "是" if end_ym < today_ym else "否"
+
     # Normalize eligible_students lists defensively
     raw_elig = normalized.get("eligible_students")
     if isinstance(raw_elig, dict):
@@ -456,7 +497,14 @@ def _normalize_draft_dict(
             opt_copy = dict(opt)
             raw_tt = str(opt_copy.get("test_type") or "").strip()
             if raw_tt:
-                opt_copy["test_type"] = _LANGUAGE_TYPE_ALIASES.get(raw_tt.lower(), raw_tt)
+                canonical_tt = _LANGUAGE_TYPE_ALIASES.get(raw_tt.lower(), raw_tt)
+                if canonical_tt == raw_tt:
+                    # Handle level-embedded exam names such as "JLPT N2" or "TOPIK 5级"
+                    if _JLPT_LEVEL_EXTRACT_RE.search(raw_tt) and ("jlpt" in raw_tt.lower() or "日语" in raw_tt):
+                        canonical_tt = "JLPT"
+                    elif _TOPIK_LEVEL_EXTRACT_RE.search(raw_tt) and ("topik" in raw_tt.lower() or "韩语" in raw_tt or "韩国语" in raw_tt):
+                        canonical_tt = "TOPIK"
+                opt_copy["test_type"] = canonical_tt
             else:
                 opt_copy["test_type"] = "OTHER"
                 alerts.append(
@@ -466,6 +514,14 @@ def _normalize_draft_dict(
                         severity=RiskLevel.MEDIUM,
                     )
                 )
+
+            norm_lvl = _normalize_min_level(
+                raw_tt or opt_copy["test_type"],
+                opt_copy.get("min_level"),
+                opt_copy.get("raw_text") if isinstance(opt_copy.get("raw_text"), str) else None,
+            )
+            if norm_lvl is not None:
+                opt_copy["min_level"] = norm_lvl
 
             total_val, total_bad = _coerce_optional_float(opt_copy.get("min_total"))
             opt_copy["min_total"] = total_val
@@ -500,10 +556,11 @@ def _normalize_draft_dict(
             elif raw_subs is None:
                 opt_copy["min_subscores"] = {}
 
-            # Drop scoreless vague placeholder entries (e.g. "其他"/"未知"/"英语水平证书" with no score)
+            # Drop scoreless vague placeholder entries (e.g. "其他"/"未知"/"英语水平证书" with no score/level)
             # so qualitative prose does not trigger false NOT_ELIGIBLE in the deterministic rule engine.
             if (
                 opt_copy.get("min_total") is None
+                and not opt_copy.get("min_level")
                 and not opt_copy.get("min_subscores")
                 and str(opt_copy.get("test_type") or "").strip().lower() in _QUALITATIVE_LANGUAGE_PLACEHOLDERS
                 and raw_tt  # Keep empty-test_type alert behavior for malformed exam entries

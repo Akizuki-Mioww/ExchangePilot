@@ -1781,3 +1781,61 @@ def test_extractor_filters_non_grade_degree_labels_and_scoreless_language_placeh
     assert res.response.draft_project.language_requirements is None
     assert "language_requirements" in res.response.draft_project.missing_reasons
 
+
+def test_extractor_reconciles_historical_batch_from_exchange_end_ym_and_normalizes_jlpt_level() -> None:
+    notice = (
+        "旅游学院关于选派本科生于2027年春季学期赴日本早稻田大学交流学习的通知\n"
+        "学习时间：2027年3月至2027年7月。\n"
+        "选派对象：旅游学院全日制本科生；语言要求：JLPT N2 及以上或 TOPIK 5级。\n"
+        "报名截止：2026年10月10日前。"
+    )
+    payload = {
+        "is_valid_exchange_notice": True,
+        "rejection_reason": None,
+        "draft_project": {
+            "project_id": "SESSION-DATE-LVL",
+            "university": "早稻田大学",
+            "country_region": "日本",
+            "project_type": "院级",
+            "academic_term": "2027春",
+            "eligible_students": {
+                "all_colleges": False,
+                "colleges": ["旅游学院"],
+                "majors": [],
+                "grades": [],
+                "raw_text": "旅游学院全日制本科生",
+            },
+            "gpa_requirement": None,
+            "language_requirements": [
+                {"test_type": "JLPT N2", "min_total": None, "min_level": "n2", "min_subscores": {}, "raw_text": "JLPT N2 及以上"},
+                {"test_type": "TOPIK", "min_total": None, "min_level": "5", "min_subscores": {}, "raw_text": "TOPIK 5级"},
+            ],
+            "application_deadline": "2026-10-10",
+            "application_status": "截止",
+            "allow_late_language": "未知",
+            "exchange_period": {"start_ym": "2027-03", "end_ym": "2027-07", "raw_text": "2027年3月至2027年7月"},
+            "is_historical_batch": "是",  # Model wrongly marked ongoing/future term as historical
+            "evidence": {
+                "eligible_students": [{"quote": "旅游学院全日制本科生", "location": "正文第3段", "is_missing": False}],
+                "language_requirements": [{"quote": "语言要求：JLPT N2 及以上或 TOPIK 5级", "location": "正文第3段", "is_missing": False}],
+                "application_deadline": [{"quote": "报名截止：2026年10月10日前", "location": "正文第4段", "is_missing": False}],
+            },
+        },
+        "missing_fields": {},
+        "uncertain_fields": [],
+    }
+    fake_sdk = _FakeOpenAIClient([_make_completion(json.dumps(payload, ensure_ascii=False))])
+    res = extract_notice_with_report(
+        raw_text=notice,
+        client=DeepSeekClient(api_key="sk-test-date-lvl", openai_client=fake_sdk),
+    )
+    proj = res.response.draft_project
+    assert proj is not None
+    assert proj.is_historical_batch.value == "否"
+    assert proj.language_requirements is not None
+    assert proj.language_requirements[0].test_type == "JLPT"
+    assert proj.language_requirements[0].min_level == "N2"
+    assert proj.language_requirements[1].test_type == "TOPIK"
+    assert proj.language_requirements[1].min_level == "5级"
+
+

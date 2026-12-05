@@ -10,7 +10,11 @@
     "colleges": [
       "旅游学院"
     ],
-    "majors": [],
+    "majors": [
+      "旅游管理",
+      "酒店管理",
+      "会展经济与管理"
+    ],
     "grades": [],
     "raw_text": "旅游学院全日制本科生（在开始交换前，在中大至少已完成两个学期的学习）"
   },
@@ -20,20 +24,7 @@
     "scale_label": null,
     "raw_text": "学习成绩优良，重考或重修后无不及格成绩，具有较强的学习能力、实践能力和创新能力。"
   },
-  "language_requirements": [
-    {
-      "test_type": "英语（听说读写）",
-      "min_total": null,
-      "min_subscores": {},
-      "raw_text": "较好的英语听说读写能力；无具体考试/分数"
-    },
-    {
-      "test_type": "日语（听说读写）",
-      "min_total": null,
-      "min_subscores": {},
-      "raw_text": "较好的日语听说读写能力；无具体考试/分数"
-    }
-  ],
+  "language_requirements": null,
   "application_deadline": "2026-02-08",
   "language_deadline": null,
   "required_documents": [

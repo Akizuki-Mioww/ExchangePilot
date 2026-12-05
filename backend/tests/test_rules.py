@@ -856,3 +856,78 @@ def test_test_mode_restriction_in_language_raw_text_returns_needs_verification()
     assert check.status == EligibilityStatus.NEEDS_VERIFICATION
     assert "考试形式或拼分限制" in check.reason
     assert result.overall_status == EligibilityStatus.NEEDS_VERIFICATION
+
+
+def test_jlpt_level_comparison_n1_gt_n2_gt_n3_and_what_if_simulation() -> None:
+    """JLPT 采用 N1 > N2 > N3 > N4 > N5 等级序：N1 满足 N2，N3 不满足 N2，What-if 可模拟升档。"""
+    project = _project_copy(0)
+    project.language_requirements = [
+        LanguageOption(test_type="JLPT", min_level="N2", raw_text="日语能力考 N2 及以上")
+    ]
+    profile = _eligible_nus_profile()
+
+    # N1 >= N2 -> ELIGIBLE
+    profile.language_scores = [LanguageScore(test_type="JLPT", level="N1")]
+    ok_check = _check(evaluate_project(profile, project), "language_requirements")
+    assert ok_check.status == EligibilityStatus.ELIGIBLE
+    assert "N1 ≥ N2" in ok_check.reason
+
+    # N3 < N2 -> NOT_ELIGIBLE
+    profile.language_scores = [LanguageScore(test_type="JLPT", level="N3")]
+    fail_check = _check(evaluate_project(profile, project), "language_requirements")
+    assert fail_check.status == EligibilityStatus.NOT_ELIGIBLE
+    assert "N3 低于最低要求 N2" in fail_check.reason
+
+    # Missing level -> NEEDS_VERIFICATION
+    profile.language_scores = [LanguageScore(test_type="JLPT", level=None, total_score=None)]
+    miss_check = _check(evaluate_project(profile, project), "language_requirements")
+    assert miss_check.status == EligibilityStatus.NEEDS_VERIFICATION
+
+    # What-if: upgrade from N3 to N1 -> newly eligible
+    profile.language_scores = [LanguageScore(test_type="JLPT", level="N3")]
+    sim = run_simulation(
+        profile,
+        WhatIfOverrides(language_test_type="JLPT", language_level="N1"),
+        [project],
+    )
+    assert project.project_id in sim.newly_eligible_ids
+    assert sim.simulated_profile.language_scores[0].level == "N1"
+
+
+def test_topik_level_comparison_matches_level_and_legacy_numeric_requirement() -> None:
+    """TOPIK 6级 > 5级 > 4级，且兼容旧版 min_total=5.0 写法。"""
+    project = _project_copy(0)
+    project.language_requirements = [LanguageOption(test_type="TOPIK", min_total=5.0)]
+    profile = _eligible_nus_profile()
+
+    profile.language_scores = [LanguageScore(test_type="TOPIK", level="6级")]
+    ok_check = _check(evaluate_project(profile, project), "language_requirements")
+    assert ok_check.status == EligibilityStatus.ELIGIBLE
+    assert "6级 ≥ 5级" in ok_check.reason
+
+    profile.language_scores = [LanguageScore(test_type="TOPIK", level="4级")]
+    fail_check = _check(evaluate_project(profile, project), "language_requirements")
+    assert fail_check.status == EligibilityStatus.NOT_ELIGIBLE
+    assert "4级 低于最低要求 5级" in fail_check.reason
+
+
+def test_cohort_grade_matching_maps_enrollment_year_to_20xx_ji() -> None:
+    """项目 grades 写 ['2024级'] 时，2024 入学的大二学生应匹配成功，2023级项目仍为不适用。"""
+    project_2024 = _project_copy(0)
+    assert project_2024.eligible_students is not None
+    project_2024.eligible_students.grades = ["2024级"]
+
+    profile = _eligible_nus_profile()
+    profile.enrollment_year = 2024
+    profile.grade = "大二"
+
+    ok_check = _check(evaluate_project(profile, project_2024), "eligible_students")
+    assert ok_check.status == EligibilityStatus.ELIGIBLE
+
+    project_2023 = _project_copy(0)
+    assert project_2023.eligible_students is not None
+    project_2023.eligible_students.grades = ["2023级"]
+    na_check = _check(evaluate_project(profile, project_2023), "eligible_students")
+    assert na_check.status == EligibilityStatus.NOT_APPLICABLE
+    assert "2024级（大二）" in na_check.reason
+

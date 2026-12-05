@@ -11,7 +11,7 @@ import {
 } from "lucide-react";
 import { EvidenceCard } from "../components/EvidenceCard";
 import { RiskBadge } from "../components/StatusBadge";
-import { LANG_OPTIONS } from "../constants/languages";
+import { LANG_LEVEL_OPTIONS, LANG_OPTIONS } from "../constants/languages";
 import { fetchSampleNotice } from "../services/api";
 import type {
   LanguageOption,
@@ -525,6 +525,7 @@ export function NoticeParserView({
                             l.value.toLowerCase() === (opt.test_type || "").trim().toLowerCase()
                         );
                         const selectValue = matchedLang ? matchedLang.value : opt.test_type;
+                        const levelOpts = LANG_LEVEL_OPTIONS[selectValue];
                         return (
                         <div
                           key={index}
@@ -532,7 +533,18 @@ export function NoticeParserView({
                         >
                           <select
                             value={selectValue}
-                            onChange={(e) => updateLangReq(index, { test_type: e.target.value })}
+                            onChange={(e) => {
+                              const nextType = e.target.value;
+                              const nextLevels = LANG_LEVEL_OPTIONS[nextType];
+                              updateLangReq(index, {
+                                test_type: nextType,
+                                min_total: nextLevels ? null : opt.min_total,
+                                min_level: nextLevels
+                                  ? (nextLevels[1]?.value ?? nextLevels[0]?.value ?? null)
+                                  : null,
+                                min_subscores: nextLevels ? {} : opt.min_subscores,
+                              });
+                            }}
                             aria-label="语种类型"
                             className="col-span-12 rounded-lg border border-slate-300 px-2 py-1.5 sm:col-span-4"
                           >
@@ -545,38 +557,62 @@ export function NoticeParserView({
                               </option>
                             ))}
                           </select>
-                          <input
-                            type="number"
-                            step="0.5"
-                            min={0}
-                            placeholder="总分最低"
-                            aria-label="总分最低要求"
-                            value={opt.min_total ?? ""}
-                            onChange={(e) =>
-                              updateLangReq(index, {
-                                min_total: e.target.value === "" ? null : Number(e.target.value),
-                              })
-                            }
-                            className="col-span-5 w-full rounded-lg border border-slate-300 px-2 py-1.5 sm:col-span-3"
-                          />
-                          <input
-                            type="number"
-                            step="0.5"
-                            min={0}
-                            placeholder="写作最低"
-                            aria-label="写作单项最低要求"
-                            value={opt.min_subscores?.writing ?? ""}
-                            onChange={(e) => {
-                              const nextSubscores = { ...(opt.min_subscores ?? {}) };
-                              if (e.target.value === "") {
-                                delete nextSubscores.writing;
-                              } else {
-                                nextSubscores.writing = Number(e.target.value);
+                          {levelOpts ? (
+                            <select
+                              value={opt.min_level ?? ""}
+                              aria-label="最低等级要求"
+                              onChange={(e) =>
+                                updateLangReq(index, {
+                                  min_level: e.target.value || null,
+                                  min_total: null,
+                                })
                               }
-                              updateLangReq(index, { min_subscores: nextSubscores });
-                            }}
-                            className="col-span-5 w-full rounded-lg border border-slate-300 px-2 py-1.5 sm:col-span-3"
-                          />
+                              className="col-span-10 w-full rounded-lg border border-slate-300 bg-white px-2 py-1.5 sm:col-span-6"
+                            >
+                              <option value="">请选择最低等级</option>
+                              {levelOpts.map((lv) => (
+                                <option key={lv.value} value={lv.value}>
+                                  {lv.label}及以上
+                                </option>
+                              ))}
+                            </select>
+                          ) : (
+                            <>
+                              <input
+                                type="number"
+                                step="0.5"
+                                min={0}
+                                placeholder="总分最低"
+                                aria-label="总分最低要求"
+                                value={opt.min_total ?? ""}
+                                onChange={(e) =>
+                                  updateLangReq(index, {
+                                    min_total:
+                                      e.target.value === "" ? null : Number(e.target.value),
+                                  })
+                                }
+                                className="col-span-5 w-full rounded-lg border border-slate-300 px-2 py-1.5 sm:col-span-3"
+                              />
+                              <input
+                                type="number"
+                                step="0.5"
+                                min={0}
+                                placeholder="写作最低"
+                                aria-label="写作单项最低要求"
+                                value={opt.min_subscores?.writing ?? ""}
+                                onChange={(e) => {
+                                  const nextSubscores = { ...(opt.min_subscores ?? {}) };
+                                  if (e.target.value === "") {
+                                    delete nextSubscores.writing;
+                                  } else {
+                                    nextSubscores.writing = Number(e.target.value);
+                                  }
+                                  updateLangReq(index, { min_subscores: nextSubscores });
+                                }}
+                                className="col-span-5 w-full rounded-lg border border-slate-300 px-2 py-1.5 sm:col-span-3"
+                              />
+                            </>
+                          )}
                           <button
                             type="button"
                             onClick={() => removeLangReq(index)}

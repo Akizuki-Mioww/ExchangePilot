@@ -13,7 +13,7 @@
 | `academic_term` | `str` / `TEXT` | 是 | 交换年度及学期，如 `2026秋`（每批次独立保存） |
 | `eligible_students` | `EligibleStudentsRule \| null` / `TEXT(JSON)` | 否 | 含 `all_colleges`、`colleges[]`、`majors[]`、`grades[]`、`raw_text` |
 | `gpa_requirement` | `GpaRequirement \| null` / `TEXT(JSON)` | 否 | 含 `min_gpa`、`scale`（4.0/5.0/100.0）、`scale_label`、`raw_text` |
-| `language_requirements` | `LanguageOption[] \| null` / `TEXT(JSON)` | 否 | 支持多语种 OR 替代；每项含 `test_type`、`min_total`、`min_subscores` |
+| `language_requirements` | `LanguageOption[] \| null` / `TEXT(JSON)` | 否 | 支持多语种 OR 替代；每项含 `test_type`、`min_total`、`min_level`（等级制如 `N1–N5`/`1级–6级`）、`min_subscores` |
 | `application_deadline` | `str \| null` / `TEXT` | 否 | 校内/院内网申截止日期 `YYYY-MM-DD`；未知存 `null` |
 | `language_deadline` | `str \| null` / `TEXT` | 否 | 语言成绩提交/补交截止日 `YYYY-MM-DD`；未知存 `null` |
 | `required_documents` | `str[] \| null` / `TEXT(JSON)` | 否 | 申请材料清单 |

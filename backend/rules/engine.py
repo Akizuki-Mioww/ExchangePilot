@@ -40,9 +40,29 @@ TEST_TYPE_ALIASES: dict[str, tuple[str, ...]] = {
     "CET-6": ("cet6", "六级", "大学英语六级", "英语六级", "大学英语六级考试", "英语六级考试", "cet6级"),
     "TEM-4": ("tem4", "专四", "英语专业四级", "专业四级", "tem4级"),
     "DUOLINGO": ("duolingo", "多邻国", "多邻国英语测试", "duolingoenglishtest", "det"),
-    "JLPT": ("jlpt", "日语能力考"),
+    "JLPT": ("jlpt", "日语能力考", "日语能力考试", "日本语能力测试", "日语n1", "日语n2", "日语n3", "日语n4", "日语n5"),
     "TOPIK": ("topik", "韩语能力考", "韩国语能力考试"),
 }
+
+# Ordered proficiency levels for level-based exams (higher rank = stronger proficiency).
+JLPT_LEVEL_RANK: dict[str, int] = {
+    "N5": 1,
+    "N4": 2,
+    "N3": 3,
+    "N2": 4,
+    "N1": 5,
+}
+TOPIK_LEVEL_RANK: dict[str, int] = {
+    "1级": 1,
+    "2级": 2,
+    "3级": 3,
+    "4级": 4,
+    "5级": 5,
+    "6级": 6,
+}
+_JLPT_LEVEL_RE = re.compile(r"(?<![A-Za-z0-9])N\s*([1-5])(?![0-9])", re.IGNORECASE)
+_TOPIK_LEVEL_RE = re.compile(r"(?:TOPIK\s*[IⅠⅡ]*\s*)?([1-6])\s*(?:级|級)", re.IGNORECASE)
+_TOPIK_BARE_LEVEL_RE = re.compile(r"^(?:level\s*|lv\.?\s*)?([1-6])$", re.IGNORECASE)
 
 _TEST_TYPE_LOOKUP: dict[str, str] = {
     alias: canonical
@@ -263,6 +283,57 @@ def _matches_any(target: str, allowed_list: list[str]) -> bool:
     return False
 
 
+def parse_exam_level(
+    family: str | None,
+    *,
+    explicit_level: str | None = None,
+    test_type: str = "",
+    raw_text: str | None = None,
+    numeric_value: float | None = None,
+) -> tuple[str, int] | None:
+    """Parse canonical proficiency level & rank for level-based exams (JLPT N1-N5 / TOPIK 1级-6级)."""
+    if family == "JLPT":
+        for source in (explicit_level, test_type, raw_text):
+            if not source:
+                continue
+            match = _JLPT_LEVEL_RE.search(source)
+            if match:
+                label = f"N{match.group(1)}"
+                return label, JLPT_LEVEL_RANK[label]
+        return None
+
+    if family == "TOPIK":
+        for source in (explicit_level, test_type, raw_text):
+            if not source:
+                continue
+            stripped = source.strip()
+            match = _TOPIK_LEVEL_RE.search(stripped)
+            if match:
+                label = f"{match.group(1)}级"
+                return label, TOPIK_LEVEL_RANK[label]
+            if source is explicit_level:
+                bare = _TOPIK_BARE_LEVEL_RE.match(stripped)
+                if bare:
+                    label = f"{bare.group(1)}级"
+                    return label, TOPIK_LEVEL_RANK[label]
+        if numeric_value is not None and abs(numeric_value - round(numeric_value)) <= EPSILON:
+            lvl_int = int(round(numeric_value))
+            if 1 <= lvl_int <= 6:
+                label = f"{lvl_int}级"
+                return label, TOPIK_LEVEL_RANK[label]
+        return None
+
+    return None
+
+
+def _matches_grade_or_cohort(profile: StudentProfile, allowed_grades: list[str]) -> bool:
+    """Match either current grade (e.g. '大二') or enrollment cohort (e.g. '2024级')."""
+    if _matches_any(profile.grade, allowed_grades):
+        return True
+    cohort_tokens = [f"{profile.enrollment_year}级", f"{profile.enrollment_year}年入学"]
+    return any(_matches_any(token, allowed_grades) for token in cohort_tokens)
+
+
 def _check_eligible_students(
     profile: StudentProfile,
     project: ProjectRecord,
@@ -317,13 +388,16 @@ def _check_eligible_students(
             )
 
     if rule.grades:
-        if not _matches_any(profile.grade, rule.grades):
+        if not _matches_grade_or_cohort(profile, rule.grades):
             allowed_str = "、".join(rule.grades)
             return RequirementCheckItem(
                 dimension="eligible_students",
                 label="适用对象（学院/专业/年级）",
                 status=EligibilityStatus.NOT_APPLICABLE,
-                reason=f"该项目面向「{allowed_str}」本科生，您当前年级为「{profile.grade}」，暂不适用。",
+                reason=(
+                    f"该项目面向「{allowed_str}」本科生，您当前为"
+                    f"「{profile.enrollment_year}级（{profile.grade}）」，暂不适用。"
+                ),
                 gap_value=f"限 {allowed_str}",
                 evidence_keys=ev_keys,
                 evidences=ev_items,
@@ -442,8 +516,31 @@ def _evaluate_single_language_option(
         target_type = _normalize_text(option.test_type)
         matched_scores = [s for s in scores if _normalize_text(s.test_type) == target_type]
 
+    req_level = parse_exam_level(
+        option_family,
+        explicit_level=option.min_level,
+        test_type=option.test_type,
+        raw_text=option.raw_text,
+        numeric_value=option.min_total if option_family == "TOPIK" else None,
+    )
+    topik_numeric_is_level = (
+        option_family == "TOPIK"
+        and option.min_total is not None
+        and abs(option.min_total - round(option.min_total)) <= EPSILON
+        and 1 <= int(round(option.min_total)) <= 6
+    )
+
     if not matched_scores:
-        req_desc = f"{option.test_type} 总分 ≥ {option.min_total:g}" if option.min_total is not None else option.test_type
+        req_parts: list[str] = []
+        if req_level is not None:
+            req_parts.append(f"{req_level[0]} 及以上")
+        if option.min_total is not None and not topik_numeric_is_level:
+            req_parts.append(f"总分 ≥ {option.min_total:g}")
+        req_desc = (
+            f"{option.test_type} {' / '.join(req_parts)}"
+            if req_parts
+            else option.test_type
+        )
         if option.min_subscores:
             sub_desc = "、".join(
                 f"{SUBSCORE_LABELS.get(k, k)} ≥ {v:g}" for k, v in option.min_subscores.items()
@@ -463,7 +560,22 @@ def _evaluate_single_language_option(
         gap_short: list[str] = []
         missing_items: list[str] = []
 
-        if option.min_total is not None:
+        stu_level = parse_exam_level(
+            option_family,
+            explicit_level=score.level,
+            test_type=score.test_type,
+            numeric_value=score.total_score if option_family == "TOPIK" else None,
+        )
+        if req_level is not None:
+            if stu_level is None:
+                missing_items.append(f"{option.test_type} 等级未填写（要求达到 {req_level[0]} 及以上）")
+            elif stu_level[1] < req_level[1]:
+                gaps.append(
+                    f"{option.test_type} 等级 {stu_level[0]} 低于最低要求 {req_level[0]}（需达到 {req_level[0]} 及以上）"
+                )
+                gap_short.append(f"需达 {req_level[0]}（当前 {stu_level[0]}）")
+
+        if option.min_total is not None and not topik_numeric_is_level:
             if score.total_score is None:
                 missing_items.append(f"{option.test_type} 总分未填写")
             elif score.total_score + EPSILON < option.min_total:
@@ -486,17 +598,23 @@ def _evaluate_single_language_option(
                 gap_short.append(f"{cn_label}差 {diff:g}")
 
         if not gaps and not missing_items:
-            total_str = f"总分 {score.total_score:g}" if score.total_score is not None else ""
-            sub_str = ""
+            ok_parts: list[str] = []
+            if req_level is not None and stu_level is not None:
+                ok_parts.append(f"等级 {stu_level[0]} ≥ {req_level[0]}")
+            elif stu_level is not None:
+                ok_parts.append(f"等级 {stu_level[0]}")
+            if score.total_score is not None and not topik_numeric_is_level:
+                ok_parts.append(f"总分 {score.total_score:g}")
             if option.min_subscores:
                 sub_parts = [
                     f"{SUBSCORE_LABELS.get(k, k)} {score.subscores.get(k):g} ≥ {v:g}"
                     for k, v in option.min_subscores.items()
                 ]
-                sub_str = "，" + "、".join(sub_parts)
+                ok_parts.append("、".join(sub_parts))
+            detail_str = "，".join(ok_parts)
             return (
                 EligibilityStatus.ELIGIBLE,
-                f"{option.test_type} 成绩达标（{total_str}{sub_str}）。",
+                f"{option.test_type} 成绩达标（{detail_str}）。",
                 None,
                 0,
             )

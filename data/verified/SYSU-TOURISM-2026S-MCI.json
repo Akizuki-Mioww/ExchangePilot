@@ -15,14 +15,7 @@
     "raw_text": "旅游学院全日制本科生（在开始交换前，在中大至少已完成两个学年的学习）"
   },
   "gpa_requirement": null,
-  "language_requirements": [
-    {
-      "test_type": "接收校英语能力测试/在线测试",
-      "min_total": null,
-      "min_subscores": {},
-      "raw_text": "MCI附件要求TOEFL、IELTS等英语能力测试结果或MCI在线英语测试；无最低分"
-    }
-  ],
+  "language_requirements": null,
   "application_deadline": "2025-09-28",
   "language_deadline": null,
   "required_documents": [
