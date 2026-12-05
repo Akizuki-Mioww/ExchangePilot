@@ -192,6 +192,20 @@ export function WorkbenchView({
     whatIfRange &&
     (whatIfTotal < whatIfRange.total[0] || whatIfTotal > whatIfRange.total[1]);
 
+  // The simulator updates the matching language score in place (appending a new
+  // one when the override type is absent), so find it by override type instead
+  // of assuming it sits at index 0.
+  const simulatedLang = (() => {
+    if (!simulation) return null;
+    const scores = simulation.simulated_profile.language_scores;
+    if (scores.length === 0) return null;
+    const overrideType = whatIfOverrides.language_test_type;
+    if (overrideType) {
+      return scores.find((s) => s.test_type === overrideType) ?? scores[0];
+    }
+    return scores[0];
+  })();
+
   const activeSummary =
     whatIfEnabled && simulation
       ? simulation.after_summary_counts
@@ -839,10 +853,10 @@ export function WorkbenchView({
                 <span>
                   <strong>What-if 模拟结果：</strong>
                   在假设 GPA {simulation.simulated_profile.gpa?.toFixed(2)} /{" "}
-                  {langLabel(simulation.simulated_profile.language_scores[0]?.test_type ?? "")}{" "}
-                  {simulation.simulated_profile.language_scores[0]?.total_score ?? "-"}
-                  {simulation.simulated_profile.language_scores[0]?.subscores.writing != null &&
-                    `（写作 ${simulation.simulated_profile.language_scores[0]?.subscores.writing}）`}
+                  {langLabel(simulatedLang?.test_type ?? "")}{" "}
+                  {simulatedLang?.total_score ?? "-"}
+                  {simulatedLang?.subscores.writing != null &&
+                    `（写作 ${simulatedLang?.subscores.writing}）`}
                   下，共有{" "}
                   <strong className="text-emerald-700">
                     {simulation.newly_eligible_ids.length}
