@@ -2,11 +2,13 @@ import {
   ArrowRight,
   Filter,
   FlaskConical,
+  Plus,
   RefreshCw,
   RotateCcw,
   ShieldCheck,
   SlidersHorizontal,
   Sparkles,
+  Trash2,
   UserCheck,
 } from "lucide-react";
 import { EvidenceCard } from "../components/EvidenceCard";
@@ -15,6 +17,7 @@ import { EligibilityBadge } from "../components/StatusBadge";
 import type {
   CheckEligibilityResponse,
   EligibilityStatus,
+  LanguageScore,
   ProjectEligibilityResult,
   ProjectFilterState,
   ProjectRecord,
@@ -52,6 +55,86 @@ const SUMMARY_ITEMS: Array<{ key: EligibilityStatus; label: string; style: strin
   { key: "NOT_APPLICABLE", label: "不适用", style: "border-slate-200 bg-slate-100 text-slate-800" },
 ];
 
+// Canonical exam type values must stay aligned with backend rules engine aliases
+// (IELTS / TOEFL / CET-6 / TEM-4 / DUOLINGO / JLPT / TOPIK).
+const LANG_OPTIONS: Array<{ value: string; label: string }> = [
+  { value: "IELTS", label: "IELTS（雅思）" },
+  { value: "TOEFL", label: "TOEFL（托福）" },
+  { value: "CET-6", label: "CET-6（大学英语六级）" },
+  { value: "TEM-4", label: "TEM-4（英语专四）" },
+  { value: "DUOLINGO", label: "DUOLINGO（多邻国）" },
+  { value: "JLPT", label: "JLPT（日语能力考）" },
+  { value: "TOPIK", label: "TOPIK（韩语能力考）" },
+];
+
+// Advisory client-side valid ranges per exam type (hints only; the deterministic
+// backend rules engine remains the single source of truth).
+const LANG_RANGES: Record<string, { total: [number, number]; sub: [number, number] }> = {
+  IELTS: { total: [0, 9], sub: [0, 9] },
+  TOEFL: { total: [0, 120], sub: [0, 30] },
+  "CET-6": { total: [0, 710], sub: [0, 999] },
+  "TEM-4": { total: [0, 100], sub: [0, 999] },
+  DUOLINGO: { total: [0, 160], sub: [0, 160] },
+  JLPT: { total: [0, 180], sub: [0, 999] },
+  TOPIK: { total: [0, 300], sub: [0, 999] },
+};
+
+const SUBSCORE_FIELDS = [
+  { k: "listening", label: "听力" },
+  { k: "reading", label: "阅读" },
+  { k: "writing", label: "写作" },
+  { k: "speaking", label: "口语" },
+];
+
+const MAX_LANGUAGE_SCORES = 4;
+
+function langLabel(testType: string): string {
+  return LANG_OPTIONS.find((opt) => opt.value === testType)?.label ?? testType;
+}
+
+function collectProfileHints(profile: StudentProfile): string[] {
+  const hints: string[] = [];
+  if (
+    !Number.isInteger(profile.enrollment_year) ||
+    profile.enrollment_year < 2000 ||
+    profile.enrollment_year > 2100
+  ) {
+    hints.push(`入学年份应为 4 位年份（如 2024），当前为「${profile.enrollment_year}」`);
+  }
+  if (profile.gpa != null && profile.gpa > profile.gpa_scale) {
+    hints.push(
+      `当前 GPA ${profile.gpa} 高于所选 ${profile.gpa_scale} 分制上限——核验将触发「分制不一致保护」并置为待核实，请确认分制与数值`
+    );
+  }
+  if (profile.language_scores.length === 0) {
+    hints.push("请至少保留一条外语成绩记录");
+  }
+  profile.language_scores.forEach((lang, idx) => {
+    const label = langLabel(lang.test_type);
+    const range = LANG_RANGES[lang.test_type];
+    if (!range) {
+      hints.push(`第 ${idx + 1} 条外语成绩类型「${lang.test_type}」无预置范围提示，仍可正常核验`);
+      return;
+    }
+    if (
+      lang.total_score != null &&
+      (lang.total_score < range.total[0] || lang.total_score > range.total[1])
+    ) {
+      hints.push(
+        `${label} 总分 ${lang.total_score} 超出常规范围 ${range.total[0]}–${range.total[1]}，请核对`
+      );
+    }
+    Object.entries(lang.subscores ?? {}).forEach(([key, value]) => {
+      if (value != null && (value < range.sub[0] || value > range.sub[1])) {
+        hints.push(
+          `${label} ${key === "listening" ? "听力" : key === "reading" ? "阅读" : key === "writing" ? "写作" : key === "speaking" ? "口语" : key} 单项 ${value} 超出常规范围 ${range.sub[0]}–${range.sub[1]}，请核对`
+        );
+      }
+    });
+  });
+  return hints;
+}
+
 export function WorkbenchView({
   profile,
   setProfile,
@@ -72,29 +155,71 @@ export function WorkbenchView({
   onRemoveSessionProject,
   onVerifyEvidence,
 }: WorkbenchViewProps) {
-  const primaryLang = profile.language_scores[0] ?? {
-    test_type: "IELTS",
-    total_score: 6.0,
-    subscores: { listening: 6.0, reading: 6.5, writing: 5.5, speaking: 6.0 },
-    score_valid_until: "2027-08-31",
-    is_estimated: false,
+  const profileHints = collectProfileHints(profile);
+
+  const updateScore = (index: number, patch: Partial<LanguageScore>) => {
+    const next = profile.language_scores.map((lang, i) =>
+      i === index ? { ...lang, ...patch } : lang
+    );
+    setProfile({ ...profile, language_scores: next });
   };
 
-  const updatePrimaryLang = (patch: Partial<typeof primaryLang>) => {
-    const updated = { ...primaryLang, ...patch };
-    const rest = profile.language_scores.slice(1);
-    setProfile({ ...profile, language_scores: [updated, ...rest] });
-  };
-
-  const updateSubscore = (key: string, raw: string) => {
+  const updateScoreSub = (index: number, key: string, raw: string) => {
     const num = raw === "" ? null : Number(raw);
-    updatePrimaryLang({
+    updateScore(index, {
       subscores: {
-        ...primaryLang.subscores,
+        ...(profile.language_scores[index]?.subscores ?? {}),
         [key]: Number.isNaN(num as number) ? null : num,
       },
     });
   };
+
+  const addScore = () => {
+    if (profile.language_scores.length >= MAX_LANGUAGE_SCORES) return;
+    setProfile({
+      ...profile,
+      language_scores: [
+        ...profile.language_scores,
+        {
+          test_type: "TOEFL",
+          total_score: null,
+          subscores: {},
+          score_valid_until: null,
+          is_estimated: false,
+        },
+      ],
+    });
+  };
+
+  const removeScore = (index: number) => {
+    if (profile.language_scores.length <= 1) return;
+    setProfile({
+      ...profile,
+      language_scores: profile.language_scores.filter((_, i) => i !== index),
+    });
+  };
+
+  const primaryLang = profile.language_scores[0] ?? {
+    test_type: "IELTS",
+    total_score: 6.0,
+    subscores: {},
+    score_valid_until: null,
+    is_estimated: false,
+  };
+
+  // What-if language type: follow the override once chosen, otherwise mirror the
+  // first (primary) language score in the profile.
+  const whatIfLangType =
+    whatIfOverrides.language_test_type ?? primaryLang.test_type ?? "IELTS";
+  const whatIfRange = LANG_RANGES[whatIfLangType];
+  const isIeltsLike = whatIfLangType === "IELTS" || whatIfLangType === "TOEFL";
+  const whatIfTotal = whatIfOverrides.language_total_score ?? primaryLang.total_score ?? null;
+  const whatIfWriting =
+    whatIfOverrides.language_subscores?.writing ?? primaryLang.subscores.writing ?? null;
+  const whatIfTotalHint =
+    whatIfTotal != null &&
+    whatIfRange &&
+    (whatIfTotal < whatIfRange.total[0] || whatIfTotal > whatIfRange.total[1]);
 
   const activeSummary =
     whatIfEnabled && simulation
@@ -175,12 +300,27 @@ export function WorkbenchView({
                 </select>
               </div>
               <div>
-                <label className="mb-1 block font-medium text-slate-600">目标交换学期</label>
+                <label className="mb-1 block font-medium text-slate-600">入学年份</label>
                 <input
-                  type="text"
-                  value={profile.target_term}
-                  onChange={(e) => setProfile({ ...profile, target_term: e.target.value })}
-                  className="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 focus:border-sysu-600 focus:outline-none"
+                  type="number"
+                  min={2000}
+                  max={2100}
+                  step={1}
+                  value={profile.enrollment_year}
+                  onChange={(e) =>
+                    setProfile({
+                      ...profile,
+                      enrollment_year:
+                        e.target.value === "" ? NaN : Number(e.target.value),
+                    })
+                  }
+                  className={`w-full rounded-lg border px-2.5 py-1.5 focus:border-sysu-600 focus:outline-none ${
+                    !Number.isInteger(profile.enrollment_year) ||
+                    profile.enrollment_year < 2000 ||
+                    profile.enrollment_year > 2100
+                      ? "border-amber-400 bg-amber-50/50"
+                      : "border-slate-300"
+                  }`}
                 />
               </div>
 
@@ -198,7 +338,11 @@ export function WorkbenchView({
                       gpa: e.target.value === "" ? null : Number(e.target.value),
                     })
                   }
-                  className="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 focus:border-sysu-600 focus:outline-none"
+                  className={`w-full rounded-lg border px-2.5 py-1.5 focus:border-sysu-600 focus:outline-none ${
+                    profile.gpa != null && profile.gpa > profile.gpa_scale
+                      ? "border-amber-400 bg-amber-50/50"
+                      : "border-slate-300"
+                  }`}
                 />
               </div>
               <div>
@@ -214,51 +358,14 @@ export function WorkbenchView({
                 </select>
               </div>
 
-              <div>
-                <label className="mb-1 block font-medium text-slate-600">外语考试</label>
-                <select
-                  value={primaryLang.test_type}
-                  onChange={(e) => updatePrimaryLang({ test_type: e.target.value })}
-                  className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 focus:border-sysu-600 focus:outline-none"
-                >
-                  <option value="IELTS">IELTS（雅思）</option>
-                  <option value="TOEFL">TOEFL（托福）</option>
-                  <option value="CET-6">CET-6（六级）</option>
-                </select>
-              </div>
-              <div>
-                <label className="mb-1 block font-medium text-slate-600">外语总分</label>
+              <div className="col-span-2">
+                <label className="mb-1 block font-medium text-slate-600">目标交换学期</label>
                 <input
-                  type="number"
-                  step="0.5"
-                  value={primaryLang.total_score ?? ""}
-                  onChange={(e) =>
-                    updatePrimaryLang({
-                      total_score: e.target.value === "" ? null : Number(e.target.value),
-                    })
-                  }
+                  type="text"
+                  value={profile.target_term}
+                  onChange={(e) => setProfile({ ...profile, target_term: e.target.value })}
                   className="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 focus:border-sysu-600 focus:outline-none"
                 />
-              </div>
-
-              <div className="col-span-2 grid grid-cols-4 gap-1.5">
-                {[
-                  { k: "listening", label: "听力" },
-                  { k: "reading", label: "阅读" },
-                  { k: "writing", label: "写作" },
-                  { k: "speaking", label: "口语" },
-                ].map((sub) => (
-                  <div key={sub.k}>
-                    <label className="mb-0.5 block text-[11px] text-slate-500">{sub.label}</label>
-                    <input
-                      type="number"
-                      step="0.5"
-                      value={primaryLang.subscores[sub.k] ?? ""}
-                      onChange={(e) => updateSubscore(sub.k, e.target.value)}
-                      className="w-full rounded border border-slate-300 px-2 py-1 text-xs focus:border-sysu-600 focus:outline-none"
-                    />
-                  </div>
-                ))}
               </div>
 
               <div>
@@ -269,7 +376,7 @@ export function WorkbenchView({
                   onChange={(e) =>
                     setProfile({ ...profile, expected_exam_date: e.target.value || null })
                   }
-                  className="w-full rounded-lg border border-slate-300 px-2 py-1.5 focus:border-sysu-600 focus:outline-none"
+                  className="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 focus:border-sysu-600 focus:outline-none"
                 />
               </div>
               <div>
@@ -280,10 +387,146 @@ export function WorkbenchView({
                   onChange={(e) =>
                     setProfile({ ...profile, expected_score_release_date: e.target.value || null })
                   }
-                  className="w-full rounded-lg border border-slate-300 px-2 py-1.5 focus:border-sysu-600 focus:outline-none"
+                  className="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 focus:border-sysu-600 focus:outline-none"
                 />
               </div>
             </div>
+
+            {/* Multi-entry language scores (any one can satisfy a project's requirement) */}
+            <div className="mt-3">
+              <div className="mb-1.5 flex items-center justify-between">
+                <label className="text-xs font-medium text-slate-600">
+                  外语成绩（可多条，任一条满足即可）
+                </label>
+                <span className="text-[11px] text-slate-400">
+                  {profile.language_scores.length}/{MAX_LANGUAGE_SCORES}
+                </span>
+              </div>
+              <div className="space-y-2">
+                {profile.language_scores.map((lang, index) => {
+                  const range = LANG_RANGES[lang.test_type];
+                  const showSubscores = lang.test_type === "IELTS" || lang.test_type === "TOEFL";
+                  return (
+                    <div key={index} className="rounded-lg border border-slate-200 bg-slate-50/60 p-2.5">
+                      <div className="flex items-center gap-1.5">
+                        <select
+                          value={lang.test_type}
+                          onChange={(e) => updateScore(index, { test_type: e.target.value })}
+                          className="w-full flex-1 rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-xs focus:border-sysu-600 focus:outline-none"
+                        >
+                          {LANG_OPTIONS.map((opt) => (
+                            <option key={opt.value} value={opt.value}>
+                              {opt.label}
+                            </option>
+                          ))}
+                        </select>
+                        <button
+                          type="button"
+                          onClick={() => removeScore(index)}
+                          disabled={profile.language_scores.length <= 1}
+                          title={
+                            profile.language_scores.length <= 1
+                              ? "至少保留一条外语成绩"
+                              : "删除该条外语成绩"
+                          }
+                          className="rounded-md border border-slate-300 bg-white p-1.5 text-slate-500 transition hover:border-rose-300 hover:bg-rose-50 hover:text-rose-600 disabled:cursor-not-allowed disabled:opacity-40"
+                        >
+                          <Trash2 className="h-3.5 w-3.5" />
+                        </button>
+                      </div>
+
+                      <div className="mt-1.5 grid grid-cols-2 gap-1.5">
+                        <div>
+                          <label className="mb-0.5 block text-[11px] text-slate-500">总分</label>
+                          <input
+                            type="number"
+                            step="0.5"
+                            min={0}
+                            max={range?.total[1] ?? 999}
+                            value={lang.total_score ?? ""}
+                            onChange={(e) =>
+                              updateScore(index, {
+                                total_score: e.target.value === "" ? null : Number(e.target.value),
+                              })
+                            }
+                            className={`w-full rounded border px-2 py-1 text-xs focus:border-sysu-600 focus:outline-none ${
+                              lang.total_score != null &&
+                              range &&
+                              (lang.total_score < range.total[0] || lang.total_score > range.total[1])
+                                ? "border-amber-400 bg-amber-50/60"
+                                : "border-slate-300 bg-white"
+                            }`}
+                          />
+                        </div>
+                        <div>
+                          <label className="mb-0.5 block text-[11px] text-slate-500">
+                            成绩有效期
+                          </label>
+                          <input
+                            type="date"
+                            value={lang.score_valid_until ?? ""}
+                            onChange={(e) =>
+                              updateScore(index, { score_valid_until: e.target.value || null })
+                            }
+                            className="w-full rounded border border-slate-300 bg-white px-2 py-1 text-xs focus:border-sysu-600 focus:outline-none"
+                          />
+                        </div>
+                      </div>
+
+                      {showSubscores && (
+                        <div className="mt-1.5 grid grid-cols-4 gap-1.5">
+                          {SUBSCORE_FIELDS.map((sub) => (
+                            <div key={sub.k}>
+                              <label className="mb-0.5 block text-[11px] text-slate-500">
+                                {sub.label}
+                              </label>
+                              <input
+                                type="number"
+                                step="0.5"
+                                min={0}
+                                max={range?.sub[1] ?? 999}
+                                value={lang.subscores[sub.k] ?? ""}
+                                onChange={(e) => updateScoreSub(index, sub.k, e.target.value)}
+                                className={`w-full rounded border px-2 py-1 text-xs focus:border-sysu-600 focus:outline-none ${
+                                  lang.subscores[sub.k] != null &&
+                                  range &&
+                                  (lang.subscores[sub.k]! < range.sub[0] ||
+                                    lang.subscores[sub.k]! > range.sub[1])
+                                    ? "border-amber-400 bg-amber-50/60"
+                                    : "border-slate-300 bg-white"
+                                }`}
+                              />
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+              <button
+                type="button"
+                onClick={addScore}
+                disabled={profile.language_scores.length >= MAX_LANGUAGE_SCORES}
+                className="mt-2 inline-flex items-center gap-1 rounded-lg border border-dashed border-slate-300 bg-white px-2.5 py-1.5 text-[11px] font-medium text-slate-600 transition hover:border-sysu-600 hover:bg-sysu-50 hover:text-sysu-700 disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                <Plus className="h-3.5 w-3.5" />
+                添加外语成绩（如备选 TOEFL / CET-6）
+              </button>
+            </div>
+
+            {profileHints.length > 0 && (
+              <div className="mt-3 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-[11px] leading-relaxed text-amber-900">
+                <div className="mb-1 font-semibold">
+                  录入提示（不阻断核验，后端确定性规则仍会校验）：
+                </div>
+                <ul className="list-disc space-y-0.5 pl-4">
+                  {profileHints.map((hint, idx) => (
+                    <li key={idx}>{hint}</li>
+                  ))}
+                </ul>
+              </div>
+            )}
 
             <button
               type="button"
@@ -310,7 +553,7 @@ export function WorkbenchView({
               )}
             </div>
             <p className="mb-3 text-xs text-slate-600">
-              调整假设 GPA、语言总分/写作小分或出分日期，实时测算“新增满足条件”的项目。
+              调整假设 GPA、外语类型与成绩或出分日期，实时测算“新增满足条件”的项目。
             </p>
 
             {/* Quick Presets */}
@@ -373,63 +616,109 @@ export function WorkbenchView({
               </div>
 
               <div>
-                <div className="mb-1 flex justify-between">
-                  <span className="font-medium text-slate-700">假设雅思总分</span>
-                  <span className="font-semibold text-indigo-700">
-                    {(whatIfOverrides.language_total_score ?? primaryLang.total_score ?? 6.0).toFixed(1)}
-                  </span>
-                </div>
-                <input
-                  type="range"
-                  min={5.0}
-                  max={8.5}
-                  step={0.5}
-                  value={whatIfOverrides.language_total_score ?? primaryLang.total_score ?? 6.0}
+                <label className="mb-1 block font-medium text-slate-700">
+                  假设外语考试类型
+                </label>
+                <select
+                  value={whatIfLangType}
                   onChange={(e) =>
                     setWhatIfOverrides({
                       ...whatIfOverrides,
-                      language_test_type: "IELTS",
-                      language_total_score: Number(e.target.value),
+                      language_test_type: e.target.value,
+                      language_total_score: null,
+                      language_subscores: null,
                     })
                   }
-                  className="w-full accent-indigo-600"
-                />
+                  className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 focus:border-indigo-600 focus:outline-none"
+                >
+                  {LANG_OPTIONS.map((opt) => (
+                    <option key={opt.value} value={opt.value}>
+                      {opt.label}
+                    </option>
+                  ))}
+                </select>
               </div>
 
               <div>
                 <div className="mb-1 flex justify-between">
-                  <span className="font-medium text-slate-700">假设雅思写作单项</span>
+                  <span className="font-medium text-slate-700">
+                    假设{langLabel(whatIfLangType)}总分
+                  </span>
                   <span className="font-semibold text-indigo-700">
-                    {(
-                      whatIfOverrides.language_subscores?.writing ??
-                      primaryLang.subscores.writing ??
-                      5.5
-                    ).toFixed(1)}
+                    {whatIfTotal ?? "未填"}
                   </span>
                 </div>
-                <input
-                  type="range"
-                  min={4.5}
-                  max={8.0}
-                  step={0.5}
-                  value={
-                    whatIfOverrides.language_subscores?.writing ??
-                    primaryLang.subscores.writing ??
-                    5.5
-                  }
-                  onChange={(e) =>
-                    setWhatIfOverrides({
-                      ...whatIfOverrides,
-                      language_test_type: "IELTS",
-                      language_subscores: {
-                        ...(whatIfOverrides.language_subscores ?? {}),
-                        writing: Number(e.target.value),
-                      },
-                    })
-                  }
-                  className="w-full accent-indigo-600"
-                />
+                {isIeltsLike ? (
+                  <input
+                    type="range"
+                    min={whatIfLangType === "IELTS" ? 5.0 : 40}
+                    max={whatIfLangType === "IELTS" ? 8.5 : 120}
+                    step={whatIfLangType === "IELTS" ? 0.5 : 1}
+                    value={whatIfTotal ?? (whatIfLangType === "IELTS" ? 6.0 : 90)}
+                    onChange={(e) =>
+                      setWhatIfOverrides({
+                        ...whatIfOverrides,
+                        language_test_type: whatIfLangType,
+                        language_total_score: Number(e.target.value),
+                      })
+                    }
+                    className="w-full accent-indigo-600"
+                  />
+                ) : (
+                  <input
+                    type="number"
+                    min={0}
+                    max={whatIfRange?.total[1] ?? 999}
+                    step={1}
+                    value={whatIfTotal ?? ""}
+                    onChange={(e) =>
+                      setWhatIfOverrides({
+                        ...whatIfOverrides,
+                        language_test_type: whatIfLangType,
+                        language_total_score: e.target.value === "" ? null : Number(e.target.value),
+                      })
+                    }
+                    className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 focus:border-indigo-600 focus:outline-none"
+                  />
+                )}
+                {whatIfTotalHint && whatIfRange && (
+                  <p className="mt-1 text-[11px] text-amber-700">
+                    提示：{langLabel(whatIfLangType)} 总分常规范围为 {whatIfRange.total[0]}–
+                    {whatIfRange.total[1]}，超出范围可能影响核验结论。
+                  </p>
+                )}
               </div>
+
+              {isIeltsLike && (
+                <div>
+                  <div className="mb-1 flex justify-between">
+                    <span className="font-medium text-slate-700">
+                      假设{langLabel(whatIfLangType)}写作单项
+                    </span>
+                    <span className="font-semibold text-indigo-700">
+                      {whatIfWriting ?? "未填"}
+                    </span>
+                  </div>
+                  <input
+                    type="range"
+                    min={whatIfLangType === "IELTS" ? 4.5 : 12}
+                    max={whatIfLangType === "IELTS" ? 8.0 : 30}
+                    step={whatIfLangType === "IELTS" ? 0.5 : 1}
+                    value={whatIfWriting ?? (whatIfLangType === "IELTS" ? 5.5 : 24)}
+                    onChange={(e) =>
+                      setWhatIfOverrides({
+                        ...whatIfOverrides,
+                        language_test_type: whatIfLangType,
+                        language_subscores: {
+                          ...(whatIfOverrides.language_subscores ?? {}),
+                          writing: Number(e.target.value),
+                        },
+                      })
+                    }
+                    className="w-full accent-indigo-600"
+                  />
+                </div>
+              )}
 
               <div>
                 <label className="mb-1 block font-medium text-slate-700">假设预计出分日</label>
@@ -529,6 +818,19 @@ export function WorkbenchView({
                   <option value="是">仅看历史批次</option>
                 </select>
               </div>
+              <div className="col-span-2">
+                <label className="mb-1 block text-slate-600">关键词搜索</label>
+                <input
+                  type="text"
+                  placeholder="如 新加坡国立 / 慕尼黑 / 项目编号"
+                  value={filters.keyword}
+                  onChange={(e) => setFilters({ ...filters, keyword: e.target.value })}
+                  className="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 focus:border-sysu-600 focus:outline-none"
+                />
+                <p className="mt-0.5 text-[11px] text-slate-400">
+                  支持院校 / 项目名 / 备注关键词模糊匹配
+                </p>
+              </div>
             </div>
             <button
               type="button"
@@ -565,10 +867,12 @@ export function WorkbenchView({
                 <Sparkles className="h-4 w-4 shrink-0 text-indigo-600" />
                 <span>
                   <strong>What-if 模拟结果：</strong>
-                  在假设 GPA {simulation.simulated_profile.gpa?.toFixed(2)} / 雅思{" "}
-                  {simulation.simulated_profile.language_scores[0]?.total_score ?? "-"}（写作{" "}
-                  {simulation.simulated_profile.language_scores[0]?.subscores.writing ?? "-"}）下，
-                  共有{" "}
+                  在假设 GPA {simulation.simulated_profile.gpa?.toFixed(2)} /{" "}
+                  {langLabel(simulation.simulated_profile.language_scores[0]?.test_type ?? "")}{" "}
+                  {simulation.simulated_profile.language_scores[0]?.total_score ?? "-"}
+                  {simulation.simulated_profile.language_scores[0]?.subscores.writing != null &&
+                    `（写作 ${simulation.simulated_profile.language_scores[0]?.subscores.writing}）`}
+                  下，共有{" "}
                   <strong className="text-emerald-700">
                     {simulation.newly_eligible_ids.length}
                   </strong>{" "}
