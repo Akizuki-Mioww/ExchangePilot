@@ -297,8 +297,8 @@
     "exchange_period.start_ym": "原文未提及交换开始年月",
     "exchange_period.end_ym": "原文未提及交换结束年月"
   },
-  "verification_status": "AI待复核",
-  "verified_at": null,
+  "verification_status": "已人工核验",
+  "verified_at": "2026-12-05T22:26:48+08:00",
   "is_demo_fixture": false,
   "is_session_only": false
 }

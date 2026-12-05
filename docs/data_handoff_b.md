@@ -58,11 +58,11 @@
 
 ## 核验状态与后续使用
 
-- 校验使用项目虚拟环境 `.venv\Scripts\python.exe`（Python 3.13.12，Pydantic 2.14.4），没有安装或升级依赖。实际在 PowerShell 中将校验循环经 `@' ... '@ | .\.venv\Scripts\python.exe -` 送入虚拟环境 Python。
-- 循环对每个文件执行 `ProjectRecord.model_validate_json(path.read_text(encoding="utf-8"))`；20/20 条 Pydantic Schema 校验通过。
-- 循环对每个模型执行项目函数 `verify_project_evidence(project, required_fields=[*HARD_REQUIREMENT_FIELDS, "exchange_period"], source_text=source_for(project))`。`source_for` 按证据 URL 查找 `source_register.csv` 对应的 `data/raw/` 官方 HTML/PDF 原件；RAR 只在临时目录中读取其 PDF 文本，不运行附件。
-- 覆盖率按函数实现计算：`(verified_count + missing_annotated_count) / total_checked`。为覆盖 `HARD_REQUIREMENT_FIELDS` 中的 6 个硬字段，并同时检查交换期，每条记录检查 7 个字段，共 140 项；140 项均有命中证据、明确缺失标注或冲突保留，覆盖率 **140/140（100%）**，硬字段 `UNVERIFIED` **0 项**。缺失字段以 `MISSING_ANNOTATED` 计入覆盖，100% 不代表所有条件都有原文数值；春田学院冲突字段以 `CONFLICT_PRESERVED` 计入覆盖，仍需人工裁定。
-- 首轮校验发现澳门旅游大学 2026 春的接收校语言附件长引文为 `UNVERIFIED`。依据接收校信息表 PDF 第 2 页，将对应附件引文拆为逐行原文并保留接收校条件属性后，复跑全部 20 条通过。仅修复了该项目 JSON；其他项目 JSON 未改。
+- **人工交叉核对**：B 负责人已逐条对照 `data/raw/` 中保存的原件并确认 20 条记录完成核对。按此确认，20 条记录均设为 `verification_status="已人工核验"`，并写入同一核验时间 `verified_at="2026-12-05T22:26:48+08:00"`。原项目事实、证据、缺失原因、冲突说明和原始通知未改动；冲突仍按记录保留，不表示冲突选项被擅自裁定。
+- **Schema 复验**：使用仓库 `.venv\Scripts\python.exe`（Python 3.13.12、Pydantic 2.14.4）对 `data/verified/` 的全部 20 个 JSON 执行 `ProjectRecord.model_validate_json(...)`；20/20 通过。
+- **证据覆盖复验**：通过仓库虚拟环境调用 `verify_project_evidence(project, required_fields=[*HARD_REQUIREMENT_FIELDS, "exchange_period"])`。每条检查 6 个硬字段和交换期，共 140 项；`VERIFIED`、`MISSING_ANNOTATED` 或 `CONFLICT_PRESERVED` 均按函数规则计入覆盖。本轮 140/140，硬字段 `UNVERIFIED` 为 0。
+- **本轮口径说明**：这次调用未传入 `source_text`，因此此项结果表示证据字段已提供、缺失原因已标注或冲突已保留，不代表函数本轮逐字重跑了原文摘录匹配。前一轮带原文文本的逐条匹配结果仍见下表；本次人工原件交叉核对由 B 负责人确认完成。
+- 本轮未运行数据库导入。状态更新仅表示原件交叉核对已完成人工确认；不代表未裁定的冲突被消除。
 
 ### 20 条逐文件结果
 
@@ -91,5 +91,5 @@
 | `SYSU-TOURISM-2027S-RIKKYO.json` | 通过 | V4 / M3 | 7/7 | 0 |
 | `SYSU-TOURISM-2027S-UTM.json` | 通过 | V4 / M3 | 7/7 | 0 |
 
-- 20 条当前仍全部为 **AI待复核**；没有记录标为“已人工核验”。
-- 本次没有运行数据库导入。C/A 后续仍应按对应原件人工复核内容；机器校验结果不能替代人工确认。
+- 20 条当前状态均为 **已人工核验**，`verified_at` 均为 `2026-12-05T22:26:48+08:00`。
+- 本次没有运行数据库导入。历史批次、流程日期及已保留的冲突说明仍按 JSON 中的证据和备注呈现。
