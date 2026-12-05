@@ -44,7 +44,6 @@ def _ensure_utf8_console() -> None:
 def main() -> None:
     _ensure_utf8_console()
     settings = get_settings()
-    settings = get_settings()
     parser = argparse.ArgumentParser(
         description="ExchangePilot 单命令启动入口（自动初始化 SQLite 并托管前端静态产物）"
     )

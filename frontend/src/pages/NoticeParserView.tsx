@@ -519,17 +519,26 @@ export function NoticeParserView({
                       </button>
                     </div>
                     <div className="space-y-1.5">
-                      {(draft.language_requirements ?? []).map((opt, index) => (
+                      {(draft.language_requirements ?? []).map((opt, index) => {
+                        const matchedLang = LANG_OPTIONS.find(
+                          (l) =>
+                            l.value.toLowerCase() === (opt.test_type || "").trim().toLowerCase()
+                        );
+                        const selectValue = matchedLang ? matchedLang.value : opt.test_type;
+                        return (
                         <div
                           key={index}
                           className="grid grid-cols-12 items-center gap-1.5 rounded-lg border border-slate-200 bg-white p-1.5"
                         >
                           <select
-                            value={opt.test_type}
+                            value={selectValue}
                             onChange={(e) => updateLangReq(index, { test_type: e.target.value })}
                             aria-label="语种类型"
                             className="col-span-12 rounded-lg border border-slate-300 px-2 py-1.5 sm:col-span-4"
                           >
+                            {!matchedLang && opt.test_type && (
+                              <option value={opt.test_type}>{opt.test_type}</option>
+                            )}
                             {LANG_OPTIONS.map((l) => (
                               <option key={l.value} value={l.value}>
                                 {l.label}
@@ -577,7 +586,8 @@ export function NoticeParserView({
                             <X className="mx-auto h-3.5 w-3.5" />
                           </button>
                         </div>
-                      ))}
+                        );
+                      })}
                       {!draft.language_requirements?.length && (
                         <p className="text-[11px] text-slate-400">
                           暂无外语要求条目，可点击「+ 添加语种」补录。

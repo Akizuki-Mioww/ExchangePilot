@@ -291,7 +291,7 @@ export function WorkbenchView({
                   min={2000}
                   max={2100}
                   step={1}
-                  value={profile.enrollment_year}
+                  value={Number.isFinite(profile.enrollment_year) ? profile.enrollment_year : ""}
                   onChange={(e) =>
                     setProfile({
                       ...profile,
@@ -516,8 +516,20 @@ export function WorkbenchView({
             <button
               type="button"
               onClick={onApplyEvaluation}
-              disabled={loading}
-              className="mt-3.5 inline-flex w-full items-center justify-center gap-1.5 rounded-lg bg-sysu-600 px-3 py-2 text-xs font-semibold text-white transition hover:bg-sysu-700 disabled:opacity-60"
+              disabled={
+                loading ||
+                !Number.isInteger(profile.enrollment_year) ||
+                profile.enrollment_year < 2000 ||
+                profile.enrollment_year > 2100
+              }
+              title={
+                !Number.isInteger(profile.enrollment_year) ||
+                profile.enrollment_year < 2000 ||
+                profile.enrollment_year > 2100
+                  ? "请先填写合法的 4 位入学年份（2000–2100）"
+                  : undefined
+              }
+              className="mt-3.5 inline-flex w-full items-center justify-center gap-1.5 rounded-lg bg-sysu-600 px-3 py-2 text-xs font-semibold text-white transition hover:bg-sysu-700 disabled:cursor-not-allowed disabled:opacity-60"
             >
               <RefreshCw className={`h-3.5 w-3.5 ${loading ? "animate-spin" : ""}`} />
               运行确定性资格核验
