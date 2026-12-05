@@ -1,6 +1,6 @@
 # B 数据交接
 
-统计对象为当前分支 `feat/b-data-verified-projects` 中的 `data/verified/*.json` 和 `data/raw/source_register.csv`；批次状态按记录现值统计（数据记录日期为 2026-12-05）。本文件只汇总现有数据，不代表已完成人工核验或正式 Schema 校验。
+统计对象为合入主干后的 `data/verified/*.json`（对应 PR #4 `feat/b-manual-review-status` 核验更新）和 `data/raw/source_register.csv`；批次状态按记录现值统计（数据记录日期为 2026-12-05）。20 条项目记录均已完成 B 负责人人工原件交叉核对与 Pydantic Schema / 证据覆盖复验。
 
 ## 数据概况
 
@@ -16,7 +16,7 @@
 | 历史状态“是” | 13 |
 | 历史状态“否” | 5 |
 | 历史状态“未知” | 2 |
-| 核验状态“AI待复核” | 20 |
+| 核验状态“已人工核验” | 20 |
 | 有缺失注释的记录 | 20 |
 | 有缺失注释的项目—字段路径 | 128 |
 | 有冲突标记的记录 | 3 |

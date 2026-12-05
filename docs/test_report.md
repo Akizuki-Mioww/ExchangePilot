@@ -69,6 +69,11 @@
 | `exchange_period` | 70.0% | **100.0%** | 消除“秋季学期→`YYYY-09`”脑补后全对 |
 | `is_historical_batch` | 70.0% | **90.0%** | 仅剩 1 例边缘分歧（`2026F-UTM` 报名已截止 8 个月但学期至 2027-01，模型偏保守判“是”） |
 
+- **对照 B 交接文档（`docs/data_handoff_b.md`）三个代表案例的实测观察**：
+  1. **春田学院 2025 秋跨通知截止日冲突（`SYSU-LN-2025F-SPRINGFIELD` / `REAL-LN-2025F-SPRINGFIELD-CONFLICT`）**：合并 3 月 7 日与 3 月 27 日两份官方通知原件评测。初测已检出冲突并保留双证据但仍填入较晚单值 `2025-04-03`（10/12）；调优后复测达成 **12/12（100.0%）**，成功识别两份来源指向同一项目，将 `application_deadline` 保守置 `null`，并列保留 3 月 14 日 17:00 与 4 月 3 日 12:00 两条冲突证据（7 条摘录全部精确命中、0 未命中，`needs_manual_review=true`），未静默覆盖。
+  2. **立教大学 2026 春及多阶段流程日期区分（`SYSU-TOURISM-2026S-RIKKYO` / `REAL-TOURISM-2026S-RIKKYO`，辅以 `REAL-TOURISM-2027S-MCI`）**：在旅游学院 HTML 官方正文评测中，`REAL-TOURISM-2026S-RIKKYO` 复测达成 **12/12（100.0%）**，准确保存中大院内报名截止 `2025-10-10` 与交换期 `2026-03~2026-07`，对缺失的 GPA/语言门槛零编造；同时针对正文中同时出现中大院内截止与接收校网申截止的场景，同批 `REAL-TOURISM-2027S-MCI` 复测亦达成 **12/12（100.0%）**，准确将中大院内截止 `2026-10-07` 填入 `application_deadline`，将接收校 MCI 在线申请截止 `2026-11-01` 仅作阶段说明记入 `conflict_note`，未混淆覆盖。（注：立教 2026 春的接收校提名/申请日期位于官方 RAR 附件内，未纳入本次纯 HTML 文本输入。）
+  3. **哥本哈根商学院 2024 秋定性成绩与缺失语言/月份（`SYSU-LN-2024F-CBS` / `REAL-LN-2024F-CBS`）**：初测准确区分了“学习成绩优良”定性描述（`gpa_requirement: None/None`）与原文未提及的语言条件（`language_requirements: []`），但在 `exchange_period` 误按常识推测 `2024-09~None`（11/12）；调优后复测达成 **12/12（100.0%）**，严格保留 `exchange_period: None~None` 不再按“秋季学期”补猜月份；复测中该样本出现 1 条硬性字段摘录为模糊命中（精确命中 9 条 / 模糊命中 1 条 / 未命中 0 条），已由确定性回查拦截并自动标为 `needs_manual_review=true`，无依据泄漏为 0。
+
 ### 3.3 计划书 9.2 节「通用大模型 vs ExchangePilot」四维对照实验（`--mode compare`）
 
 在同一底座模型（`deepseek-flash`）与同一 10 份真实正例清单下，分别使用 **默认岭南学院档案**（`data/fixtures/default_profile.json`）与 **脱敏旅游学院档案**（`data/fixtures/tourism_eval_profile.json`：旅游管理 · 2024 级大三 · GPA 3.4/4.0 · IELTS 6.0 写作 5.0 + CET-6 450 · 目标学期 2027 春）开展两组对照实验：
