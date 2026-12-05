@@ -1,0 +1,214 @@
+{
+  "project_id": "SYSU-TOURISM-2026S-RIKKYO",
+  "university": "立教大学",
+  "project_name": "立教大学交换项目",
+  "country_region": "日本",
+  "project_type": "院级",
+  "academic_term": "2026春",
+  "eligible_students": {
+    "all_colleges": false,
+    "colleges": [
+      "旅游学院"
+    ],
+    "majors": [],
+    "grades": [],
+    "raw_text": "旅游学院全日制本科生及研究生（在开始交换前，在中大至少已完成两个学期的学习）"
+  },
+  "gpa_requirement": null,
+  "language_requirements": null,
+  "application_deadline": "2025-10-10",
+  "language_deadline": null,
+  "required_documents": [
+    "申请表（附件1）",
+    "入学至今成绩单（中英双语版）",
+    "个人简历（中文及英文）",
+    "个人证件照一张"
+  ],
+  "source_url": "https://stm.sysu.edu.cn/node/4635",
+  "application_status": "截止",
+  "allow_late_language": "未知",
+  "exchange_period": {
+    "start_ym": "2026-03",
+    "end_ym": "2026-07",
+    "raw_text": "2026年3月—2026年7月"
+  },
+  "is_historical_batch": "是",
+  "conflict_note": "接收校2026 Spring Guidelines（官方RAR内PDF第5页）列英语/日语标准化考试证明为有则提交，课程章节另提示个别课程可能有语言要求；非中大选派门槛。接收校提名2025-09-01至10-31、申请2025-10-01至11-15（PDF第1页），与院内截止2025-10-10属不同流程，不标冲突。",
+  "evidence": {
+    "university": [
+      {
+        "quote": "日本立教大学Rikkyo University",
+        "location": "通知（三）立教大学项目段",
+        "source_url": "https://stm.sysu.edu.cn/node/4635",
+        "notice_version": "旅游学院通知；发布日期2025-09-26",
+        "is_missing": false,
+        "missing_reason": null,
+        "conflict_flag": false
+      }
+    ],
+    "country_region": [
+      {
+        "quote": "日本立教大学Rikkyo University",
+        "location": "通知（三）立教大学项目段",
+        "source_url": "https://stm.sysu.edu.cn/node/4635",
+        "notice_version": "旅游学院通知；发布日期2025-09-26",
+        "is_missing": false,
+        "missing_reason": null,
+        "conflict_flag": false
+      }
+    ],
+    "project_type": [
+      {
+        "quote": "旅游学院全日制本科生及研究生（在开始交换前，在中大至少已完成两个学期的学习）",
+        "location": "通知立教项目段选派年级；依据已确认口径映射为院级，通知未直接标注级别",
+        "source_url": "https://stm.sysu.edu.cn/node/4635",
+        "notice_version": "旅游学院通知；发布日期2025-09-26；分类映射",
+        "is_missing": false,
+        "missing_reason": null,
+        "conflict_flag": false
+      }
+    ],
+    "academic_term": [
+      {
+        "quote": "拟选派我校本科生于2026年春季学期赴境外高校交流学习",
+        "location": "通知导语/标题的学期表述",
+        "source_url": "https://stm.sysu.edu.cn/node/4635",
+        "notice_version": "旅游学院通知；发布日期2025-09-26",
+        "is_missing": false,
+        "missing_reason": null,
+        "conflict_flag": false
+      }
+    ],
+    "eligible_students": [
+      {
+        "quote": "旅游学院全日制本科生及研究生（在开始交换前，在中大至少已完成两个学期的学习）",
+        "location": "通知立教项目段选派年级",
+        "source_url": "https://stm.sysu.edu.cn/node/4635",
+        "notice_version": "旅游学院通知；发布日期2025-09-26",
+        "is_missing": false,
+        "missing_reason": null,
+        "conflict_flag": false
+      }
+    ],
+    "gpa_requirement": [
+      {
+        "quote": null,
+        "location": "通知（三）立教大学项目段；未见GPA门槛",
+        "source_url": "https://stm.sysu.edu.cn/node/4635",
+        "notice_version": "旅游学院通知；发布日期2025-09-26",
+        "is_missing": true,
+        "missing_reason": "原文未提及GPA门槛",
+        "conflict_flag": false
+      }
+    ],
+    "language_requirements": [
+      {
+        "quote": null,
+        "location": "通知立教项目段未见院内语言要求",
+        "source_url": "https://stm.sysu.edu.cn/node/4635",
+        "notice_version": "旅游学院通知；发布日期2025-09-26",
+        "is_missing": true,
+        "missing_reason": "中大通知未提及立教院内语言门槛",
+        "conflict_flag": false
+      }
+    ],
+    "application_deadline": [
+      {
+        "quote": "报名截止时间：2025年10月10日前",
+        "location": "通知立教项目段报名截止；中大院内报名截止",
+        "source_url": "https://stm.sysu.edu.cn/node/4635",
+        "notice_version": "旅游学院通知；发布日期2025-09-26；中大院内",
+        "is_missing": false,
+        "missing_reason": null,
+        "conflict_flag": false
+      }
+    ],
+    "application_status": [
+      {
+        "quote": "报名截止时间：2025年10月10日前",
+        "location": "通知立教项目段报名截止；按2026-12-05判断",
+        "source_url": "https://stm.sysu.edu.cn/node/4635",
+        "notice_version": "旅游学院通知；发布日期2025-09-26",
+        "is_missing": false,
+        "missing_reason": null,
+        "conflict_flag": false
+      }
+    ],
+    "language_deadline": [
+      {
+        "quote": null,
+        "location": "通知（三）立教大学项目段；未见语言成绩单独截止日",
+        "source_url": "https://stm.sysu.edu.cn/node/4635",
+        "notice_version": "旅游学院通知；发布日期2025-09-26",
+        "is_missing": true,
+        "missing_reason": "原文未提及语言成绩单独截止日期",
+        "conflict_flag": false
+      }
+    ],
+    "required_documents": [
+      {
+        "quote": "申请表（附件1）、入学至今成绩单（中英双语版）、个人简历（中文及英文）、个人证件照一张",
+        "location": "通知立教项目段报名材料",
+        "source_url": "https://stm.sysu.edu.cn/node/4635",
+        "notice_version": "旅游学院通知；发布日期2025-09-26",
+        "is_missing": false,
+        "missing_reason": null,
+        "conflict_flag": false
+      }
+    ],
+    "allow_late_language": [
+      {
+        "quote": null,
+        "location": "通知（三）立教大学项目段；未见补交语言成绩条款",
+        "source_url": "https://stm.sysu.edu.cn/node/4635",
+        "notice_version": "旅游学院通知；发布日期2025-09-26",
+        "is_missing": true,
+        "missing_reason": "原文未提及是否允许补交语言成绩",
+        "conflict_flag": false
+      }
+    ],
+    "exchange_period": [
+      {
+        "quote": "学习时间：2026年3月—2026年7月",
+        "location": "通知立教项目段学习时间",
+        "source_url": "https://stm.sysu.edu.cn/node/4635",
+        "notice_version": "旅游学院通知；发布日期2025-09-26",
+        "is_missing": false,
+        "missing_reason": null,
+        "conflict_flag": false
+      }
+    ],
+    "is_historical_batch": [
+      {
+        "quote": "学习时间：2026年3月—2026年7月",
+        "location": "交换期于2026年7月结束，至当前日期已结束。",
+        "source_url": "https://stm.sysu.edu.cn/node/4635",
+        "notice_version": "旅游学院通知；发布日期2025-09-26；按2026-12-05判断",
+        "is_missing": false,
+        "missing_reason": null,
+        "conflict_flag": false
+      }
+    ],
+    "conflict_note": [
+      {
+        "quote": "Nomination September 1 to October 31, 2025; Application October 1 to November 15, 2025",
+        "location": "Rikkyo University Spring 2026 Application Guidelines，PDF第1页“Application & Admission Schedule”",
+        "source_url": "https://stm.sysu.edu.cn/sites/default/files/2025-09/%E6%97%85%E6%B8%B8%E5%AD%A6%E9%99%A22026%E6%98%A5%E5%AD%A3%E5%AD%A6%E6%9C%9F%E4%BA%A4%E6%8D%A2%E9%A1%B9%E7%9B%AE%E8%B5%84%E6%96%99.rar",
+        "notice_version": "接收校补充资料；Rikkyo Spring 2026 Application Guidelines；PDF第1页",
+        "is_missing": false,
+        "missing_reason": null,
+        "conflict_flag": false
+      }
+    ]
+  },
+  "missing_reasons": {
+    "gpa_requirement": "原文未提及GPA门槛",
+    "language_requirements": "中大通知未提及院内语言门槛；接收校附件只把标准化英语/日语证明列为如有则提交，未列统一最低要求。",
+    "language_deadline": "原文未提及语言成绩单独截止日期",
+    "allow_late_language": "原文未提及是否允许补交语言成绩"
+  },
+  "verification_status": "AI待复核",
+  "verified_at": null,
+  "is_demo_fixture": false,
+  "is_session_only": false
+}
