@@ -46,6 +46,7 @@ def create_app() -> FastAPI:
     def health_check(request: Request) -> dict[str, object]:
         """Health check reporting DB readiness, static build status, and runtime AI mode."""
         runtime_key = request.headers.get("x-llm-api-key")
+        runtime_model = request.headers.get("x-llm-model")
         current_settings = get_settings()
         ensure_database_ready()
         index_html = STATIC_DIR / "index.html"
@@ -55,7 +56,10 @@ def create_app() -> FastAPI:
             "version": current_settings.app_version,
             "db_projects_count": count_projects(),
             "static_ready": index_html.exists(),
-            **current_settings.runtime_mode_summary(runtime_api_key=runtime_key),
+            **current_settings.runtime_mode_summary(
+                runtime_api_key=runtime_key,
+                runtime_model=runtime_model,
+            ),
         }
 
     for router in ALL_ROUTERS:

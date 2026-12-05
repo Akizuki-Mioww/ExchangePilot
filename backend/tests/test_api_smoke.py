@@ -17,6 +17,33 @@ def test_health_check_and_no_key_mode(client: TestClient) -> None:
     assert data["mode"] == "NO_KEY_DEMO"
 
 
+def test_health_check_passes_runtime_model_header_without_leaking_key(
+    client: TestClient,
+) -> None:
+    secret_key = "sk-runtime-health-secret-never-echo"
+    resp = client.get(
+        "/api/health",
+        headers={
+            "X-LLM-API-Key": secret_key,
+            "X-LLM-Model": "deepseek-chat",
+        },
+    )
+    assert resp.status_code == 200
+    assert secret_key not in resp.text
+    data = resp.json()
+    assert data["ai_online"] is True
+    assert data["mode"] == "ONLINE_AI"
+    assert data["model"] == "deepseek-chat"
+
+    # Model header alone without API key must stay in NO_KEY_DEMO mode
+    no_key_resp = client.get("/api/health", headers={"X-LLM-Model": "deepseek-chat"})
+    assert no_key_resp.status_code == 200
+    no_key_data = no_key_resp.json()
+    assert no_key_data["ai_online"] is False
+    assert no_key_data["mode"] == "NO_KEY_DEMO"
+    assert no_key_data["model"] is None
+
+
 def test_search_projects_and_filters(client: TestClient) -> None:
     resp = client.get("/api/projects")
     assert resp.status_code == 200
