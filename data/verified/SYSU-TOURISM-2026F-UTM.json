@@ -282,8 +282,8 @@
     "language_deadline": "原文未提及语言成绩单独截止日期",
     "allow_late_language": "原文未提及是否允许补交语言成绩"
   },
-  "verification_status": "AI待复核",
-  "verified_at": null,
+  "verification_status": "已人工核验",
+  "verified_at": "2026-12-05T22:26:48+08:00",
   "is_demo_fixture": false,
   "is_session_only": false
 }
