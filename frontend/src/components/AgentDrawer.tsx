@@ -211,9 +211,9 @@ function ToolTracePanel({
       <button
         type="button"
         onClick={() => setExpanded((v) => !v)}
-        className="flex w-full items-center justify-between gap-2 px-3 py-2 text-left text-[11px] font-semibold text-slate-700 transition hover:bg-slate-100"
+        className="flex w-full items-center justify-between gap-2 px-3 py-2 text-left text-[11px] font-semibold text-slate-700 hover:bg-slate-100/80"
       >
-        <span className="inline-flex items-center gap-1.5">
+        <span className="inline-flex items-center gap-1.5 tabular-nums">
           <Wrench className="h-3.5 w-3.5 text-sysu-700" />
           工具调用轨迹（调用 {trace.length} 次确定性工具 · 共 {totalMs} ms）
         </span>
@@ -368,22 +368,24 @@ export function AgentDrawer({
 
   return (
     <div
-      className="no-print fixed inset-0 z-50 flex justify-end bg-slate-900/40 backdrop-blur-[1px]"
+      className="no-print ui-backdrop fixed inset-0 z-50 flex justify-end bg-slate-900/35 backdrop-blur-[2px]"
       role="dialog"
       aria-modal="true"
       aria-labelledby="agent-drawer-title"
       onClick={onClose}
     >
       <aside
-        className="flex h-full w-full max-w-xl flex-col border-l border-slate-200 bg-white shadow-2xl"
+        className="ui-drawer-panel flex h-full w-full max-w-xl flex-col border-l border-slate-200/90 bg-white"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Drawer Header */}
-        <div className="flex items-center justify-between gap-2 border-b border-slate-200 bg-slate-50/95 px-4 py-3">
+        <div className="flex items-center justify-between gap-2 border-b border-slate-200/80 bg-slate-50/90 px-4 py-3.5">
           <div className="flex items-center gap-2.5">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-sysu-700 text-white shadow-sm">
-              <Bot className="h-4 w-4" />
-            </div>
+            <img
+              src="/logo.png"
+              alt="ExchangePilot"
+              className="h-8 w-8 shrink-0 rounded-lg object-contain shadow-sm ring-1 ring-slate-900/[0.08]"
+            />
             <div>
               <h2
                 id="agent-drawer-title"

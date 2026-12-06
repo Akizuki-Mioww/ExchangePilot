@@ -132,8 +132,8 @@ export function EvidenceCard({
   };
 
   return (
-    <div className="mt-3 rounded-lg border border-slate-200 bg-slate-50/70">
-      <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-2">
+    <div className="mt-3.5 rounded-xl bg-slate-50/80 ring-1 ring-inset ring-slate-900/[0.06]">
+      <div className="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2.5">
         <button
           type="button"
           onClick={() => setOpen((v) => !v)}

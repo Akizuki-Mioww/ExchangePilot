@@ -1,3 +1,7 @@
+<p align="left">
+  <img src="frontend/public/logo.png" alt="ExchangePilot Logo" width="72" />
+</p>
+
 # ExchangePilot · 中山大学本科国际交换项目条件核验与排期工作台
 
 > **产品定位**：具有字段级原文证据溯源能力的校园国际交换申请决策支持工作台（经济金融智能体设计期末小组项目 · P0 工程脚手架）。

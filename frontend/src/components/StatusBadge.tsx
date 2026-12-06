@@ -35,10 +35,12 @@ export function EligibilityBadge({
 }) {
   const meta = ELIGIBILITY_META[status];
   const sizeClass =
-    size === "sm" ? "px-2 py-0.5 text-xs" : "px-2.5 py-1 text-xs font-semibold";
+    size === "sm"
+      ? "px-2 py-0.5 text-[11px] font-medium"
+      : "px-2.5 py-1 text-xs font-semibold";
   return (
     <span
-      className={`inline-flex items-center gap-1.5 rounded-full border ${meta.classes} ${sizeClass}`}
+      className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border ${meta.classes} ${sizeClass}`}
     >
       <span className={`h-1.5 w-1.5 rounded-full ${meta.dot}`} />
       {meta.label}
@@ -69,7 +71,7 @@ export function RiskBadge({ level }: { level: RiskLevel }) {
   const meta = RISK_META[level];
   return (
     <span
-      className={`inline-flex items-center rounded-full border px-2 py-0.5 text-xs font-medium ${meta.classes}`}
+      className={`inline-flex shrink-0 items-center whitespace-nowrap rounded-full border px-2 py-0.5 text-[11px] font-semibold ${meta.classes}`}
     >
       {meta.label}
     </span>

@@ -241,8 +241,8 @@ function PlanColumn({
   icon: React.ReactNode;
 }) {
   return (
-    <div className="print-plan-column flex flex-col rounded-xl border border-slate-200 bg-white shadow-sm">
-      <div className={`rounded-t-xl border-b px-4 py-3 ${headerClass}`}>
+    <div className="surface-card print-plan-column flex flex-col overflow-hidden rounded-2xl">
+      <div className={`border-b px-4 py-3 ${headerClass}`}>
         <div className="flex items-center justify-between">
           <h3 className="flex items-center gap-1.5 text-sm font-bold">{icon}{title}</h3>
           <span className="rounded-full bg-white/80 px-2 py-0.5 text-xs font-semibold">
@@ -511,7 +511,7 @@ export function TimelinePlanView({
       </section>
 
       {/* Top Action Header (Screen Interactive Controls) */}
-      <div className="no-print flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3 shadow-sm">
+      <div className="no-print surface-card flex flex-wrap items-center justify-between gap-3 rounded-2xl px-4 py-3.5 sm:px-5">
         <div>
           <h2 className="flex items-center gap-1.5 text-sm font-bold text-slate-900">
             <CalendarClock className="h-4 w-4 text-sysu-600" />
@@ -606,7 +606,7 @@ export function TimelinePlanView({
       )}
 
       {/* Section 1: Conflicts & Overlap Alerts */}
-      <section className="print-card rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+      <section className="surface-card print-card rounded-2xl p-4 sm:p-5">
         <div className="mb-3 flex items-center justify-between">
           <h3 className="flex items-center gap-1.5 text-sm font-semibold text-slate-900">
             <AlertTriangle className="h-4 w-4 text-amber-600" />
@@ -648,7 +648,7 @@ export function TimelinePlanView({
 
       {/* Section 2: Project Deadlines Table + Chronological Timeline */}
       <div className="print-two-col-stack grid grid-cols-1 gap-5 lg:grid-cols-12">
-        <section className="print-card rounded-xl border border-slate-200 bg-white p-4 shadow-sm lg:col-span-7">
+        <section className="surface-card print-card rounded-2xl p-4 sm:p-5 lg:col-span-7">
           <h3 className="mb-3 text-sm font-semibold text-slate-900">
             各项目关键时间与补交政策一览
           </h3>
@@ -656,11 +656,11 @@ export function TimelinePlanView({
             <table className="w-full border-collapse text-left text-xs">
               <thead>
                 <tr className="border-b border-slate-200 text-slate-500">
-                  <th className="py-2 pr-3 font-medium">项目</th>
-                  <th className="py-2 pr-3 font-medium">网申截止</th>
-                  <th className="py-2 pr-3 font-medium">允许补交</th>
-                  <th className="py-2 pr-3 font-medium">交换起止</th>
-                  <th className="py-2 font-medium">风险</th>
+                  <th className="py-2 pr-3 font-medium whitespace-nowrap">项目</th>
+                  <th className="py-2 pr-3 font-medium whitespace-nowrap">网申截止</th>
+                  <th className="py-2 pr-3 font-medium whitespace-nowrap">允许补交</th>
+                  <th className="py-2 pr-3 font-medium whitespace-nowrap">交换起止</th>
+                  <th className="py-2 font-medium whitespace-nowrap">风险</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
@@ -670,7 +670,7 @@ export function TimelinePlanView({
                       <div className="font-semibold text-slate-900">{pt.university}</div>
                       <div className="text-[11px] text-slate-500">{pt.academic_term}</div>
                     </td>
-                    <td className="py-2.5 pr-3 font-mono text-slate-700">
+                    <td className="py-2.5 pr-3 font-mono tabular-nums whitespace-nowrap text-slate-700">
                       {pt.application_deadline ?? "未知"}
                       {pt.language_deadline && (
                         <div className="text-[10px] text-slate-500">
@@ -678,8 +678,8 @@ export function TimelinePlanView({
                         </div>
                       )}
                     </td>
-                    <td className="py-2.5 pr-3">{pt.allow_late_language}</td>
-                    <td className="py-2.5 pr-3 font-mono text-slate-700">
+                    <td className="py-2.5 pr-3 whitespace-nowrap">{pt.allow_late_language}</td>
+                    <td className="py-2.5 pr-3 font-mono tabular-nums whitespace-nowrap text-slate-700">
                       {pt.exchange_period?.start_ym && pt.exchange_period?.end_ym
                         ? `${pt.exchange_period.start_ym} ~ ${pt.exchange_period.end_ym}`
                         : "未知"}
@@ -697,7 +697,7 @@ export function TimelinePlanView({
           </div>
         </section>
 
-        <section className="print-card rounded-xl border border-slate-200 bg-white p-4 shadow-sm lg:col-span-5">
+        <section className="surface-card print-card rounded-2xl p-4 sm:p-5 lg:col-span-5">
           <h3 className="mb-3 text-sm font-semibold text-slate-900">
             合并排期时间线（按日期排序）
           </h3>
@@ -779,14 +779,14 @@ export function TimelinePlanView({
       {/* Optional Feishu Custom Bot Webhook Push Modal */}
       {feishuOpen && (
         <div
-          className="no-print fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-[1px]"
+          className="no-print ui-backdrop fixed inset-0 z-50 flex items-center justify-center bg-slate-900/45 p-4 backdrop-blur-[2px]"
           role="dialog"
           aria-modal="true"
           aria-labelledby="feishu-modal-title"
           onClick={() => !feishuSending && setFeishuOpen(false)}
         >
           <div
-            className="w-full max-w-lg rounded-2xl border border-slate-200 bg-white shadow-2xl"
+            className="ui-modal-panel w-full max-w-lg overflow-hidden rounded-2xl border border-slate-200/80 bg-white"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between border-b border-slate-200 px-5 py-3.5">

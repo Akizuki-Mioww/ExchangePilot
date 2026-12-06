@@ -28,10 +28,37 @@ import type {
   WhatIfOverrides,
 } from "../types";
 
+function formatLocalDateOffset(daysOffset: number): string {
+  const d = new Date();
+  d.setDate(d.getDate() + daysOffset);
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, "0");
+  const day = String(d.getDate()).padStart(2, "0");
+  return `${y}-${m}-${day}`;
+}
+
+const GRADE_OFFSETS: Record<string, number> = {
+  大一: 0,
+  大二: 1,
+  大三: 2,
+  大四: 3,
+  大五: 4,
+};
+
+function enrollmentYearForGrade(grade: string): number {
+  const now = new Date();
+  // Academic year flips in September: e.g. Dec 2026 -> 大一=2026, 大二=2025, 大三=2024, 大四=2023
+  const freshmanYear = now.getMonth() + 1 >= 9 ? now.getFullYear() : now.getFullYear() - 1;
+  return freshmanYear - (GRADE_OFFSETS[grade] ?? 1);
+}
+
+const DEFAULT_EXAM_DATE = formatLocalDateOffset(0);
+const DEFAULT_RELEASE_DATE = formatLocalDateOffset(14);
+
 const INITIAL_PROFILE: StudentProfile = {
   college: "岭南学院",
   major: "金融学",
-  enrollment_year: 2024,
+  enrollment_year: enrollmentYearForGrade("大二"),
   grade: "大二",
   gpa: 3.2,
   gpa_scale: 4.0,
@@ -44,8 +71,8 @@ const INITIAL_PROFILE: StudentProfile = {
       is_estimated: false,
     },
   ],
-  expected_exam_date: "2026-03-14",
-  expected_score_release_date: "2026-03-28",
+  expected_exam_date: DEFAULT_EXAM_DATE,
+  expected_score_release_date: DEFAULT_RELEASE_DATE,
   target_term: "2026秋",
   preferred_regions: ["新加坡", "英国", "欧洲"],
 };
@@ -81,7 +108,7 @@ export function useExchangePilot() {
     language_test_type: "IELTS",
     language_total_score: 6.5,
     language_subscores: { writing: 6.0 },
-    expected_score_release_date: "2026-03-28",
+    expected_score_release_date: DEFAULT_RELEASE_DATE,
   });
 
   const [timeline, setTimeline] = useState<CheckTimelineResponse | null>(null);
@@ -170,9 +197,15 @@ export function useExchangePilot() {
           fetchDefaultProfile(),
         ]);
         if (!active) return;
+        const todayProfile: StudentProfile = {
+          ...defProfile,
+          enrollment_year: enrollmentYearForGrade(defProfile.grade),
+          expected_exam_date: formatLocalDateOffset(0),
+          expected_score_release_date: formatLocalDateOffset(14),
+        };
         setHealth(h);
-        setProfile(defProfile);
-        await runCorePipeline(defProfile, INITIAL_FILTERS, [], false, whatIfOverrides);
+        setProfile(todayProfile);
+        await runCorePipeline(todayProfile, INITIAL_FILTERS, [], false, whatIfOverrides);
       } catch (e) {
         if (active) {
           setError(e instanceof Error ? e.message : "初始化失败，请确认后端服务已启动");

@@ -159,7 +159,7 @@ export function NoticeParserView({
   return (
     <div className="space-y-5">
       {/* Workflow Guide Banner */}
-      <div className="rounded-xl border border-slate-200 bg-white px-4 py-3 shadow-sm">
+      <div className="surface-card rounded-2xl px-4 py-3.5">
         <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
           <div className="font-semibold text-slate-900">
             新通知解析与人工复核流程（安全隔离：确认后仅加入本次会话比对，绝不污染公共项目库）
@@ -180,22 +180,22 @@ export function NoticeParserView({
 
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
         {/* Left: Upload / Paste Notice */}
-        <section className="space-y-4 rounded-xl border border-slate-200 bg-white p-4 shadow-sm lg:col-span-5">
-          <div className="flex items-center justify-between">
+        <section className="surface-card space-y-4 rounded-2xl p-4 sm:p-5 lg:col-span-5">
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 className="flex items-center gap-1.5 text-sm font-semibold text-slate-900">
-              <FileUp className="h-4 w-4 text-sysu-600" />
-              上传新通知（PDF / Word / Excel / 图片 / 文本）
+              <FileUp className="h-4 w-4 shrink-0 text-sysu-600" />
+              上传或粘贴新通知
             </h2>
             <button
               type="button"
               onClick={handleLoadSampleNoticeText}
-              className="rounded-md border border-sysu-600/30 bg-sysu-50 px-2.5 py-1 text-xs font-medium text-sysu-700 hover:bg-sysu-100"
+              className="shrink-0 whitespace-nowrap rounded-lg border border-sysu-600/30 bg-sysu-50 px-2.5 py-1 text-xs font-medium text-sysu-700 hover:bg-sysu-100"
             >
               填入样例通知文本
             </button>
           </div>
 
-          <label className="flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-slate-300 bg-slate-50/70 px-4 py-5 text-center transition hover:border-sysu-600 hover:bg-sysu-50/30">
+          <label className="flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-slate-300/90 bg-slate-50/70 px-4 py-6 text-center transition-colors duration-150 hover:border-sysu-600/70 hover:bg-sysu-50/40">
             <FileText className="h-7 w-7 text-slate-400" />
             <span className="mt-2 text-xs font-semibold text-slate-700">
               {selectedFile
@@ -309,7 +309,7 @@ export function NoticeParserView({
         </section>
 
         {/* Right: Structured Review & Evidence */}
-        <section className="space-y-4 rounded-xl border border-slate-200 bg-white p-4 shadow-sm lg:col-span-7">
+        <section className="surface-card space-y-4 rounded-2xl p-4 sm:p-5 lg:col-span-7">
           <h2 className="text-sm font-semibold text-slate-900">
             结构化抽取结果、不确定项高亮与人工复核
           </h2>

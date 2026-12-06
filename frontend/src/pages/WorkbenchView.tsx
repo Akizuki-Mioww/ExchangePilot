@@ -65,15 +65,72 @@ interface WorkbenchViewProps {
   onVerifyEvidence: (projectId: string) => void;
 }
 
-const SUMMARY_ITEMS: Array<{ key: EligibilityStatus; label: string; style: string }> = [
-  { key: "ELIGIBLE", label: "满足已知条件", style: "border-emerald-200 bg-emerald-50 text-emerald-900" },
-  { key: "NOT_ELIGIBLE", label: "暂不满足", style: "border-rose-200 bg-rose-50 text-rose-900" },
-  { key: "NEEDS_VERIFICATION", label: "待核实", style: "border-amber-200 bg-amber-50 text-amber-900" },
-  { key: "NOT_APPLICABLE", label: "不适用", style: "border-slate-200 bg-slate-100 text-slate-800" },
+const SUMMARY_ITEMS: Array<{
+  key: EligibilityStatus;
+  label: string;
+  dot: string;
+  countClass: string;
+  accentBar: string;
+}> = [
+  {
+    key: "ELIGIBLE",
+    label: "满足已知条件",
+    dot: "bg-emerald-500",
+    countClass: "text-emerald-700",
+    accentBar: "bg-emerald-500/80",
+  },
+  {
+    key: "NOT_ELIGIBLE",
+    label: "暂不满足",
+    dot: "bg-rose-500",
+    countClass: "text-rose-700",
+    accentBar: "bg-rose-500/80",
+  },
+  {
+    key: "NEEDS_VERIFICATION",
+    label: "待核实",
+    dot: "bg-amber-500",
+    countClass: "text-amber-700",
+    accentBar: "bg-amber-500/80",
+  },
+  {
+    key: "NOT_APPLICABLE",
+    label: "不适用",
+    dot: "bg-slate-400",
+    countClass: "text-slate-700",
+    accentBar: "bg-slate-300",
+  },
 ];
+
+const CARD_STATUS_ACCENT: Record<EligibilityStatus, string> = {
+  ELIGIBLE: "border-l-emerald-500",
+  NOT_ELIGIBLE: "border-l-rose-500",
+  NEEDS_VERIFICATION: "border-l-amber-500",
+  NOT_APPLICABLE: "border-l-slate-300",
+};
 
 const MAX_LANGUAGE_SCORES = 4;
 const MAX_COMPARE_PROJECTS = 4;
+const GRADE_TO_OFFSET: Record<string, number> = {
+  大一: 0,
+  大二: 1,
+  大三: 2,
+  大四: 3,
+};
+
+function computeEnrollmentYearForGrade(grade: string): number | null {
+  const offset = GRADE_TO_OFFSET[grade];
+  if (offset === undefined) return null;
+  const now = new Date();
+  const freshmanYear = now.getMonth() + 1 >= 9 ? now.getFullYear() : now.getFullYear() - 1;
+  return freshmanYear - offset;
+}
+
+function parseTargetTerm(raw: string): { year: string; season: "春" | "秋" } {
+  const season: "春" | "秋" = (raw || "").includes("春") ? "春" : "秋";
+  const digits = (raw || "").replace(/[^0-9]/g, "").slice(0, 4);
+  return { year: digits, season };
+}
 
 function collectProfileHints(profile: StudentProfile): string[] {
   const hints: string[] = [];
@@ -366,13 +423,20 @@ export function WorkbenchView({
         {/* Left Column: Profile + Filters + What-if */}
         <div className="space-y-4 lg:col-span-4">
           {/* Student Profile Form */}
-          <section className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
-            <div className="mb-3 flex items-center justify-between">
-              <h2 className="flex items-center gap-1.5 text-sm font-semibold text-slate-900">
-                <UserCheck className="h-4 w-4 text-sysu-600" />
-                个人申请档案（脱敏录入）
-              </h2>
-              <span className="text-[11px] text-slate-500">不收集姓名/学号/NetID</span>
+          <section className="surface-card rounded-2xl p-4 sm:p-5">
+            <div className="mb-3">
+              <div className="flex items-center justify-between gap-2">
+                <h2 className="flex items-center gap-1.5 whitespace-nowrap text-sm font-semibold text-slate-900">
+                  <UserCheck className="h-4 w-4 shrink-0 text-sysu-600" />
+                  个人申请档案
+                </h2>
+                <span className="shrink-0 whitespace-nowrap rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-medium text-slate-600">
+                  脱敏录入
+                </span>
+              </div>
+              <p className="mt-0.5 text-[11px] text-slate-500">
+                仅用于本地核验，不收集真实姓名、学号或 NetID
+              </p>
             </div>
 
             <div className="grid grid-cols-2 gap-2.5 text-xs">
@@ -399,7 +463,15 @@ export function WorkbenchView({
                 <label className="mb-1 block font-medium text-slate-600">年级</label>
                 <select
                   value={profile.grade}
-                  onChange={(e) => setProfile({ ...profile, grade: e.target.value })}
+                  onChange={(e) => {
+                    const nextGrade = e.target.value;
+                    const mappedYear = computeEnrollmentYearForGrade(nextGrade);
+                    setProfile({
+                      ...profile,
+                      grade: nextGrade,
+                      ...(mappedYear != null ? { enrollment_year: mappedYear } : {}),
+                    });
+                  }}
                   className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 focus:border-sysu-600 focus:outline-none"
                 >
                   <option value="大一">大一</option>
@@ -468,13 +540,78 @@ export function WorkbenchView({
               </div>
 
               <div className="col-span-2">
-                <label className="mb-1 block font-medium text-slate-600">目标交换学期</label>
-                <input
-                  type="text"
-                  value={profile.target_term}
-                  onChange={(e) => setProfile({ ...profile, target_term: e.target.value })}
-                  className="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 focus:border-sysu-600 focus:outline-none"
-                />
+                {(() => {
+                  const parsedTerm = parseTargetTerm(profile.target_term);
+                  const yearNum = Number(parsedTerm.year);
+                  const yearValid =
+                    parsedTerm.year.length === 4 &&
+                    Number.isInteger(yearNum) &&
+                    yearNum >= 2000 &&
+                    yearNum <= 2100;
+                  return (
+                    <>
+                      <div className="mb-1 flex items-center justify-between">
+                        <label className="font-medium text-slate-600">目标交换学期</label>
+                        <span className="font-mono text-[11px] font-medium text-sysu-700 tabular-nums">
+                          {parsedTerm.year || "----"}
+                          {parsedTerm.season}
+                        </span>
+                      </div>
+                      <div className="grid grid-cols-12 gap-2">
+                        <input
+                          type="number"
+                          aria-label="目标交换年份"
+                          min={2000}
+                          max={2100}
+                          step={1}
+                          placeholder="如 2026"
+                          value={parsedTerm.year}
+                          onChange={(e) => {
+                            const nextYear = e.target.value.replace(/[^0-9]/g, "").slice(0, 4);
+                            setProfile({
+                              ...profile,
+                              target_term: `${nextYear}${parsedTerm.season}`,
+                            });
+                          }}
+                          className={`col-span-6 rounded-lg border px-2.5 py-1.5 tabular-nums focus:border-sysu-600 focus:outline-none ${
+                            !yearValid
+                              ? "border-amber-400 bg-amber-50/50"
+                              : "border-slate-300 bg-white"
+                          }`}
+                        />
+                        <div
+                          role="group"
+                          aria-label="目标交换季节"
+                          className="col-span-6 grid grid-cols-2 gap-0.5 rounded-lg bg-slate-100/90 p-0.5 ring-1 ring-inset ring-slate-900/[0.06]"
+                        >
+                          {(["春", "秋"] as const).map((season) => {
+                            const active = parsedTerm.season === season;
+                            return (
+                              <button
+                                key={season}
+                                type="button"
+                                aria-pressed={active}
+                                onClick={() =>
+                                  setProfile({
+                                    ...profile,
+                                    target_term: `${parsedTerm.year}${season}`,
+                                  })
+                                }
+                                className={`rounded-md py-1 text-xs font-semibold ${
+                                  active
+                                    ? "bg-white text-sysu-800 shadow-[0_1px_2px_rgba(15,23,42,0.08),0_0_0_1px_rgba(15,23,42,0.05)]"
+                                    : "text-slate-600 hover:text-slate-900"
+                                }`}
+                              >
+                                {season}季
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    </>
+                  );
+                })()}
               </div>
 
               <div>
@@ -701,7 +838,7 @@ export function WorkbenchView({
                   ? "请先填写合法的 4 位入学年份（2000–2100）"
                   : undefined
               }
-              className="mt-3.5 inline-flex w-full items-center justify-center gap-1.5 rounded-lg bg-sysu-600 px-3 py-2 text-xs font-semibold text-white transition hover:bg-sysu-700 disabled:cursor-not-allowed disabled:opacity-60"
+              className="mt-3.5 inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-sysu-600 px-3.5 py-2.5 text-xs font-semibold text-white shadow-sm hover:bg-sysu-700 disabled:cursor-not-allowed disabled:opacity-55"
             >
               <RefreshCw className={`h-3.5 w-3.5 ${loading ? "animate-spin" : ""}`} />
               运行确定性资格核验
@@ -709,7 +846,7 @@ export function WorkbenchView({
           </section>
 
           {/* What-if Scenario Simulator */}
-          <section className="rounded-xl border border-indigo-200 bg-gradient-to-b from-indigo-50/60 to-white p-4 shadow-sm">
+          <section className="surface-card rounded-2xl bg-gradient-to-b from-indigo-50/55 via-white to-white p-4 ring-1 ring-indigo-200/70 sm:p-5">
             <div className="mb-2 flex items-center justify-between">
               <h2 className="flex items-center gap-1.5 text-sm font-semibold text-indigo-950">
                 <FlaskConical className="h-4 w-4 text-indigo-600" />
@@ -961,7 +1098,7 @@ export function WorkbenchView({
           </section>
 
           {/* Project Filters */}
-          <section className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+          <section className="surface-card rounded-2xl p-4 sm:p-5">
             <h2 className="mb-3 flex items-center gap-1.5 text-sm font-semibold text-slate-900">
               <Filter className="h-4 w-4 text-sysu-600" />
               项目库筛选
@@ -1047,10 +1184,16 @@ export function WorkbenchView({
             {SUMMARY_ITEMS.map((item) => (
               <div
                 key={item.key}
-                className={`rounded-xl border px-3.5 py-3 ${item.style}`}
+                className="surface-card relative overflow-hidden rounded-2xl px-4 py-3.5"
               >
-                <div className="text-xs font-medium opacity-85">{item.label}</div>
-                <div className="mt-1 text-2xl font-bold tracking-tight">
+                <div className={`absolute inset-x-0 top-0 h-[3px] ${item.accentBar}`} />
+                <div className="flex items-center gap-1.5 text-xs font-medium text-slate-600">
+                  <span className={`h-2 w-2 rounded-full ${item.dot}`} />
+                  <span>{item.label}</span>
+                </div>
+                <div
+                  className={`mt-1.5 text-[26px] font-bold leading-none tracking-tight tabular-nums ${item.countClass}`}
+                >
                   {activeSummary?.[item.key] ?? 0}
                 </div>
               </div>
@@ -1114,14 +1257,16 @@ export function WorkbenchView({
                 <article
                   key={result.project_id}
                   id={`project-card-${result.project_id}`}
-                  className={`scroll-mt-24 rounded-xl border bg-white p-4 shadow-sm transition ${
+                  className={`surface-card surface-card-interactive scroll-mt-24 rounded-2xl border-l-[3px] p-4 sm:p-5 ${
+                    CARD_STATUS_ACCENT[result.overall_status]
+                  } ${
                     isHighlighted
-                      ? "border-sysu-600 ring-2 ring-sysu-600/30"
+                      ? "ring-2 ring-sysu-600/40"
                       : newlyEligible
-                        ? "border-emerald-400 ring-2 ring-emerald-100"
+                        ? "ring-2 ring-emerald-400/50"
                         : isSelectedForCompare
-                          ? "border-sysu-600/60"
-                          : "border-slate-200"
+                          ? "ring-1 ring-sysu-600/40"
+                          : ""
                   }`}
                 >
                   {/* Card Header */}
@@ -1272,63 +1417,65 @@ export function WorkbenchView({
 
       {/* Lightweight Floating Comparison Bar */}
       {compareItems.length > 0 && (
-        <div className="no-print fixed bottom-4 left-1/2 z-40 w-[min(94vw,60rem)] -translate-x-1/2 rounded-2xl border border-sysu-600/30 bg-white/95 px-4 py-3 shadow-xl backdrop-blur">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
-              <span className="inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-sysu-50 px-2.5 py-1 text-xs font-bold text-sysu-800">
-                <Columns3 className="h-3.5 w-3.5" />
-                横向对比 {compareItems.length}/{MAX_COMPARE_PROJECTS}
-              </span>
-              <div className="flex flex-wrap items-center gap-1.5">
-                {compareItems.map(({ result }) => (
-                  <span
-                    key={result.project_id}
-                    className="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-slate-50 px-2.5 py-0.5 text-xs text-slate-800"
-                  >
-                    <span className="max-w-[150px] truncate font-medium">
-                      {result.university}
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() => handleRemoveCompare(result.project_id)}
-                      aria-label={`移出 ${result.university}`}
-                      className="rounded-full p-0.5 text-slate-400 hover:bg-slate-200 hover:text-slate-700"
-                    >
-                      <X className="h-3 w-3" />
-                    </button>
-                  </span>
-                ))}
-              </div>
-              {compareItems.length < 2 && (
-                <span className="text-[11px] text-slate-500">
-                  再勾选至少 1 个项目即可展开对比矩阵
+        <div className="no-print pointer-events-none fixed inset-x-0 bottom-4 z-40 flex justify-center px-3">
+          <div className="ui-floating-bar pointer-events-auto w-full max-w-4xl rounded-2xl border border-sysu-600/25 bg-white/95 px-4 py-3 backdrop-blur-md">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
+                <span className="inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-sysu-50 px-2.5 py-1 text-xs font-bold text-sysu-800 tabular-nums">
+                  <Columns3 className="h-3.5 w-3.5" />
+                  横向对比 {compareItems.length}/{MAX_COMPARE_PROJECTS}
                 </span>
-              )}
-            </div>
+                <div className="flex flex-wrap items-center gap-1.5">
+                  {compareItems.map(({ result }) => (
+                    <span
+                      key={result.project_id}
+                      className="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-slate-50 px-2.5 py-0.5 text-xs text-slate-800"
+                    >
+                      <span className="max-w-[150px] truncate font-medium">
+                        {result.university}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => handleRemoveCompare(result.project_id)}
+                        aria-label={`移出 ${result.university}`}
+                        className="rounded-full p-0.5 text-slate-400 hover:bg-slate-200 hover:text-slate-700"
+                      >
+                        <X className="h-3 w-3" />
+                      </button>
+                    </span>
+                  ))}
+                </div>
+                {compareItems.length < 2 && (
+                  <span className="text-[11px] text-slate-500">
+                    再勾选至少 1 个项目即可展开对比矩阵
+                  </span>
+                )}
+              </div>
 
-            <div className="flex shrink-0 items-center gap-2">
-              <button
-                type="button"
-                onClick={handleClearCompare}
-                className="inline-flex items-center gap-1 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-600 hover:border-rose-300 hover:text-rose-700"
-              >
-                <Trash2 className="h-3.5 w-3.5" />
-                一键清空
-              </button>
-              <button
-                type="button"
-                onClick={() => setCompareOpen(true)}
-                disabled={compareItems.length < 2}
-                title={
-                  compareItems.length < 2
-                    ? "请至少勾选 2 个项目开启横向对比"
-                    : "打开多项目横向对比矩阵"
-                }
-                className="inline-flex items-center gap-1.5 rounded-lg bg-sysu-700 px-3.5 py-1.5 text-xs font-semibold text-white shadow-sm transition hover:bg-sysu-800 disabled:cursor-not-allowed disabled:opacity-50"
-              >
-                <Columns3 className="h-3.5 w-3.5" />
-                开始横向对比（{compareItems.length}）
-              </button>
+              <div className="flex shrink-0 items-center gap-2">
+                <button
+                  type="button"
+                  onClick={handleClearCompare}
+                  className="inline-flex items-center gap-1 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-600 hover:border-rose-300 hover:text-rose-700"
+                >
+                  <Trash2 className="h-3.5 w-3.5" />
+                  一键清空
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setCompareOpen(true)}
+                  disabled={compareItems.length < 2}
+                  title={
+                    compareItems.length < 2
+                      ? "请至少勾选 2 个项目开启横向对比"
+                      : "打开多项目横向对比矩阵"
+                  }
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-sysu-700 px-3.5 py-1.5 text-xs font-semibold text-white shadow-sm hover:bg-sysu-800 disabled:cursor-not-allowed disabled:opacity-50"
+                >
+                  <Columns3 className="h-3.5 w-3.5" />
+                  开始横向对比（{compareItems.length}）
+                </button>
+              </div>
             </div>
           </div>
         </div>
