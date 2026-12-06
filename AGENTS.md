@@ -25,17 +25,17 @@
 
 ---
 
-## 二、五人模块边界与目录归属（A–E）
+## 二、五人模块边界与目录归属
 
 每位成员原则上只在自己负责的目录与分支内修改代码；跨模块改动须提交 PR 并由对应负责人交叉评审（Cross-Review）。
 
 | 角色 | 职责定位 | 归属目录与核心文件 | 交叉审查人 |
 | --- | --- | --- | --- |
-| **A 项目负责人** | 固定管线整合、契约守门人、非组员盲测与复测组织 | `backend/main.py`、`backend/config.py`、`backend/api/`、`backend/schemas/`（统筹评审）、`run.py`、`AGENTS.md`、`docs/architecture.md`、`docs/api_contract.md`、`docs/task_list.md`、`docs/user_testing/`、`docs/sessions/` | E / D |
-| **B 数据负责人** | 官方通知搜集、人工核验建库、证据表维护、数据库脚本 | `data/raw/`、`data/verified/`、`data/fixtures/`、`backend/database/`、`docs/data_dictionary.md` | A / C |
-| **C AI 模块负责人** | PDF/Word 文本解析、Prompt 工程、结构化抽取、证据校验与规划建议 | `backend/ai/`、`backend/prompts/`、`backend/tests/`（AI 与解析测试） | B / A |
-| **D 业务逻辑负责人** | 四态硬性规则引擎、排期与学期重叠检测、What-if 情景模拟 | `backend/rules/`、`backend/timeline/`、`backend/simulation/`、`backend/tests/test_rules.py` | A / E |
-| **E 前端负责人** | 三视图 Tab 界面、预构建静态托管、一键样例、启动脚本与联调 | `frontend/`、`backend/static/`（通过 `npm run build` 生成）、`scripts/`、`README.md` | A / D |
+| **组长（系统集成与 AI 负责人）** | 项目统筹、固定管线整合、契约评审、分支合并、异机验收；多格式文档解析、Prompt 调优、防幻觉证据回查、原生 Function Calling 对话主 Agent 与真机评测/对照实验 | `backend/main.py`、`backend/config.py`、`backend/api/`、`backend/schemas/`、`backend/ai/`、`backend/prompts/`、`run.py`、`AGENTS.md`、`docs/architecture.md`、`docs/api_contract.md`、`docs/task_list.md`、`docs/sessions/` | 前端工作台负责人 / 规则与排期引擎负责人 |
+| **盲测与报告负责人** | 非组员盲测（U01/U02）招募、独立带测、原始三问表留痕、复测组织及中期/终版项目报告撰写 | `docs/user_testing/`、中期与终版项目报告文档 | 组长（系统集成与 AI 负责人） / 前端工作台负责人 |
+| **官方数据与证据库负责人** | 官方通知原件收集、人工核验建库、字段级证据表维护与 SQLite 刷库校验 | `data/raw/`、`data/verified/`、`data/fixtures/`、`backend/database/`、`docs/data_dictionary.md`、`docs/data_handoff_b.md` | 组长（系统集成与 AI 负责人） / 规则与排期引擎负责人 |
+| **规则与排期引擎负责人** | 四态硬性规则引擎、排期与学期重叠检测、What-if 情景模拟与单元/集成测试 | `backend/rules/`、`backend/timeline/`、`backend/simulation/`、`backend/tests/test_rules.py`、`backend/tests/test_verified_integration.py` | 组长（系统集成与 AI 负责人） / 前端工作台负责人 |
+| **前端工作台负责人** | 三视图工作台与 P1 交互组件（对比表、AI 抽屉、PDF/.ics 导出等）、静态预构建托管、盲测卡点修复与启动脚本 | `frontend/`、`backend/static/`（通过 `npm run build` 生成）、`scripts/`、`README.md` | 组长（系统集成与 AI 负责人） / 规则与排期引擎负责人 |
 
 ---
 

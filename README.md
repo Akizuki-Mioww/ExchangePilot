@@ -118,11 +118,11 @@ npm run build
 
 请先阅读根目录 [AGENTS.md](AGENTS.md) 了解模块归属、契约同步红线与分支规范：
 
-- **A 项目负责人**：`backend/main.py`、`backend/api/`、`backend/schemas/`、`docs/api_contract.md`、`docs/user_testing/`
-- **B 数据负责人**：`data/raw/`、`data/verified/`、`data/fixtures/`、`backend/database/`、`docs/data_dictionary.md`
-- **C AI 模块负责人**：`backend/ai/`、`backend/prompts/`
-- **D 业务逻辑负责人**：`backend/rules/`、`backend/timeline/`、`backend/simulation/`、`backend/tests/test_rules.py`
-- **E 前端负责人**：`frontend/src/`、`scripts/`、预构建产物 `backend/static/`
+- **组长（系统集成与 AI 负责人）**：`backend/main.py`、`backend/config.py`、`backend/api/`、`backend/schemas/`、`backend/ai/`、`backend/prompts/`、`run.py`、`AGENTS.md`、`docs/architecture.md`、`docs/api_contract.md`、`docs/task_list.md`、`docs/sessions/`
+- **盲测与报告负责人**：`docs/user_testing/`、中期与终版项目报告文档
+- **官方数据与证据库负责人**：`data/raw/`、`data/verified/`、`data/fixtures/`、`backend/database/`、`docs/data_dictionary.md`、`docs/data_handoff_b.md`
+- **规则与排期引擎负责人**：`backend/rules/`、`backend/timeline/`、`backend/simulation/`、`backend/tests/test_rules.py`、`backend/tests/test_verified_integration.py`
+- **前端工作台负责人**：`frontend/`、`backend/static/`、`scripts/`、`README.md`
 
 ---
 
@@ -133,7 +133,7 @@ npm run build
 - **系统架构设计**：[`docs/architecture.md`](docs/architecture.md)
 - **API 接口契约（P0 + P1/P2）**：[`docs/api_contract.md`](docs/api_contract.md)
 - **数据字典（20 核心字段与证据规范）**：[`docs/data_dictionary.md`](docs/data_dictionary.md)
-- **B 数据模块交接说明**：[`docs/data_handoff_b.md`](docs/data_handoff_b.md)
+- **官方数据核验交接说明**：[`docs/data_handoff_b.md`](docs/data_handoff_b.md)
 - **分阶段任务清单**：[`docs/task_list.md`](docs/task_list.md)
 - **测试与评估报告**：[`docs/test_report.md`](docs/test_report.md)
 - **迭代与问题修复记录**：[`docs/iteration_log.md`](docs/iteration_log.md)
