@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import datetime as dt
 import json
+from datetime import date
 from io import BytesIO
 from pathlib import Path
 from types import SimpleNamespace
@@ -1384,7 +1385,11 @@ def test_extractor_truncation_warning_and_enum_drift_normalization() -> None:
     fake_sdk = _FakeOpenAIClient([_make_completion(json.dumps(drifted_payload, ensure_ascii=False))])
     ai_client = DeepSeekClient(api_key="sk-test", openai_client=fake_sdk)
 
-    res = extract_notice_with_report(raw_text=long_notice, client=ai_client)
+    res = extract_notice_with_report(
+        raw_text=long_notice,
+        reference_date=date(2026, 3, 1),
+        client=ai_client,
+    )
     resp = res.response
 
     assert resp.mode == "LIVE_AI"
