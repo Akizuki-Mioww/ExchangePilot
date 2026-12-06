@@ -7,3 +7,107 @@
     font-feature-settings: "cv02", "cv03", "cv04", "cv11";
   }
 }
+
+.print-only {
+  display: none;
+}
+
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 12mm 11mm;
+  }
+
+  html,
+  body {
+    background: #ffffff !important;
+    color: #0f172a !important;
+    font-size: 11px !important;
+    line-height: 1.45 !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  .print-only {
+    display: block !important;
+  }
+
+  .print-root {
+    min-height: auto !important;
+    background: #ffffff !important;
+  }
+
+  .print-main {
+    max-width: none !important;
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  .print-card {
+    box-shadow: none !important;
+    border-color: #cbd5e1 !important;
+    break-inside: auto;
+  }
+
+  .print-avoid-break {
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+  }
+
+  .print-two-col-stack {
+    display: block !important;
+  }
+
+  .print-two-col-stack > section {
+    margin-bottom: 12px !important;
+  }
+
+  .print-overflow-visible {
+    overflow: visible !important;
+  }
+
+  .print-plan-grid {
+    display: grid !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 10px !important;
+    align-items: start !important;
+  }
+
+  .print-plan-column {
+    box-shadow: none !important;
+    border-color: #cbd5e1 !important;
+    font-size: 10px !important;
+    overflow-wrap: anywhere !important;
+    word-break: break-word !important;
+  }
+
+  table {
+    width: 100% !important;
+    border-collapse: collapse !important;
+    font-size: 10px !important;
+  }
+
+  thead {
+    display: table-header-group !important;
+  }
+
+  tr,
+  li {
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+  }
+
+  .print-disclaimer {
+    margin-top: 12px !important;
+    padding-top: 8px !important;
+    border-top: 1px solid #cbd5e1 !important;
+    color: #334155 !important;
+    font-size: 10px !important;
+    break-inside: avoid !important;
+  }
+}

@@ -1,5 +1,8 @@
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   ArrowRight,
+  Check,
+  Columns3,
   Filter,
   FlaskConical,
   Plus,
@@ -10,8 +13,13 @@ import {
   Sparkles,
   Trash2,
   UserCheck,
+  X,
 } from "lucide-react";
 import { EvidenceCard } from "../components/EvidenceCard";
+import {
+  ProjectCompareModal,
+  type CompareProjectEntry,
+} from "../components/ProjectCompareModal";
 import { SampleQuickBar } from "../components/SampleQuickBar";
 import { EligibilityBadge } from "../components/StatusBadge";
 import {
@@ -40,6 +48,7 @@ interface WorkbenchViewProps {
   setProfile: (next: StudentProfile) => void;
   filters: ProjectFilterState;
   setFilters: (next: ProjectFilterState) => void;
+  projects: ProjectRecord[];
   projectsNote: string;
   sessionProjects: ProjectRecord[];
   eligibility: CheckEligibilityResponse | null;
@@ -64,6 +73,7 @@ const SUMMARY_ITEMS: Array<{ key: EligibilityStatus; label: string; style: strin
 ];
 
 const MAX_LANGUAGE_SCORES = 4;
+const MAX_COMPARE_PROJECTS = 4;
 
 function collectProfileHints(profile: StudentProfile): string[] {
   const hints: string[] = [];
@@ -119,6 +129,7 @@ export function WorkbenchView({
   setProfile,
   filters,
   setFilters,
+  projects,
   projectsNote,
   sessionProjects,
   eligibility,
@@ -135,6 +146,20 @@ export function WorkbenchView({
   onVerifyEvidence,
 }: WorkbenchViewProps) {
   const profileHints = collectProfileHints(profile);
+  const [compareIds, setCompareIds] = useState<string[]>([]);
+  const [compareOpen, setCompareOpen] = useState(false);
+  const [compareLimitHint, setCompareLimitHint] = useState<string | null>(null);
+  const [highlightedProjectId, setHighlightedProjectId] = useState<string | null>(null);
+  const [evidenceOpenTokens, setEvidenceOpenTokens] = useState<Record<string, number>>({});
+  const limitHintTimerRef = useRef<number | null>(null);
+  const highlightTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (limitHintTimerRef.current) window.clearTimeout(limitHintTimerRef.current);
+      if (highlightTimerRef.current) window.clearTimeout(highlightTimerRef.current);
+    };
+  }, []);
 
   const updateScore = (index: number, patch: Partial<LanguageScore>) => {
     const next = profile.language_scores.map((lang, i) =>
@@ -229,22 +254,108 @@ export function WorkbenchView({
     beforeStatus?: EligibilityStatus;
     newlyEligible: boolean;
     resolvedGaps: string[];
-  }> =
-    whatIfEnabled && simulation
-      ? simulation.diffs.map((d) => ({
-          result: d.after_result,
-          beforeStatus: d.before_status,
-          newlyEligible: d.newly_eligible,
-          resolvedGaps: d.resolved_gaps,
-        }))
-      : (eligibility?.results ?? []).map((r) => ({
-          result: r,
-          newlyEligible: false,
-          resolvedGaps: [],
-        }));
+  }> = useMemo(
+    () =>
+      whatIfEnabled && simulation
+        ? simulation.diffs.map((d) => ({
+            result: d.after_result,
+            beforeStatus: d.before_status,
+            newlyEligible: d.newly_eligible,
+            resolvedGaps: d.resolved_gaps,
+          }))
+        : (eligibility?.results ?? []).map((r) => ({
+            result: r,
+            newlyEligible: false,
+            resolvedGaps: [],
+          })),
+    [whatIfEnabled, simulation, eligibility]
+  );
+
+  const projectRecordMap = useMemo(() => {
+    const map = new Map<string, ProjectRecord>();
+    for (const p of projects) map.set(p.project_id, p);
+    for (const p of sessionProjects) map.set(p.project_id, p);
+    return map;
+  }, [projects, sessionProjects]);
+
+  const displayResultMap = useMemo(() => {
+    const map = new Map<string, ProjectEligibilityResult>();
+    for (const entry of displayResults) {
+      map.set(entry.result.project_id, entry.result);
+    }
+    return map;
+  }, [displayResults]);
+
+  useEffect(() => {
+    setCompareIds((prev) => {
+      const next = prev.filter((id) => displayResultMap.has(id));
+      return next.length === prev.length ? prev : next;
+    });
+  }, [displayResultMap]);
+
+  const compareItems: CompareProjectEntry[] = useMemo(() => {
+    const entries: CompareProjectEntry[] = [];
+    for (const id of compareIds) {
+      const result = displayResultMap.get(id);
+      if (!result) continue;
+      entries.push({
+        result,
+        record: projectRecordMap.get(id),
+      });
+    }
+    return entries;
+  }, [compareIds, displayResultMap, projectRecordMap]);
+
+  const handleToggleCompare = (projectId: string) => {
+    if (compareIds.includes(projectId)) {
+      setCompareIds((prev) => prev.filter((id) => id !== projectId));
+      setCompareLimitHint(null);
+      return;
+    }
+    if (compareIds.length >= MAX_COMPARE_PROJECTS) {
+      setCompareLimitHint(
+        `最多同时对比 ${MAX_COMPARE_PROJECTS} 个项目，请先取消已选项目后再添加。`
+      );
+      if (limitHintTimerRef.current) window.clearTimeout(limitHintTimerRef.current);
+      limitHintTimerRef.current = window.setTimeout(() => {
+        setCompareLimitHint(null);
+      }, 3600);
+      return;
+    }
+    setCompareLimitHint(null);
+    setCompareIds((prev) => [...prev, projectId]);
+  };
+
+  const handleRemoveCompare = (projectId: string) => {
+    setCompareIds((prev) => prev.filter((id) => id !== projectId));
+    setCompareLimitHint(null);
+  };
+
+  const handleClearCompare = () => {
+    setCompareIds([]);
+    setCompareOpen(false);
+    setCompareLimitHint(null);
+  };
+
+  const handleJumpToEvidence = (projectId: string) => {
+    setCompareOpen(false);
+    setEvidenceOpenTokens((prev) => ({
+      ...prev,
+      [projectId]: (prev[projectId] ?? 0) + 1,
+    }));
+    setHighlightedProjectId(projectId);
+    if (highlightTimerRef.current) window.clearTimeout(highlightTimerRef.current);
+    highlightTimerRef.current = window.setTimeout(() => {
+      setHighlightedProjectId((curr) => (curr === projectId ? null : curr));
+    }, 2800);
+    window.setTimeout(() => {
+      const targetEl = document.getElementById(`project-card-${projectId}`);
+      targetEl?.scrollIntoView({ behavior: "smooth", block: "start" });
+    }, 60);
+  };
 
   return (
-    <div>
+    <div className={compareItems.length > 0 ? "pb-24" : ""}>
       <SampleQuickBar
         projectsNote={projectsNote}
         sessionProjects={sessionProjects}
@@ -975,6 +1086,20 @@ export function WorkbenchView({
             </div>
           )}
 
+          {/* Multi-project compare limit alert */}
+          {compareLimitHint && (
+            <div className="no-print flex items-center justify-between gap-2 rounded-xl border border-amber-300 bg-amber-50 px-4 py-2.5 text-xs font-medium text-amber-900">
+              <span>{compareLimitHint}</span>
+              <button
+                type="button"
+                onClick={() => setCompareLimitHint(null)}
+                className="rounded p-0.5 text-amber-700 hover:bg-amber-100"
+              >
+                <X className="h-3.5 w-3.5" />
+              </button>
+            </div>
+          )}
+
           {/* Eligibility Result Cards */}
           {displayResults.length === 0 ? (
             <div className="rounded-xl border border-dashed border-slate-300 bg-white p-10 text-center text-sm text-slate-500">
@@ -982,13 +1107,21 @@ export function WorkbenchView({
             </div>
           ) : (
             <div className="space-y-4">
-              {displayResults.map(({ result, beforeStatus, newlyEligible, resolvedGaps }) => (
+              {displayResults.map(({ result, beforeStatus, newlyEligible, resolvedGaps }) => {
+                const isSelectedForCompare = compareIds.includes(result.project_id);
+                const isHighlighted = highlightedProjectId === result.project_id;
+                return (
                 <article
                   key={result.project_id}
-                  className={`rounded-xl border bg-white p-4 shadow-sm transition ${
-                    newlyEligible
-                      ? "border-emerald-400 ring-2 ring-emerald-100"
-                      : "border-slate-200"
+                  id={`project-card-${result.project_id}`}
+                  className={`scroll-mt-24 rounded-xl border bg-white p-4 shadow-sm transition ${
+                    isHighlighted
+                      ? "border-sysu-600 ring-2 ring-sysu-600/30"
+                      : newlyEligible
+                        ? "border-emerald-400 ring-2 ring-emerald-100"
+                        : isSelectedForCompare
+                          ? "border-sysu-600/60"
+                          : "border-slate-200"
                   }`}
                 >
                   {/* Card Header */}
@@ -1027,7 +1160,34 @@ export function WorkbenchView({
                     </div>
 
                     <div className="flex flex-col items-end gap-1.5">
-                      <div className="flex items-center gap-1.5">
+                      <div className="flex flex-wrap items-center justify-end gap-1.5">
+                        <button
+                          type="button"
+                          onClick={() => handleToggleCompare(result.project_id)}
+                          aria-pressed={isSelectedForCompare}
+                          className={`no-print inline-flex items-center gap-1 rounded-lg border px-2.5 py-1 text-xs font-medium transition ${
+                            isSelectedForCompare
+                              ? "border-sysu-600 bg-sysu-50 text-sysu-800 hover:bg-sysu-100"
+                              : "border-slate-300 bg-white text-slate-700 hover:border-sysu-600 hover:text-sysu-700"
+                          }`}
+                          title={
+                            isSelectedForCompare
+                              ? "点击移出横向对比"
+                              : `加入横向对比（最多 ${MAX_COMPARE_PROJECTS} 个）`
+                          }
+                        >
+                          {isSelectedForCompare ? (
+                            <>
+                              <Check className="h-3.5 w-3.5 text-sysu-700" />
+                              已加入对比
+                            </>
+                          ) : (
+                            <>
+                              <Columns3 className="h-3.5 w-3.5" />
+                              加入对比
+                            </>
+                          )}
+                        </button>
                         {newlyEligible && (
                           <span className="inline-flex items-center gap-1 rounded-full bg-emerald-600 px-2.5 py-1 text-xs font-semibold text-white shadow-sm">
                             <Sparkles className="h-3 w-3" />
@@ -1092,9 +1252,11 @@ export function WorkbenchView({
                     conflictNote={result.conflict_note}
                     verificationReport={evidenceChecks[result.project_id]}
                     onRunVerify={onVerifyEvidence}
+                    forceOpenToken={evidenceOpenTokens[result.project_id] ?? 0}
                   />
                 </article>
-              ))}
+                );
+              })}
             </div>
           )}
 
@@ -1107,6 +1269,80 @@ export function WorkbenchView({
           </div>
         </div>
       </div>
+
+      {/* Lightweight Floating Comparison Bar */}
+      {compareItems.length > 0 && (
+        <div className="no-print fixed bottom-4 left-1/2 z-40 w-[min(94vw,60rem)] -translate-x-1/2 rounded-2xl border border-sysu-600/30 bg-white/95 px-4 py-3 shadow-xl backdrop-blur">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
+              <span className="inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-sysu-50 px-2.5 py-1 text-xs font-bold text-sysu-800">
+                <Columns3 className="h-3.5 w-3.5" />
+                横向对比 {compareItems.length}/{MAX_COMPARE_PROJECTS}
+              </span>
+              <div className="flex flex-wrap items-center gap-1.5">
+                {compareItems.map(({ result }) => (
+                  <span
+                    key={result.project_id}
+                    className="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-slate-50 px-2.5 py-0.5 text-xs text-slate-800"
+                  >
+                    <span className="max-w-[150px] truncate font-medium">
+                      {result.university}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => handleRemoveCompare(result.project_id)}
+                      aria-label={`移出 ${result.university}`}
+                      className="rounded-full p-0.5 text-slate-400 hover:bg-slate-200 hover:text-slate-700"
+                    >
+                      <X className="h-3 w-3" />
+                    </button>
+                  </span>
+                ))}
+              </div>
+              {compareItems.length < 2 && (
+                <span className="text-[11px] text-slate-500">
+                  再勾选至少 1 个项目即可展开对比矩阵
+                </span>
+              )}
+            </div>
+
+            <div className="flex shrink-0 items-center gap-2">
+              <button
+                type="button"
+                onClick={handleClearCompare}
+                className="inline-flex items-center gap-1 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-600 hover:border-rose-300 hover:text-rose-700"
+              >
+                <Trash2 className="h-3.5 w-3.5" />
+                一键清空
+              </button>
+              <button
+                type="button"
+                onClick={() => setCompareOpen(true)}
+                disabled={compareItems.length < 2}
+                title={
+                  compareItems.length < 2
+                    ? "请至少勾选 2 个项目开启横向对比"
+                    : "打开多项目横向对比矩阵"
+                }
+                className="inline-flex items-center gap-1.5 rounded-lg bg-sysu-700 px-3.5 py-1.5 text-xs font-semibold text-white shadow-sm transition hover:bg-sysu-800 disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                <Columns3 className="h-3.5 w-3.5" />
+                开始横向对比（{compareItems.length}）
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Side-by-Side Comparison Modal */}
+      <ProjectCompareModal
+        open={compareOpen}
+        items={compareItems}
+        onClose={() => setCompareOpen(false)}
+        onRemove={handleRemoveCompare}
+        onClear={handleClearCompare}
+        onJumpToEvidence={handleJumpToEvidence}
+      />
     </div>
   );
 }

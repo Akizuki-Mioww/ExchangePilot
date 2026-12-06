@@ -1,29 +1,78 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import {
   AlertTriangle,
   CalendarClock,
+  CalendarPlus,
   CheckCircle2,
   ClipboardCheck,
   Copy,
   Download,
   HelpCircle,
+  Printer,
   RefreshCw,
   ShieldCheck,
   Sparkles,
 } from "lucide-react";
 import { RiskBadge } from "../components/StatusBadge";
+import { langLabel } from "../constants/languages";
 import type {
   CheckTimelineResponse,
+  EligibilityStatus,
   GeneratePlanResponse,
+  LanguageScore,
   PlanItem,
+  StudentProfile,
 } from "../types";
+import {
+  countExportableTimelineEvents,
+  downloadTimelineIcs,
+} from "../utils/icsExport";
 
 interface TimelinePlanViewProps {
   timeline: CheckTimelineResponse | null;
   plan: GeneratePlanResponse | null;
+  profile?: StudentProfile | null;
+  summaryCounts?: Record<EligibilityStatus, number> | null;
   planLoading: boolean;
   whatIfEnabled: boolean;
   onRefreshPlan: () => Promise<void>;
+}
+
+const SUBSCORE_LABELS: Record<string, string> = {
+  listening: "听力",
+  reading: "阅读",
+  writing: "写作",
+  speaking: "口语",
+};
+
+const SUMMARY_PRINT_META: Array<{
+  key: EligibilityStatus;
+  label: string;
+  classes: string;
+}> = [
+  { key: "ELIGIBLE", label: "满足已知条件", classes: "border-emerald-200 bg-emerald-50 text-emerald-900" },
+  { key: "NOT_ELIGIBLE", label: "暂不满足", classes: "border-rose-200 bg-rose-50 text-rose-900" },
+  { key: "NEEDS_VERIFICATION", label: "待核实", classes: "border-amber-200 bg-amber-50 text-amber-900" },
+  { key: "NOT_APPLICABLE", label: "不适用", classes: "border-slate-200 bg-slate-100 text-slate-800" },
+];
+
+function formatStudentLanguageScore(lang: LanguageScore): string {
+  const parts: string[] = [];
+  if (lang.level) parts.push(`等级 ${lang.level}`);
+  if (lang.total_score != null) parts.push(`总分 ${lang.total_score}`);
+  const subs = Object.entries(lang.subscores ?? {}).filter(
+    ([, val]) => val != null
+  );
+  if (subs.length > 0) {
+    parts.push(
+      subs
+        .map(([k, v]) => `${SUBSCORE_LABELS[k] ?? k} ${v}`)
+        .join(" / ")
+    );
+  }
+  const core = parts.length > 0 ? parts.join("，") : "成绩未填";
+  const validNote = lang.score_valid_until ? `（有效至 ${lang.score_valid_until}）` : "";
+  return `${langLabel(lang.test_type)}：${core}${validNote}`;
 }
 
 const EVENT_TYPE_LABELS: Record<string, string> = {
@@ -48,7 +97,9 @@ const CONFLICT_TYPE_LABELS: Record<string, string> = {
 function buildMarkdownReport(
   timeline: CheckTimelineResponse | null,
   plan: GeneratePlanResponse | null,
-  whatIfEnabled: boolean
+  whatIfEnabled: boolean,
+  profile?: StudentProfile | null,
+  summaryCounts?: Record<EligibilityStatus, number> | null
 ): string {
   const lines: string[] = [];
   lines.push("# ExchangePilot 排期与规划报告");
@@ -57,6 +108,38 @@ function buildMarkdownReport(
   if (plan) lines.push(`> 规划模式：${plan.mode_label}`);
   if (whatIfEnabled) lines.push("> 说明：本报告基于 What-if 模拟档案计算。");
   lines.push("");
+
+  if (profile) {
+    lines.push("## 零、个人脱敏档案与四态核验摘要");
+    lines.push(
+      `- 学院 / 专业 / 年级：${profile.college} · ${profile.major} · ${profile.enrollment_year} 级（${profile.grade}）`
+    );
+    lines.push(
+      `- GPA：${profile.gpa != null ? `${profile.gpa} / ${profile.gpa_scale}` : "未填写"} · 目标学期：${profile.target_term}`
+    );
+    if (profile.language_scores.length > 0) {
+      lines.push(
+        `- 外语成绩：${profile.language_scores.map(formatStudentLanguageScore).join("；")}`
+      );
+    }
+    if (profile.expected_exam_date || profile.expected_score_release_date) {
+      lines.push(
+        `- 预计考试 / 出分日：${profile.expected_exam_date ?? "未填"} / ${
+          profile.expected_score_release_date ?? "未填"
+        }`
+      );
+    }
+    if (summaryCounts) {
+      lines.push(
+        `- 四态统计：满足已知条件 ${summaryCounts.ELIGIBLE ?? 0} · 暂不满足 ${
+          summaryCounts.NOT_ELIGIBLE ?? 0
+        } · 待核实 ${summaryCounts.NEEDS_VERIFICATION ?? 0} · 不适用 ${
+          summaryCounts.NOT_APPLICABLE ?? 0
+        }`
+      );
+    }
+    lines.push("");
+  }
 
   lines.push("## 一、出分冲突与学期重叠预警");
   if (timeline && timeline.conflicts.length > 0) {
@@ -152,7 +235,7 @@ function PlanColumn({
   icon: React.ReactNode;
 }) {
   return (
-    <div className="flex flex-col rounded-xl border border-slate-200 bg-white shadow-sm">
+    <div className="print-plan-column flex flex-col rounded-xl border border-slate-200 bg-white shadow-sm">
       <div className={`rounded-t-xl border-b px-4 py-3 ${headerClass}`}>
         <div className="flex items-center justify-between">
           <h3 className="flex items-center gap-1.5 text-sm font-bold">{icon}{title}</h3>
@@ -170,7 +253,7 @@ function PlanColumn({
           items.map((item) => (
             <div
               key={item.item_id}
-              className="rounded-lg border border-slate-200 bg-slate-50/50 p-3"
+              className="print-avoid-break rounded-lg border border-slate-200 bg-slate-50/50 p-3 break-words"
             >
               <div className="flex items-start justify-between gap-2">
                 <div className="font-semibold text-slate-900">{item.title}</div>
@@ -206,15 +289,28 @@ function PlanColumn({
 export function TimelinePlanView({
   timeline,
   plan,
+  profile,
+  summaryCounts,
   planLoading,
   whatIfEnabled,
   onRefreshPlan,
 }: TimelinePlanViewProps) {
   const [copied, setCopied] = useState(false);
+  const [icsFeedback, setIcsFeedback] = useState<string | null>(null);
   const hasReport = Boolean(timeline || plan);
+  const exportableEventCount = useMemo(
+    () => countExportableTimelineEvents(timeline?.events ?? []),
+    [timeline]
+  );
 
   const handleCopyMarkdown = async () => {
-    const markdown = buildMarkdownReport(timeline, plan, whatIfEnabled);
+    const markdown = buildMarkdownReport(
+      timeline,
+      plan,
+      whatIfEnabled,
+      profile,
+      summaryCounts
+    );
     try {
       await navigator.clipboard.writeText(markdown);
     } catch {
@@ -233,7 +329,13 @@ export function TimelinePlanView({
   };
 
   const handleDownloadMarkdown = () => {
-    const markdown = buildMarkdownReport(timeline, plan, whatIfEnabled);
+    const markdown = buildMarkdownReport(
+      timeline,
+      plan,
+      whatIfEnabled,
+      profile,
+      summaryCounts
+    );
     const blob = new Blob([markdown], { type: "text/markdown;charset=utf-8" });
     const url = URL.createObjectURL(blob);
     const anchor = document.createElement("a");
@@ -245,10 +347,122 @@ export function TimelinePlanView({
     URL.revokeObjectURL(url);
   };
 
+  const handleDownloadIcs = () => {
+    const res = downloadTimelineIcs(timeline?.events ?? [], {
+      profile,
+      whatIfEnabled,
+    });
+    if (res.exportedCount === 0) {
+      setIcsFeedback("当前无可导出的有效日期节点");
+    } else {
+      setIcsFeedback(
+        `已导出 ${res.exportedCount} 个日期节点（含 ${res.alarmCount} 条截止提醒）`
+      );
+    }
+    window.setTimeout(() => setIcsFeedback(null), 3500);
+  };
+
+  const handlePrintPdf = () => {
+    window.print();
+  };
+
   return (
     <div className="space-y-5">
-      {/* Top Action Header */}
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3 shadow-sm">
+      {/* Print-Only Formal Report Header, Anonymized Profile & 4-State Summary */}
+      <section className="print-only print-avoid-break rounded-xl border border-slate-300 bg-white p-4">
+        <div className="flex items-start justify-between gap-4 border-b border-slate-200 pb-3">
+          <div>
+            <h1 className="text-base font-bold text-slate-900">
+              ExchangePilot 个人国际交换申请核验与排期报告
+            </h1>
+            <p className="mt-0.5 text-[11px] text-slate-600">
+              中山大学本科国际交换项目条件核验与排期工作台 · 离线打印版
+            </p>
+          </div>
+          <div className="text-right text-[10px] text-slate-600">
+            <div>导出时间：{new Date().toLocaleString("zh-CN")}</div>
+            {plan && <div>规划模式：{plan.mode_label}</div>}
+            {whatIfEnabled && (
+              <div className="font-semibold text-indigo-700">基于 What-if 模拟档案计算</div>
+            )}
+          </div>
+        </div>
+
+        {profile && (
+          <div className="mt-3">
+            <h2 className="text-xs font-bold text-slate-800">
+              个人申请档案摘要（脱敏，不含姓名/学号/NetID）
+            </h2>
+            <div className="mt-1.5 grid grid-cols-2 gap-x-6 gap-y-1 text-[11px] text-slate-700">
+              <div>
+                <span className="text-slate-500">学院 / 专业：</span>
+                <strong>
+                  {profile.college} · {profile.major}
+                </strong>
+              </div>
+              <div>
+                <span className="text-slate-500">入学年份 / 年级：</span>
+                <strong>
+                  {profile.enrollment_year} 级（{profile.grade}）
+                </strong>
+              </div>
+              <div>
+                <span className="text-slate-500">GPA 与分制：</span>
+                <strong>
+                  {profile.gpa != null
+                    ? `${profile.gpa} / ${profile.gpa_scale} 分制`
+                    : "未填写"}
+                </strong>
+              </div>
+              <div>
+                <span className="text-slate-500">目标申请学期：</span>
+                <strong>{profile.target_term}</strong>
+              </div>
+              <div>
+                <span className="text-slate-500">预计考试 / 出分日：</span>
+                <strong className="font-mono">
+                  {profile.expected_exam_date ?? "未填"} /{" "}
+                  {profile.expected_score_release_date ?? "未填"}
+                </strong>
+              </div>
+              {profile.preferred_regions.length > 0 && (
+                <div>
+                  <span className="text-slate-500">意向地区：</span>
+                  <strong>{profile.preferred_regions.join("、")}</strong>
+                </div>
+              )}
+              <div className="col-span-2">
+                <span className="text-slate-500">外语成绩：</span>
+                <span>
+                  {profile.language_scores.length > 0
+                    ? profile.language_scores.map(formatStudentLanguageScore).join("；")
+                    : "未填写"}
+                </span>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {summaryCounts && (
+          <div className="mt-3 border-t border-slate-200 pt-2.5">
+            <h2 className="mb-1.5 text-xs font-bold text-slate-800">四态资格核验统计</h2>
+            <div className="grid grid-cols-4 gap-2">
+              {SUMMARY_PRINT_META.map((item) => (
+                <div
+                  key={item.key}
+                  className={`rounded-lg border px-2.5 py-1.5 ${item.classes}`}
+                >
+                  <div className="text-[10px] font-medium">{item.label}</div>
+                  <div className="text-base font-bold">{summaryCounts[item.key] ?? 0}</div>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+      </section>
+
+      {/* Top Action Header (Screen Interactive Controls) */}
+      <div className="no-print flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3 shadow-sm">
         <div>
           <h2 className="flex items-center gap-1.5 text-sm font-bold text-slate-900">
             <CalendarClock className="h-4 w-4 text-sysu-600" />
@@ -289,6 +503,30 @@ export function TimelinePlanView({
           </button>
           <button
             type="button"
+            onClick={handleDownloadIcs}
+            disabled={exportableEventCount === 0}
+            title={
+              exportableEventCount > 0
+                ? `导出 ${exportableEventCount} 个有效排期节点至 RFC 5545 日历文件（截止日自动附带提前 7 天与提前 3 天提醒）`
+                : "当前排期时间线暂无可导出的有效日期节点"
+            }
+            className="inline-flex items-center gap-1 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:border-sysu-600 hover:text-sysu-700 disabled:opacity-50"
+          >
+            <CalendarPlus className="h-3.5 w-3.5 text-sysu-600" />
+            导出排期日历（.ics）
+          </button>
+          <button
+            type="button"
+            onClick={handlePrintPdf}
+            disabled={!hasReport}
+            title="调用浏览器原生打印面板，离线保存或打印为 A4 PDF 报告"
+            className="inline-flex items-center gap-1 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:border-sysu-600 hover:text-sysu-700 disabled:opacity-50"
+          >
+            <Printer className="h-3.5 w-3.5 text-sysu-600" />
+            打印 / 导出 PDF
+          </button>
+          <button
+            type="button"
             onClick={() => void onRefreshPlan()}
             disabled={planLoading}
             className="inline-flex items-center gap-1.5 rounded-lg bg-sysu-600 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-sysu-700 disabled:opacity-60"
@@ -299,8 +537,14 @@ export function TimelinePlanView({
         </div>
       </div>
 
+      {icsFeedback && (
+        <div className="no-print rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-2 text-xs font-medium text-emerald-900">
+          {icsFeedback}（可导入 Apple 日历 / Outlook / 飞书日历）
+        </div>
+      )}
+
       {/* Section 1: Conflicts & Overlap Alerts */}
-      <section className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+      <section className="print-card rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
         <div className="mb-3 flex items-center justify-between">
           <h3 className="flex items-center gap-1.5 text-sm font-semibold text-slate-900">
             <AlertTriangle className="h-4 w-4 text-amber-600" />
@@ -309,7 +553,7 @@ export function TimelinePlanView({
         </div>
 
         {!timeline || timeline.conflicts.length === 0 ? (
-          <div className="flex items-center gap-2 rounded-lg border border-emerald-200 bg-emerald-50 p-3 text-xs text-emerald-900">
+          <div className="print-avoid-break flex items-center gap-2 rounded-lg border border-emerald-200 bg-emerald-50 p-3 text-xs text-emerald-900">
             <CheckCircle2 className="h-4 w-4 text-emerald-600" />
             <span>暂未检测到预计出分晚于截止或同批学期重叠冲突。</span>
           </div>
@@ -318,7 +562,7 @@ export function TimelinePlanView({
             {timeline.conflicts.map((c) => (
               <div
                 key={c.conflict_id}
-                className={`rounded-lg border p-3 text-xs ${
+                className={`print-avoid-break rounded-lg border p-3 text-xs ${
                   c.severity === "HIGH"
                     ? "border-rose-200 bg-rose-50/70 text-rose-950"
                     : "border-amber-200 bg-amber-50/70 text-amber-950"
@@ -341,12 +585,12 @@ export function TimelinePlanView({
       </section>
 
       {/* Section 2: Project Deadlines Table + Chronological Timeline */}
-      <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
-        <section className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm lg:col-span-7">
+      <div className="print-two-col-stack grid grid-cols-1 gap-5 lg:grid-cols-12">
+        <section className="print-card rounded-xl border border-slate-200 bg-white p-4 shadow-sm lg:col-span-7">
           <h3 className="mb-3 text-sm font-semibold text-slate-900">
             各项目关键时间与补交政策一览
           </h3>
-          <div className="overflow-x-auto">
+          <div className="print-overflow-visible overflow-x-auto">
             <table className="w-full border-collapse text-left text-xs">
               <thead>
                 <tr className="border-b border-slate-200 text-slate-500">
@@ -391,13 +635,13 @@ export function TimelinePlanView({
           </div>
         </section>
 
-        <section className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm lg:col-span-5">
+        <section className="print-card rounded-xl border border-slate-200 bg-white p-4 shadow-sm lg:col-span-5">
           <h3 className="mb-3 text-sm font-semibold text-slate-900">
             合并排期时间线（按日期排序）
           </h3>
           <ol className="relative space-y-3 border-l-2 border-slate-200 pl-4 text-xs">
             {(timeline?.events ?? []).map((ev) => (
-              <li key={ev.event_id} className="relative">
+              <li key={ev.event_id} className="print-avoid-break relative">
                 <span
                   className={`absolute -left-[21px] top-1 h-2.5 w-2.5 rounded-full border-2 border-white ${
                     ev.event_type === "EXPECTED_SCORE_RELEASE" ||
@@ -425,13 +669,13 @@ export function TimelinePlanView({
       {/* Section 3: Strict Three-Column Action Plan */}
       <section className="space-y-3">
         {plan?.overview && (
-          <div className="rounded-xl border border-sysu-600/20 bg-sysu-50/60 px-4 py-3 text-xs text-sysu-800">
+          <div className="print-avoid-break rounded-xl border border-sysu-600/20 bg-sysu-50/60 px-4 py-3 text-xs text-sysu-800">
             <strong>总体规划摘要：</strong>
             {plan.overview}
           </div>
         )}
 
-        <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
+        <div className="print-plan-grid grid grid-cols-1 gap-4 lg:grid-cols-3">
           <PlanColumn
             title="原文事实"
             subtitle="严格来自确定性规则核验与原文日期记录"
@@ -461,8 +705,8 @@ export function TimelinePlanView({
           />
         </div>
 
-        <div className="flex items-center gap-1.5 text-[11px] text-slate-500">
-          <ShieldCheck className="h-3.5 w-3.5 text-sysu-600" />
+        <div className="print-disclaimer flex items-center gap-1.5 text-[11px] text-slate-500">
+          <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-sysu-600" />
           <span>
             {plan?.disclaimer ??
               "系统只提供资格核验与决策辅助，不代表学校官方审核结果，不预测最终录取概率。"}
