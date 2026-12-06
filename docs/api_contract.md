@@ -1,4 +1,4 @@
-# ExchangePilot API 接口契约（P0）
+# ExchangePilot API 接口契约（P0 + P1）
 
 > 契约源码：`backend/schemas/` 与 `frontend/src/types/index.ts`。任何字段变动必须三端同步更新。
 
@@ -142,3 +142,28 @@
 - **请求（`VerifyEvidenceRequest`）**：`{ "project_id": "DEMO-SYSU-2026F-01" }` 或 `{ "project": { ... } }`
 - **响应（`VerifyEvidenceResponse`）**：
   - `project_id`、`passed`、`coverage_ratio`、`total_checked`、`verified_count`、`missing_annotated_count`、`unverified_count`、`conflict_count`、`items`、`summary`
+
+---
+
+## 3. P1 可选增强接口
+
+### 3.1 `POST /api/agent/chat`（轻量原生 Function Calling 助手抽屉）
+作为 P0 固定确定性管线的可选对话式增强入口，仅使用原生 OpenAI SDK `tools` / `tool_calls` 协议编排 **5 个后端确定性工具**（`search_projects`、`check_eligibility`、`check_timeline`、`simulate_what_if`、`get_project_evidence`），不修改或绕过规则引擎与排期引擎，内置 `max_steps=5` 防死循环上限与录取承诺词过滤。
+
+- **请求头（可选）**：`X-LLM-API-Key`、`X-LLM-Base-Url`、`X-LLM-Model`（仅内存透传）
+- **请求（`AgentChatRequest`）**：
+  ```json
+  {
+    "profile": "<StudentProfile>",
+    "messages": [
+      { "role": "user", "content": "如果雅思写作提到 6.0 会多出哪些机会？" }
+    ],
+    "session_projects": ["<可选：会话内临时 ProjectRecord，不写库>"],
+    "project_ids": null
+  }
+  ```
+- **响应（`AgentChatResponse`）**：
+  - `mode`：`"LIVE_AI"` | `"UNAVAILABLE_NO_KEY"` | `"ERROR"`（无 API Key 时固定返回 `UNAVAILABLE_NO_KEY`，绝不伪造对话或工具轨迹）
+  - `mode_label`、`reply`（已自动过滤“稳录/必过/保录/保证录取”等绝对承诺）
+  - `tool_trace`：`ToolCallTraceItem[]`（按执行顺序记录 `step`、`tool_name`、`arguments_summary`、`result_summary`、`elapsed_ms`、`ok`）
+  - `steps_used`、`max_steps_reached`、`model`、`disclaimer`、`generated_at`

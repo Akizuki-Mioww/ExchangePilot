@@ -119,6 +119,55 @@ class ChatJSONResult:
         }
 
 
+@dataclass
+class ChatToolsResult:
+    """Structured return object for DeepSeekClient.chat_with_tools()."""
+
+    ok: bool
+    content: str | None = None
+    tool_calls: list[dict[str, Any]] = field(default_factory=list)
+    finish_reason: str | None = None
+    error_code: str | None = None
+    error_message: str | None = None
+    model: str | None = None
+
+
+def _normalize_tool_calls(raw_tool_calls: Any) -> list[dict[str, Any]]:
+    """Normalize OpenAI SDK tool_call objects or dict mocks into plain dicts."""
+    if not raw_tool_calls:
+        return []
+    normalized: list[dict[str, Any]] = []
+    for idx, tc in enumerate(raw_tool_calls, start=1):
+        if isinstance(tc, dict):
+            tc_id = str(tc.get("id") or f"call_{idx}")
+            fn = tc.get("function") or {}
+            fn_name = str(fn.get("name") or tc.get("name") or "").strip()
+            fn_args = fn.get("arguments") if "arguments" in fn else tc.get("arguments", "{}")
+        else:
+            tc_id = str(getattr(tc, "id", None) or f"call_{idx}")
+            fn = getattr(tc, "function", None)
+            fn_name = str(getattr(fn, "name", None) or getattr(tc, "name", None) or "").strip()
+            fn_args = getattr(fn, "arguments", "{}") if fn is not None else getattr(tc, "arguments", "{}")
+
+        if not fn_name:
+            continue
+        if isinstance(fn_args, dict):
+            args_str = json.dumps(fn_args, ensure_ascii=False)
+        else:
+            args_str = str(fn_args) if fn_args is not None else "{}"
+        normalized.append(
+            {
+                "id": tc_id,
+                "type": "function",
+                "function": {
+                    "name": fn_name,
+                    "arguments": args_str,
+                },
+            }
+        )
+    return normalized
+
+
 def _resolve_timeout(timeout_seconds: float | None) -> float:
     if timeout_seconds is not None and timeout_seconds > 0:
         return float(timeout_seconds)
@@ -491,6 +540,162 @@ class DeepSeekClient:
             attempts=len(failure_reasons),
             failure_reasons=failure_reasons,
             finish_reason=last_finish_reason,
+            model=self.model,
+        )
+
+    def chat_with_tools(
+        self,
+        *,
+        messages: list[dict[str, Any]],
+        tools: list[dict[str, Any]] | None = None,
+        tool_choice: str | dict[str, Any] | None = "auto",
+        max_tokens: int = 2048,
+        temperature: float = 0.0,
+    ) -> ChatToolsResult:
+        """Execute one native OpenAI SDK chat completion step with optional Function Calling.
+
+        Reuses non-reasoner ``thinking: disabled`` compatibility guard with automatic
+        HTTP 400/422 fallback so third-party OpenAI-compatible gateways stay supported.
+        Raises ``AIUnavailableError`` when no API key is configured.
+        """
+        if not self.is_available():
+            raise AIUnavailableError(
+                "AI 对话助手不可用：未检测到运行时 API Key 或环境变量 DEEPSEEK_API_KEY / LLM_API_KEY。"
+            )
+
+        client = self._get_client()
+        use_disable_thinking = self._should_disable_thinking()
+        current_max_tokens = int(max_tokens)
+
+        for attempt in range(1, 3):
+            request_kwargs: dict[str, Any] = {
+                "model": self.model,
+                "messages": messages,
+                "max_tokens": current_max_tokens,
+                "temperature": temperature,
+            }
+            if tools:
+                request_kwargs["tools"] = tools
+                if tool_choice is not None:
+                    request_kwargs["tool_choice"] = tool_choice
+            if use_disable_thinking:
+                request_kwargs["extra_body"] = {"thinking": {"type": "disabled"}}
+
+            try:
+                response = client.chat.completions.create(**request_kwargs)
+            except AuthenticationError as exc:
+                logger.warning("Agent DeepSeek authentication error: %s", self._sanitize(str(exc)))
+                return ChatToolsResult(
+                    ok=False,
+                    error_code="AUTH_ERROR",
+                    error_message="API Key 认证失败，请检查运行时 Key 或本地 .env 配置是否有效。",
+                    model=self.model,
+                )
+            except APITimeoutError as exc:
+                logger.warning("Agent DeepSeek timeout: %s", self._sanitize(str(exc)))
+                return ChatToolsResult(
+                    ok=False,
+                    error_code="API_TIMEOUT",
+                    error_message=f"大模型请求超时（>{self.timeout_seconds:.0f}s），请稍后重试或直接使用左侧确定性工作台。",
+                    model=self.model,
+                )
+            except RateLimitError as exc:
+                logger.warning("Agent DeepSeek rate limit: %s", self._sanitize(str(exc)))
+                return ChatToolsResult(
+                    ok=False,
+                    error_code="RATE_LIMIT",
+                    error_message="大模型接口触发频率限制或额度不足，请稍后重试。",
+                    model=self.model,
+                )
+            except APIConnectionError as exc:
+                logger.warning("Agent DeepSeek connection error: %s", self._sanitize(str(exc)))
+                return ChatToolsResult(
+                    ok=False,
+                    error_code="CONNECTION_ERROR",
+                    error_message="无法连接大模型服务，请检查网络或 Base URL 配置；左侧确定性工作台可离线使用。",
+                    model=self.model,
+                )
+            except APIStatusError as exc:
+                status_code = getattr(exc, "status_code", "unknown")
+                if use_disable_thinking and status_code in (400, 422):
+                    use_disable_thinking = False
+                    logger.info(
+                        "Agent endpoint rejected thinking extra_body (HTTP %s); retrying without it.",
+                        status_code,
+                    )
+                    try:
+                        request_kwargs.pop("extra_body", None)
+                        response = client.chat.completions.create(**request_kwargs)
+                    except Exception as retry_exc:
+                        logger.warning(
+                            "Agent retry without thinking failed: %s",
+                            self._sanitize(str(retry_exc)),
+                        )
+                        return ChatToolsResult(
+                            ok=False,
+                            error_code=f"HTTP_{getattr(retry_exc, 'status_code', status_code)}",
+                            error_message=(
+                                f"大模型工具调用接口返回异常（{self._sanitize(type(retry_exc).__name__)}）。"
+                            ),
+                            model=self.model,
+                        )
+                else:
+                    logger.warning(
+                        "Agent API status error (HTTP %s): %s",
+                        status_code,
+                        self._sanitize(str(exc)),
+                    )
+                    return ChatToolsResult(
+                        ok=False,
+                        error_code=f"HTTP_{status_code}",
+                        error_message=f"大模型接口返回异常状态码（HTTP {status_code}）。",
+                        model=self.model,
+                    )
+            except (OpenAIError, Exception) as exc:
+                logger.warning("Agent API unexpected error: %s", self._sanitize(str(exc)))
+                return ChatToolsResult(
+                    ok=False,
+                    error_code="API_ERROR",
+                    error_message=f"大模型调用发生异常（{self._sanitize(type(exc).__name__)}）。",
+                    model=self.model,
+                )
+
+            choices = getattr(response, "choices", None)
+            if not choices:
+                return ChatToolsResult(
+                    ok=False,
+                    error_code="EMPTY_CHOICES",
+                    error_message="大模型返回空响应列表（choices 为空）。",
+                    model=self.model,
+                )
+
+            first_choice = choices[0]
+            finish_reason = getattr(first_choice, "finish_reason", None)
+            message = getattr(first_choice, "message", None)
+            raw_content = getattr(message, "content", None)
+            content = raw_content.strip() if isinstance(raw_content, str) and raw_content.strip() else None
+            tool_calls = _normalize_tool_calls(getattr(message, "tool_calls", None))
+
+            if finish_reason == "length" and not tool_calls and attempt == 1:
+                current_max_tokens = min(current_max_tokens * 2, 8192)
+                logger.info(
+                    "Agent completion hit length limit; escalating max_tokens to %d.",
+                    current_max_tokens,
+                )
+                continue
+
+            return ChatToolsResult(
+                ok=True,
+                content=content,
+                tool_calls=tool_calls,
+                finish_reason=finish_reason,
+                model=self.model,
+            )
+
+        return ChatToolsResult(
+            ok=False,
+            error_code="TRUNCATED_OUTPUT",
+            error_message="大模型输出达到长度上限被截断，请精简提问后重试。",
             model=self.model,
         )
 

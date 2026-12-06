@@ -1,5 +1,6 @@
 import { useState } from "react";
 import {
+  Bot,
   CalendarClock,
   Compass,
   FileSearch,
@@ -9,6 +10,7 @@ import {
   Wifi,
   WifiOff,
 } from "lucide-react";
+import { AgentDrawer } from "./components/AgentDrawer";
 import { RuntimeConfigModal } from "./components/RuntimeConfigModal";
 import { useExchangePilot } from "./hooks/useExchangePilot";
 import { NoticeParserView } from "./pages/NoticeParserView";
@@ -39,6 +41,7 @@ const TABS: Array<{ id: ActiveTab; label: string; shortLabel: string; icon: Reac
 
 export default function App() {
   const [configModalOpen, setConfigModalOpen] = useState(false);
+  const [agentDrawerOpen, setAgentDrawerOpen] = useState(false);
   const state = useExchangePilot();
 
   const activeProfile =
@@ -86,6 +89,16 @@ export default function App() {
               >
                 <Sparkles className="h-3.5 w-3.5" />
                 一键填入样例档案 & 样例通知
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setAgentDrawerOpen(true)}
+                className="inline-flex items-center gap-1.5 rounded-lg border border-sysu-600/40 bg-white px-3 py-1.5 text-xs font-semibold text-sysu-800 shadow-sm transition hover:bg-sysu-50"
+                title="打开可选 AI 工具调用助手抽屉（不影响左侧确定性工作台）"
+              >
+                <Bot className="h-3.5 w-3.5 text-sysu-700" />
+                AI 助手（工具调用）
               </button>
 
               <button
@@ -203,6 +216,16 @@ export default function App() {
           />
         )}
       </main>
+
+      <AgentDrawer
+        open={agentDrawerOpen}
+        onClose={() => setAgentDrawerOpen(false)}
+        profile={activeProfile}
+        sessionProjects={state.sessionProjects}
+        runtimeConfig={state.runtimeConfig}
+        aiOnline={Boolean(state.health?.ai_online)}
+        onOpenRuntimeConfig={() => setConfigModalOpen(true)}
+      />
 
       <RuntimeConfigModal
         open={configModalOpen}
