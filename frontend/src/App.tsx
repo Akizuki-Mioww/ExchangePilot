@@ -41,10 +41,19 @@ export default function App() {
   const [configModalOpen, setConfigModalOpen] = useState(false);
   const state = useExchangePilot();
 
+  const activeProfile =
+    state.whatIfEnabled && state.simulation
+      ? state.simulation.simulated_profile
+      : state.profile;
+  const activeSummaryCounts =
+    state.whatIfEnabled && state.simulation
+      ? state.simulation.after_summary_counts
+      : (state.eligibility?.summary_counts ?? null);
+
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900">
+    <div className="min-h-screen bg-slate-50 text-slate-900 print-root">
       {/* Fixed Top Bar */}
-      <header className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 backdrop-blur">
+      <header className="no-print sticky top-0 z-40 border-b border-slate-200 bg-white/95 backdrop-blur">
         <div className="mx-auto max-w-7xl px-4 py-2.5 sm:px-6">
           <div className="flex flex-wrap items-center justify-between gap-3">
             {/* Brand */}
@@ -126,9 +135,9 @@ export default function App() {
       </header>
 
       {/* Main Content */}
-      <main className="mx-auto max-w-7xl px-4 py-5 sm:px-6">
+      <main className="print-main mx-auto max-w-7xl px-4 py-5 sm:px-6">
         {state.error && (
-          <div className="mb-4 flex items-center justify-between rounded-lg border border-rose-200 bg-rose-50 px-4 py-2.5 text-xs text-rose-800">
+          <div className="no-print mb-4 flex items-center justify-between rounded-lg border border-rose-200 bg-rose-50 px-4 py-2.5 text-xs text-rose-800">
             <span>错误提示：{state.error}</span>
             <button
               type="button"
@@ -141,7 +150,7 @@ export default function App() {
         )}
 
         {state.toast && (
-          <div className="mb-4 rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-xs font-medium text-emerald-900">
+          <div className="no-print mb-4 rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-xs font-medium text-emerald-900">
             {state.toast}
           </div>
         )}
@@ -152,6 +161,7 @@ export default function App() {
             setProfile={state.setProfile}
             filters={state.filters}
             setFilters={state.setFilters}
+            projects={state.projects}
             projectsNote={state.projectsNote}
             sessionProjects={state.sessionProjects}
             eligibility={state.eligibility}
@@ -185,6 +195,8 @@ export default function App() {
           <TimelinePlanView
             timeline={state.timeline}
             plan={state.plan}
+            profile={activeProfile}
+            summaryCounts={activeSummaryCounts}
             planLoading={state.planLoading}
             whatIfEnabled={state.whatIfEnabled}
             onRefreshPlan={state.handleGeneratePlan}

@@ -1,4 +1,4 @@
-import { useMemo, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 import {
   AlertTriangle,
   CheckCircle2,
@@ -60,6 +60,7 @@ interface EvidenceCardProps {
   verificationReport?: VerifyEvidenceResponse;
   onRunVerify?: (projectId: string) => void;
   defaultOpen?: boolean;
+  forceOpenToken?: number;
 }
 
 export function EvidenceCard({
@@ -70,8 +71,15 @@ export function EvidenceCard({
   verificationReport,
   onRunVerify,
   defaultOpen = false,
+  forceOpenToken = 0,
 }: EvidenceCardProps) {
   const [open, setOpen] = useState(defaultOpen);
+
+  useEffect(() => {
+    if (forceOpenToken > 0) {
+      setOpen(true);
+    }
+  }, [forceOpenToken]);
   const [keyword, setKeyword] = useState("");
   const fieldEntries = Object.entries(evidence);
   const missingEntries = Object.entries(missingReasons);
