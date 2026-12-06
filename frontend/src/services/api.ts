@@ -1,4 +1,6 @@
 import type {
+  AgentChatResponse,
+  AgentMessage,
   CheckEligibilityResponse,
   CheckTimelineResponse,
   GeneratePlanResponse,
@@ -179,5 +181,27 @@ export async function verifyEvidence(
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(target),
+  });
+}
+
+export async function sendAgentChat(options: {
+  profile: StudentProfile;
+  messages: AgentMessage[];
+  sessionProjects: ProjectRecord[];
+  runtimeConfig?: RuntimeAIConfig;
+  projectIds?: string[] | null;
+}): Promise<AgentChatResponse> {
+  return requestJson<AgentChatResponse>("/api/agent/chat", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      ...buildRuntimeHeaders(options.runtimeConfig),
+    },
+    body: JSON.stringify({
+      profile: options.profile,
+      messages: options.messages,
+      session_projects: options.sessionProjects,
+      project_ids: options.projectIds ?? null,
+    }),
   });
 }

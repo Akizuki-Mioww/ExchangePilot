@@ -6,6 +6,12 @@ Any breaking changes here MUST be synchronized with:
 3. backend/database/db.py (when project record columns change)
 """
 
+from backend.schemas.agent import (
+    AgentChatRequest,
+    AgentChatResponse,
+    AgentMessage,
+    ToolCallTraceItem,
+)
 from backend.schemas.enums import (
     ApplicationStatus,
     EligibilityStatus,
@@ -63,6 +69,9 @@ from backend.schemas.timeline import (
 )
 
 __all__ = [
+    "AgentChatRequest",
+    "AgentChatResponse",
+    "AgentMessage",
     "ApplicationStatus",
     "CheckEligibilityRequest",
     "CheckEligibilityResponse",
@@ -94,6 +103,7 @@ __all__ = [
     "StudentProfile",
     "TimelineConflict",
     "TimelineEvent",
+    "ToolCallTraceItem",
     "TriState",
     "UncertainFieldItem",
     "VerificationStatus",

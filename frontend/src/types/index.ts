@@ -347,4 +347,37 @@ export interface ProjectFilterState {
   keyword: string;
 }
 
+export interface AgentMessage {
+  role: "user" | "assistant";
+  content: string;
+}
+
+export interface ToolCallTraceItem {
+  step: number;
+  tool_name: string;
+  arguments_summary: string;
+  result_summary: string;
+  elapsed_ms: number;
+  ok: boolean;
+}
+
+export interface AgentChatRequest {
+  profile: StudentProfile;
+  messages: AgentMessage[];
+  session_projects: ProjectRecord[];
+  project_ids?: string[] | null;
+}
+
+export interface AgentChatResponse {
+  mode: "LIVE_AI" | "UNAVAILABLE_NO_KEY" | "ERROR";
+  mode_label: string;
+  reply: string;
+  tool_trace: ToolCallTraceItem[];
+  steps_used: number;
+  max_steps_reached: boolean;
+  model: string | null;
+  disclaimer: string;
+  generated_at: string;
+}
+
 export type ActiveTab = "workbench" | "parser" | "timeline";

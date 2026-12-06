@@ -1,5 +1,6 @@
-"""API router registry for ExchangePilot P0."""
+"""API router registry for ExchangePilot P0 + P1."""
 
+from backend.api.agent import router as agent_router
 from backend.api.evaluate import router as evaluate_router
 from backend.api.parse import router as parse_router
 from backend.api.plan import router as plan_router
@@ -14,6 +15,7 @@ ALL_ROUTERS = (
     timeline_router,
     simulate_router,
     plan_router,
+    agent_router,
 )
 
 __all__ = ["ALL_ROUTERS"]

@@ -61,7 +61,81 @@ _FORBIDDEN_GUARANTEE_PATTERNS: tuple[re.Pattern[str], ...] = (
     re.compile(r"稳录"),
     re.compile(r"必过"),
     re.compile(r"保录"),
+    re.compile(r"保过"),
 )
+
+REGION_MACRO_GROUPS: dict[str, tuple[str, ...]] = {
+    "欧洲": (
+        "欧洲",
+        "英国",
+        "德国",
+        "法国",
+        "意大利",
+        "奥地利",
+        "丹麦",
+        "挪威",
+        "波兰",
+        "荷兰",
+        "瑞士",
+        "瑞典",
+        "西班牙",
+        "比利时",
+        "芬兰",
+        "爱尔兰",
+        "捷克",
+        "葡萄牙",
+        "希腊",
+        "匈牙利",
+        "冰岛",
+        "卢森堡",
+    ),
+    "北欧": ("北欧", "丹麦", "挪威", "瑞典", "芬兰", "冰岛"),
+    "西欧": ("西欧", "英国", "法国", "德国", "荷兰", "比利时", "瑞士", "奥地利", "爱尔兰", "卢森堡"),
+    "中欧": ("中欧", "奥地利", "德国", "波兰", "瑞士", "捷克", "匈牙利"),
+    "东欧": ("东欧", "波兰", "捷克", "匈牙利", "罗马尼亚"),
+    "亚洲": (
+        "亚洲",
+        "日本",
+        "韩国",
+        "新加坡",
+        "中国香港",
+        "香港",
+        "中国澳门",
+        "澳门",
+        "中国台湾",
+        "台湾",
+        "马来西亚",
+        "泰国",
+    ),
+    "东亚": ("东亚", "日本", "韩国", "中国香港", "香港", "中国澳门", "澳门", "中国台湾", "台湾"),
+    "港澳台": ("港澳台", "中国香港", "香港", "中国澳门", "澳门", "中国台湾", "台湾"),
+    "北美": ("北美", "北美洲", "美国", "加拿大"),
+    "北美洲": ("北美", "北美洲", "美国", "加拿大"),
+    "大洋洲": ("大洋洲", "澳新", "澳大利亚", "澳洲", "新西兰"),
+    "澳新": ("大洋洲", "澳新", "澳大利亚", "澳洲", "新西兰"),
+}
+
+
+def matches_region_preference(country_region: str, target_region: str) -> bool:
+    """Deterministic matcher supporting both country names and macro regions (e.g. 欧洲)."""
+    cr = (country_region or "").strip().lower()
+    tr = (target_region or "").strip().lower()
+    if not cr or not tr:
+        return False
+    if tr in cr or cr in tr:
+        return True
+    for macro_key, members in REGION_MACRO_GROUPS.items():
+        if tr == macro_key.lower() or macro_key.lower() in tr:
+            if any(m.lower() in cr or cr in m.lower() for m in members):
+                return True
+    return False
+
+
+def _matches_any_preferred_region(country_region: str, preferred_regions: list[str]) -> str | None:
+    for pref in preferred_regions:
+        if pref and matches_region_preference(country_region, pref):
+            return pref
+    return None
 
 
 @dataclass
@@ -108,7 +182,7 @@ class PlannerOutput:
         }
 
 
-def _sanitize_no_guarantee_claims(text: str) -> str:
+def sanitize_no_guarantee_claims(text: str) -> str:
     """Deterministically neutralize any forbidden admission-guarantee phrasing."""
     sanitized = text
     replaced = False
@@ -117,8 +191,132 @@ def _sanitize_no_guarantee_claims(text: str) -> str:
             sanitized = pattern.sub("具备申报基础（最终以官方审核为准）", sanitized)
             replaced = True
     if replaced:
-        logger.warning("Sanitized forbidden admission-guarantee wording in AI planning output.")
+        logger.warning("Sanitized forbidden admission-guarantee wording in AI output.")
     return sanitized
+
+
+# Backward-compatible internal alias
+_sanitize_no_guarantee_claims = sanitize_no_guarantee_claims
+
+
+def build_personalized_combo_hints(
+    profile: StudentProfile,
+    eval_resp: CheckEligibilityResponse,
+    timeline_resp: CheckTimelineResponse,
+    projects: list[ProjectRecord] | None = None,
+    *,
+    max_combo_size: int = 3,
+) -> dict[str, Any]:
+    """Deterministically compute preferred-region matches and a TERM_OVERLAP-free combo.
+
+    Read-only over D-module outputs: never alters any project's four-state verdict or
+    timeline conflict list.
+    """
+    project_map = {p.project_id: p for p in (projects or [])}
+    timeline_map = {t.project_id: t for t in timeline_resp.project_timelines}
+
+    # Pairwise overlap graph strictly from D-module TERM_OVERLAP conflicts
+    overlap_pairs: set[tuple[str, str]] = set()
+    for conflict in timeline_resp.conflicts:
+        if conflict.conflict_type != "TERM_OVERLAP":
+            continue
+        pids = list(conflict.project_ids)
+        for i in range(len(pids)):
+            for j in range(i + 1, len(pids)):
+                overlap_pairs.add((pids[i], pids[j]))
+                overlap_pairs.add((pids[j], pids[i]))
+
+    status_rank = {
+        EligibilityStatus.ELIGIBLE: 0,
+        EligibilityStatus.NEEDS_VERIFICATION: 1,
+        EligibilityStatus.NOT_ELIGIBLE: 2,
+        EligibilityStatus.NOT_APPLICABLE: 3,
+    }
+    risk_rank = {"LOW": 0, "MEDIUM": 1, "UNKNOWN": 2, "HIGH": 3}
+
+    candidates: list[dict[str, Any]] = []
+    preferred_region_matches: list[dict[str, Any]] = []
+
+    for res in eval_resp.results:
+        if res.overall_status == EligibilityStatus.NOT_APPLICABLE:
+            continue
+        proj = project_map.get(res.project_id)
+        tl = timeline_map.get(res.project_id)
+        matched_pref = _matches_any_preferred_region(res.country_region, profile.preferred_regions)
+        is_hist = res.is_historical_batch == TriState.YES
+        deadline = (
+            proj.application_deadline
+            if proj and proj.application_deadline
+            else (tl.application_deadline if tl else None)
+        )
+        risk_val = tl.risk_level.value if tl else "UNKNOWN"
+        entry = {
+            "project_id": res.project_id,
+            "university": res.university,
+            "country_region": res.country_region,
+            "academic_term": res.academic_term,
+            "overall_status": res.overall_status.value,
+            "overall_status_cn": _STATUS_CN[res.overall_status],
+            "is_historical_batch": res.is_historical_batch.value,
+            "region_matched": matched_pref is not None,
+            "matched_preference": matched_pref,
+            "application_deadline": deadline,
+            "risk_level": risk_val,
+            "_sort_key": (
+                status_rank[res.overall_status],
+                1 if is_hist else 0,
+                0 if matched_pref is not None else 1,
+                risk_rank.get(risk_val, 2),
+                deadline or "9999-99-99",
+                res.project_id,
+            ),
+        }
+        candidates.append(entry)
+        if matched_pref is not None:
+            preferred_region_matches.append(
+                {
+                    "project_id": res.project_id,
+                    "university": res.university,
+                    "country_region": res.country_region,
+                    "academic_term": res.academic_term,
+                    "matched_preference": matched_pref,
+                    "overall_status": res.overall_status.value,
+                    "overall_status_cn": _STATUS_CN[res.overall_status],
+                    "is_historical_batch": res.is_historical_batch.value,
+                }
+            )
+
+    candidates.sort(key=lambda item: item["_sort_key"])
+
+    recommended_combo: list[dict[str, Any]] = []
+    skipped_for_overlap: list[dict[str, Any]] = []
+    selected_ids: list[str] = []
+
+    for cand in candidates:
+        pid = cand["project_id"]
+        conflicting_with = [sel for sel in selected_ids if (pid, sel) in overlap_pairs]
+        if conflicting_with:
+            skipped_for_overlap.append(
+                {
+                    "project_id": pid,
+                    "university": cand["university"],
+                    "academic_term": cand["academic_term"],
+                    "conflicts_with": conflicting_with,
+                }
+            )
+            continue
+        if len(recommended_combo) < max_combo_size:
+            selected_ids.append(pid)
+            clean_entry = {k: v for k, v in cand.items() if k != "_sort_key"}
+            clean_entry["rank"] = len(recommended_combo) + 1
+            recommended_combo.append(clean_entry)
+
+    return {
+        "preferred_regions": list(profile.preferred_regions),
+        "preferred_region_matches": preferred_region_matches,
+        "recommended_combo": recommended_combo,
+        "skipped_for_overlap": skipped_for_overlap,
+    }
 
 
 def _build_deterministic_facts_and_verifications(
@@ -238,6 +436,61 @@ def _build_offline_template_inferences(
     not_eligible_list = [r for r in eval_resp.results if r.overall_status == EligibilityStatus.NOT_ELIGIBLE]
     verify_list = [r for r in eval_resp.results if r.overall_status == EligibilityStatus.NEEDS_VERIFICATION]
     na_list = [r for r in eval_resp.results if r.overall_status == EligibilityStatus.NOT_APPLICABLE]
+
+    combo_hints = build_personalized_combo_hints(
+        profile,
+        eval_resp,
+        timeline_resp,
+        projects,
+    )
+    recommended_combo = combo_hints["recommended_combo"]
+    if recommended_combo:
+        pref_str = "、".join(profile.preferred_regions) if profile.preferred_regions else "未限定"
+        matched_count = sum(1 for item in recommended_combo if item["region_matched"])
+        combo_parts: list[str] = []
+        for item in recommended_combo:
+            tags = [item["overall_status_cn"]]
+            if item["region_matched"]:
+                tags.append(f"匹配意向「{item['matched_preference']}」")
+            if item["is_historical_batch"] == "是":
+                tags.append("历史批次须核实新简章")
+            combo_parts.append(
+                f"第 {item['rank']} 志愿：{item['university']}（{item['country_region']} · "
+                f"{item['academic_term']}，{' / '.join(tags)}）"
+            )
+        overlap_note = (
+            "经确定性排期引擎核验，该推荐组合内各项目间无交换学期重叠。"
+            if len(recommended_combo) > 1
+            else "当前满足或可跟进的候选池仅产生 1 项无重叠志愿。"
+        )
+        skipped_items = combo_hints["skipped_for_overlap"]
+        skipped_note = ""
+        if skipped_items:
+            skipped_names = "、".join(
+                f"{s['university']}（{s['academic_term']}）" for s in skipped_items[:3]
+            )
+            skipped_note = f" 以下项目与已选主申志愿存在交换时段重叠，建议作为同批次替换备选：{skipped_names}。"
+        region_note = (
+            f"结合您的意向地区（{pref_str}），本次组合优先命中 {matched_count} 个意向地区项目；"
+            if profile.preferred_regions
+            else "您暂未填写意向地区，本次组合按四态满足度、当期优先与时间风险排序；"
+        )
+        inferences.append(
+            PlanItem(
+                item_id="tpl-inf-personalized-combo",
+                title="个性多志愿组合建议（优先匹配意向地区 · 无学期重叠）",
+                detail=(
+                    f"{region_note}{'；'.join(combo_parts)}。"
+                    f"{overlap_note}{skipped_note}"
+                    "（以上排序仅供志愿组合规划参考，不改变任何项目四态核验结论，最终以官方审核为准。）"
+                ),
+                project_id=recommended_combo[0]["project_id"],
+                suggested_due_date=recommended_combo[0]["application_deadline"],
+                priority="HIGH",
+                source_tag="本地规则模板建议（offline_template · 个性化多志愿组合）",
+                evidence_refs=["exchange_period", "application_deadline"],
+            )
+        )
 
     for res in eligible_list:
         proj = project_map.get(res.project_id)
@@ -436,6 +689,12 @@ def generate_plan(
         )
 
     system_prompt = _load_planning_prompt()
+    combo_hints = build_personalized_combo_hints(
+        profile,
+        readonly_eval,
+        readonly_timeline,
+        projects,
+    )
     readonly_context = {
         "profile": profile.model_dump(mode="json"),
         "eligibility_summary": readonly_eval.summary_counts,
@@ -443,6 +702,7 @@ def generate_plan(
             {
                 "project_id": r.project_id,
                 "university": r.university,
+                "country_region": r.country_region,
                 "academic_term": r.academic_term,
                 "overall_status": r.overall_status.value,
                 "overall_status_cn": _STATUS_CN[r.overall_status],
@@ -456,6 +716,7 @@ def generate_plan(
         ],
         "timeline_conflicts": [c.model_dump(mode="json") for c in readonly_timeline.conflicts],
         "project_timelines": [t.model_dump(mode="json") for t in readonly_timeline.project_timelines],
+        "personalized_combo_hints": combo_hints,
     }
 
     try:
