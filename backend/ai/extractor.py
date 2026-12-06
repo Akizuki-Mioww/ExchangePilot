@@ -39,9 +39,11 @@ from backend.ai.evidence import EvidenceCheckReport, verify_evidence
 from backend.config import PROMPTS_DIR
 from backend.database.seed import load_cached_sample_parse_result
 from backend.schemas import (
+    ApplicationStatus,
     ParseNoticeResponse,
     ProjectRecord,
     RiskLevel,
+    TriState,
     UncertainFieldItem,
     VerificationStatus,
 )
@@ -257,10 +259,91 @@ def _dedupe_warnings(items: list[str]) -> list[str]:
     return result
 
 
-_YM_RE = re.compile(r"^\d{4}-\d{2}$")
+_YM_RE = re.compile(r"^(\d{4})-(\d{2})$")
+_ISO_DATE_RE = re.compile(r"^(\d{4})-(\d{2})-(\d{2})$")
 _JLPT_LEVEL_EXTRACT_RE = re.compile(r"(?<![A-Za-z0-9])N\s*([1-5])(?![0-9])", re.IGNORECASE)
 _TOPIK_LEVEL_EXTRACT_RE = re.compile(r"(?:TOPIK\s*[IⅠⅡ]*\s*)?([1-6])\s*(?:级|級)", re.IGNORECASE)
 _TOPIK_DIGIT_RE = re.compile(r"^(?:level\s*|lv\.?\s*)?([1-6])$", re.IGNORECASE)
+
+
+def _parse_strict_ym(raw: Any) -> str | None:
+    """Validate and return canonical YYYY-MM (month 01..12), or None."""
+    if not isinstance(raw, str):
+        return None
+    cleaned = raw.strip()
+    m = _YM_RE.match(cleaned)
+    if not m:
+        return None
+    month = int(m.group(2))
+    if not (1 <= month <= 12):
+        return None
+    return cleaned
+
+
+def _parse_strict_iso_date(raw: Any) -> date | None:
+    """Validate and parse strict calendar YYYY-MM-DD, returning None for invalid/missing values."""
+    if not isinstance(raw, str):
+        return None
+    cleaned = raw.strip()
+    if not _ISO_DATE_RE.match(cleaned):
+        return None
+    try:
+        return date.fromisoformat(cleaned)
+    except ValueError:
+        return None
+
+
+def reconcile_temporal_fields(
+    normalized: dict[str, Any],
+    *,
+    reference_date: date | None = None,
+) -> None:
+    """Deterministically calibrate is_historical_batch and application_status from parsed dates.
+
+    Design rules (eliminating LLM calendar drift on edge batches such as 2026F):
+    - ``is_historical_batch``:
+      1. If valid ``exchange_period.end_ym`` (YYYY-MM) is present: ``"是"`` iff ``end_ym < ref_ym``,
+         else ``"否"``.
+      2. Else if valid ``application_deadline`` (YYYY-MM-DD) is present:
+         - ``app_dl >= ref`` (or valid ``start_ym >= ref_ym``) -> ``"否"``
+         - ``(ref - app_dl).days >= 365`` -> ``"是"``
+         - ``0 < (ref - app_dl).days < 365`` without explicit ``end_ym`` -> ``"未知"``
+      3. Else (both date fields missing or conflict-nulled): preserve the model/original value
+         (except when valid ``start_ym >= ref_ym``, which guarantees ``"否"``).
+    - ``application_status``:
+      1. If valid ``application_deadline`` (YYYY-MM-DD) is present:
+         - ``app_dl < ref`` -> ``"截止"``
+         - ``app_dl >= ref`` -> preserve ``"尚未开放"`` if explicitly set, otherwise ``"开放"``
+      2. Else (missing or conflict-nulled): preserve the model/original value untouched.
+    """
+    ref = reference_date or date.today()
+    ref_ym = ref.strftime("%Y-%m")
+
+    raw_ep = normalized.get("exchange_period")
+    start_ym = _parse_strict_ym(raw_ep.get("start_ym")) if isinstance(raw_ep, dict) else None
+    end_ym = _parse_strict_ym(raw_ep.get("end_ym")) if isinstance(raw_ep, dict) else None
+    app_dl = _parse_strict_iso_date(normalized.get("application_deadline"))
+
+    # 1. Deterministic is_historical_batch calibration
+    if end_ym is not None:
+        normalized["is_historical_batch"] = "是" if end_ym < ref_ym else "否"
+    elif app_dl is not None:
+        if app_dl >= ref or (start_ym is not None and start_ym >= ref_ym):
+            normalized["is_historical_batch"] = "否"
+        elif (ref - app_dl).days >= 365:
+            normalized["is_historical_batch"] = "是"
+        else:
+            # Edge window (< 1 year since deadline, missing exchange_period.end_ym): avoid LLM drift
+            normalized["is_historical_batch"] = "未知"
+    elif start_ym is not None and start_ym >= ref_ym:
+        normalized["is_historical_batch"] = "否"
+
+    # 2. Deterministic application_status calibration (only when explicit valid deadline exists)
+    if app_dl is not None:
+        if app_dl < ref:
+            normalized["application_status"] = "截止"
+        elif normalized.get("application_status") != "尚未开放":
+            normalized["application_status"] = "开放"
 
 
 def _normalize_min_level(test_type: str, raw_level: Any, raw_text: str | None = None) -> str | None:
@@ -338,6 +421,7 @@ def _normalize_draft_dict(
     missing_fields: dict[str, str],
     source_url: str | None,
     notice_version: str | None,
+    reference_date: date | None = None,
 ) -> tuple[dict[str, Any], list[UncertainFieldItem]]:
     """Normalize metadata, enums & numeric strings defensively without fabricating facts."""
     normalized = dict(draft_dict)
@@ -412,14 +496,8 @@ def _normalize_draft_dict(
         alerts=alerts,
     )
 
-    # Deterministic calendar reconciliation when explicit exchange_period.end_ym (YYYY-MM) is present:
-    # avoids LLM date-arithmetic drift (e.g. marking an ongoing 2026-08~2027-01 term as historical).
-    raw_ep = normalized.get("exchange_period")
-    if isinstance(raw_ep, dict):
-        end_ym = str(raw_ep.get("end_ym") or "").strip()
-        if _YM_RE.match(end_ym):
-            today_ym = date.today().strftime("%Y-%m")
-            normalized["is_historical_batch"] = "是" if end_ym < today_ym else "否"
+    # Deterministic calendar reconciliation for is_historical_batch & application_status
+    reconcile_temporal_fields(normalized, reference_date=reference_date)
 
     # Normalize eligible_students lists defensively
     raw_elig = normalized.get("eligible_students")
@@ -645,6 +723,7 @@ def extract_notice_with_report(
     runtime_api_key: str | None = None,
     runtime_base_url: str | None = None,
     runtime_model: str | None = None,
+    reference_date: date | None = None,
     client: DeepSeekClient | None = None,
 ) -> ExtractionPipelineResult:
     """Run the full notice extraction pipeline and return response + audit metadata."""
@@ -805,8 +884,9 @@ def extract_notice_with_report(
         else None
     )
 
+    ref_date = reference_date or date.today()
     user_payload = (
-        f"当前系统日期：{date.today().isoformat()}\n"
+        f"当前系统日期：{ref_date.isoformat()}\n"
         f"文件名：{doc_result.filename}\n"
         f"文档类型：{doc_result.doc_type}（有效字符数：{doc_result.char_count}"
         + ("，来源经视觉识别需人工复核" if doc_result.used_vision else "")
@@ -950,6 +1030,7 @@ def extract_notice_with_report(
         missing_fields=envelope.missing_fields,
         source_url=source_url,
         notice_version=notice_version,
+        reference_date=ref_date,
     )
 
     # Step 4: Strict Pydantic schema validation against ProjectRecord
@@ -976,8 +1057,21 @@ def extract_notice_with_report(
             needs_manual_review=True,
         )
 
+    pre_had_app_deadline = draft_project.application_deadline is not None
+    pre_had_end_ym = bool(draft_project.exchange_period and draft_project.exchange_period.end_ym)
+
     # Step 5: Pure-Python deterministic anti-hallucination evidence back-check
     evidence_report = verify_evidence(draft_project, doc_result)
+
+    # If anti-hallucination evidence check stripped a fabricated deadline / end_ym, reset derived temporal labels
+    if pre_had_app_deadline and draft_project.application_deadline is None:
+        draft_project.application_status = ApplicationStatus.NEEDS_VERIFICATION
+    if (
+        pre_had_end_ym
+        and not (draft_project.exchange_period and draft_project.exchange_period.end_ym)
+        and draft_project.application_deadline is None
+    ):
+        draft_project.is_historical_batch = TriState.UNKNOWN
 
     llm_uncertain: list[UncertainFieldItem] = []
     for entry in envelope.uncertain_fields:
@@ -1085,6 +1179,7 @@ def extract_notice(
     runtime_api_key: str | None = None,
     runtime_base_url: str | None = None,
     runtime_model: str | None = None,
+    reference_date: date | None = None,
     client: DeepSeekClient | None = None,
 ) -> ParseNoticeResponse:
     """Parse uploaded file or raw text into a reviewable ProjectRecord draft."""
@@ -1098,5 +1193,6 @@ def extract_notice(
         runtime_api_key=runtime_api_key,
         runtime_base_url=runtime_base_url,
         runtime_model=runtime_model,
+        reference_date=reference_date,
         client=client,
     ).response

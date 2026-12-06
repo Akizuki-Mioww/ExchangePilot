@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import {
   AlertTriangle,
+  BellRing,
   CalendarClock,
   CalendarPlus,
   CheckCircle2,
@@ -8,13 +9,18 @@ import {
   Copy,
   Download,
   HelpCircle,
+  Loader2,
+  Lock,
   Printer,
   RefreshCw,
+  Send,
   ShieldCheck,
   Sparkles,
+  X,
 } from "lucide-react";
 import { RiskBadge } from "../components/StatusBadge";
 import { langLabel } from "../constants/languages";
+import { notifyFeishu } from "../services/api";
 import type {
   CheckTimelineResponse,
   EligibilityStatus,
@@ -297,9 +303,22 @@ export function TimelinePlanView({
 }: TimelinePlanViewProps) {
   const [copied, setCopied] = useState(false);
   const [icsFeedback, setIcsFeedback] = useState<string | null>(null);
+  const [feishuOpen, setFeishuOpen] = useState(false);
+  const [feishuWebhook, setFeishuWebhook] = useState("");
+  const [feishuOnlyHighRisk, setFeishuOnlyHighRisk] = useState(true);
+  const [feishuSending, setFeishuSending] = useState(false);
+  const [feishuStatus, setFeishuStatus] = useState<{
+    ok: boolean;
+    message: string;
+  } | null>(null);
   const hasReport = Boolean(timeline || plan);
   const exportableEventCount = useMemo(
     () => countExportableTimelineEvents(timeline?.events ?? []),
+    [timeline]
+  );
+  const highRiskConflictsCount = useMemo(
+    () =>
+      (timeline?.conflicts ?? []).filter((c) => c.severity === "HIGH").length,
     [timeline]
   );
 
@@ -364,6 +383,36 @@ export function TimelinePlanView({
 
   const handlePrintPdf = () => {
     window.print();
+  };
+
+  const handleSendFeishu = async () => {
+    const trimmed = feishuWebhook.trim();
+    if (!trimmed || feishuSending) return;
+    setFeishuSending(true);
+    setFeishuStatus(null);
+    try {
+      const profileSummary = profile
+        ? `${profile.college} · ${profile.major} · ${profile.enrollment_year}级（${profile.grade}）· GPA ${
+            profile.gpa != null ? `${profile.gpa}/${profile.gpa_scale}` : "未填"
+          } · 目标 ${profile.target_term}`
+        : null;
+      const resp = await notifyFeishu({
+        webhook_url: trimmed,
+        profile_summary: profileSummary,
+        conflicts: timeline?.conflicts ?? [],
+        project_timelines: timeline?.project_timelines ?? [],
+        only_high_risk: feishuOnlyHighRisk,
+        what_if_enabled: whatIfEnabled,
+      });
+      setFeishuStatus({ ok: resp.ok, message: resp.message });
+    } catch (err) {
+      setFeishuStatus({
+        ok: false,
+        message: err instanceof Error ? err.message : "飞书推送失败，请检查地址与网络。",
+      });
+    } finally {
+      setFeishuSending(false);
+    }
   };
 
   return (
@@ -524,6 +573,19 @@ export function TimelinePlanView({
           >
             <Printer className="h-3.5 w-3.5 text-sysu-600" />
             打印 / 导出 PDF
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setFeishuStatus(null);
+              setFeishuOpen(true);
+            }}
+            disabled={!timeline}
+            title="可选：将当前高风险排期预警推送到飞书自定义机器人（仅内存使用 Webhook，不落盘）"
+            className="inline-flex items-center gap-1 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:border-sysu-600 hover:text-sysu-700 disabled:opacity-50"
+          >
+            <BellRing className="h-3.5 w-3.5 text-sysu-600" />
+            推送高风险预警到飞书
           </button>
           <button
             type="button"
@@ -713,6 +775,126 @@ export function TimelinePlanView({
           </span>
         </div>
       </section>
+
+      {/* Optional Feishu Custom Bot Webhook Push Modal */}
+      {feishuOpen && (
+        <div
+          className="no-print fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-[1px]"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="feishu-modal-title"
+          onClick={() => !feishuSending && setFeishuOpen(false)}
+        >
+          <div
+            className="w-full max-w-lg rounded-2xl border border-slate-200 bg-white shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between border-b border-slate-200 px-5 py-3.5">
+              <h3
+                id="feishu-modal-title"
+                className="flex items-center gap-2 text-sm font-bold text-slate-900"
+              >
+                <BellRing className="h-4 w-4 text-sysu-700" />
+                推送高风险预警到飞书（可选）
+              </h3>
+              <button
+                type="button"
+                onClick={() => !feishuSending && setFeishuOpen(false)}
+                aria-label="关闭飞书推送弹窗"
+                className="rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+
+            <div className="space-y-3.5 px-5 py-4 text-xs">
+              <div className="flex items-start gap-2 rounded-lg border border-emerald-200 bg-emerald-50/80 p-3 text-emerald-950">
+                <Lock className="mt-0.5 h-4 w-4 shrink-0 text-emerald-700" />
+                <div className="space-y-1 leading-relaxed">
+                  <div className="font-semibold">隐私与安全说明（严格 SSRF 防护）</div>
+                  <p>
+                    Webhook 地址仅在当次请求内存中使用，<strong>绝不落盘、不写入浏览器本地存储、不记录后端日志</strong>；
+                    仅允许 <code>https://open.feishu.cn/open-apis/bot/v2/hook/</code> 或{" "}
+                    <code>https://open.larksuite.com/open-apis/bot/v2/hook/</code> 官方前缀。不配置完全不影响其他功能。
+                  </p>
+                </div>
+              </div>
+
+              <div>
+                <label
+                  htmlFor="feishu-webhook-input"
+                  className="mb-1 block font-semibold text-slate-700"
+                >
+                  飞书 / Lark 自定义机器人 Webhook 地址
+                </label>
+                <input
+                  id="feishu-webhook-input"
+                  type="password"
+                  autoComplete="off"
+                  value={feishuWebhook}
+                  onChange={(e) => setFeishuWebhook(e.target.value)}
+                  placeholder="https://open.feishu.cn/open-apis/bot/v2/hook/..."
+                  className="w-full rounded-lg border border-slate-300 px-3 py-2 font-mono text-xs text-slate-900 placeholder:text-slate-400 focus:border-sysu-600 focus:outline-none"
+                />
+              </div>
+
+              <label className="flex items-center gap-2 text-slate-700">
+                <input
+                  type="checkbox"
+                  checked={feishuOnlyHighRisk}
+                  onChange={(e) => setFeishuOnlyHighRisk(e.target.checked)}
+                  className="h-3.5 w-3.5 accent-sysu-700"
+                />
+                <span>
+                  仅推送高风险（HIGH）预警（当前共 <strong>{highRiskConflictsCount}</strong> 条高风险 / 全部{" "}
+                  <strong>{timeline?.conflicts.length ?? 0}</strong> 条冲突预警）
+                </span>
+              </label>
+
+              {feishuStatus && (
+                <div
+                  className={`rounded-lg border px-3 py-2 text-xs ${
+                    feishuStatus.ok
+                      ? "border-emerald-200 bg-emerald-50 text-emerald-900"
+                      : "border-rose-200 bg-rose-50 text-rose-900"
+                  }`}
+                >
+                  {feishuStatus.message}
+                </div>
+              )}
+            </div>
+
+            <div className="flex items-center justify-end gap-2 border-t border-slate-200 bg-slate-50 px-5 py-3">
+              <button
+                type="button"
+                onClick={() => setFeishuOpen(false)}
+                disabled={feishuSending}
+                className="rounded-lg border border-slate-300 bg-white px-3.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-100 disabled:opacity-50"
+              >
+                关闭
+              </button>
+              <button
+                type="button"
+                onClick={() => void handleSendFeishu()}
+                disabled={feishuSending || !feishuWebhook.trim()}
+                className="inline-flex items-center gap-1.5 rounded-lg bg-sysu-700 px-4 py-1.5 text-xs font-semibold text-white hover:bg-sysu-800 disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                {feishuSending ? (
+                  <>
+                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                    推送中...
+                  </>
+                ) : (
+                  <>
+                    <Send className="h-3.5 w-3.5" />
+                    立即推送卡片
+                  </>
+                )}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

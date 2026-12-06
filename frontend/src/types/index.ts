@@ -380,4 +380,23 @@ export interface AgentChatResponse {
   generated_at: string;
 }
 
+export interface FeishuNotifyRequest {
+  webhook_url: string;
+  title?: string | null;
+  profile_summary?: string | null;
+  conflicts: TimelineConflict[];
+  project_timelines: ProjectTimelineSummary[];
+  only_high_risk?: boolean;
+  what_if_enabled?: boolean;
+}
+
+export interface FeishuNotifyResponse {
+  ok: boolean;
+  status_code: number | null;
+  sent_alerts_count: number;
+  sent_projects_count: number;
+  message: string;
+  sent_at: string;
+}
+
 export type ActiveTab = "workbench" | "parser" | "timeline";

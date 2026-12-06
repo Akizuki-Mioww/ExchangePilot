@@ -167,3 +167,24 @@
   - `mode_label`、`reply`（已自动过滤“稳录/必过/保录/保证录取”等绝对承诺）
   - `tool_trace`：`ToolCallTraceItem[]`（按执行顺序记录 `step`、`tool_name`、`arguments_summary`、`result_summary`、`elapsed_ms`、`ok`）
   - `steps_used`、`max_steps_reached`、`model`、`disclaimer`、`generated_at`
+
+### 3.2 `POST /api/notify/feishu`（P2 可选飞书自定义机器人高风险预警推送）
+将当前排期引擎产出的高风险预警与关键截止日摘要封装为飞书交互卡片并推送到用户提供的自定义机器人 Webhook。
+
+- **安全与隐私红线**：
+  - 严格 SSRF 白名单：仅允许 `https://open.feishu.cn/open-apis/bot/v2/hook/<token>` 或 `https://open.larksuite.com/open-apis/bot/v2/hook/<token>` 前缀，禁止 HTTP、内网/任意域名、用户信息段、非标准端口、查询参数与重定向跟随；非法地址直接返回 `HTTP 400`。
+  - Webhook URL 仅在当次请求内存中使用，**严禁落盘、严禁写日志、严禁在响应中回显**。
+- **请求（`FeishuNotifyRequest`）**：
+  ```json
+  {
+    "webhook_url": "https://open.feishu.cn/open-apis/bot/v2/hook/<token>",
+    "title": "ExchangePilot 交换排期高风险预警",
+    "profile_summary": "岭南学院 · 金融学 · 2024级（大二）· 目标 2026秋",
+    "conflicts": ["<TimelineConflict>"],
+    "project_timelines": ["<ProjectTimelineSummary>"],
+    "only_high_risk": true,
+    "what_if_enabled": false
+  }
+  ```
+- **响应（`FeishuNotifyResponse`）**：
+  - `ok`、`status_code`、`sent_alerts_count`、`sent_projects_count`、`message`、`sent_at`

@@ -3,6 +3,8 @@ import type {
   AgentMessage,
   CheckEligibilityResponse,
   CheckTimelineResponse,
+  FeishuNotifyRequest,
+  FeishuNotifyResponse,
   GeneratePlanResponse,
   HealthResponse,
   ParseNoticeResponse,
@@ -204,4 +206,26 @@ export async function sendAgentChat(options: {
       project_ids: options.projectIds ?? null,
     }),
   });
+}
+
+export async function notifyFeishu(
+  payload: FeishuNotifyRequest
+): Promise<FeishuNotifyResponse> {
+  const response = await fetch("/api/notify/feishu", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+  });
+  if (!response.ok) {
+    let detail = response.statusText;
+    try {
+      const errBody = (await response.json()) as { detail?: string };
+      if (errBody?.detail) detail = errBody.detail;
+    } catch {
+      const txt = await response.text();
+      if (txt) detail = txt;
+    }
+    throw new Error(detail || `HTTP ${response.status}`);
+  }
+  return (await response.json()) as FeishuNotifyResponse;
 }

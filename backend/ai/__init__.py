@@ -39,6 +39,7 @@ from backend.ai.extractor import (
     RawExtractionEnvelope,
     extract_notice,
     extract_notice_with_report,
+    reconcile_temporal_fields,
 )
 from backend.ai.planner import (
     PlannerOutput,
@@ -82,6 +83,7 @@ __all__ = [
     "parse_document",
     "parse_document_bytes",
     "parse_raw_text",
+    "reconcile_temporal_fields",
     "run_agent_chat",
     "sanitize_no_guarantee_claims",
     "verify_evidence",

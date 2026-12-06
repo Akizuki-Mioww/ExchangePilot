@@ -32,6 +32,10 @@ from backend.schemas.evidence import (
     VerifyEvidenceRequest,
     VerifyEvidenceResponse,
 )
+from backend.schemas.notify import (
+    FeishuNotifyRequest,
+    FeishuNotifyResponse,
+)
 from backend.schemas.parse import (
     ParseNoticeRequest,
     ParseNoticeResponse,
@@ -82,6 +86,8 @@ __all__ = [
     "EvidenceItem",
     "EvidenceVerificationItem",
     "ExchangePeriod",
+    "FeishuNotifyRequest",
+    "FeishuNotifyResponse",
     "GeneratePlanRequest",
     "GeneratePlanResponse",
     "GpaRequirement",
