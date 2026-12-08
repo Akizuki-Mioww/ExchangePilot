@@ -274,7 +274,7 @@ def seed_database(
     fixture_records: list[ProjectRecord] = []
     sample_file = target_fixtures_dir / "sample_projects.json"
     if should_load_fixtures and sample_file.exists():
-        # In P0, load fixtures when DB has no verified records (or always if requested)
+        # Load fixtures when DB has no verified records (or always if requested)
         if len(verified_records) == 0 or include_fixtures is True:
             fixture_records.extend(_load_projects_from_json(sample_file))
 

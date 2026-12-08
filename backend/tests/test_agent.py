@@ -1,4 +1,4 @@
-"""Offline unit tests for P1 native Function Calling Agent and personalized planning."""
+"""Offline unit tests for native Function Calling Agent and personalized planning."""
 
 from __future__ import annotations
 

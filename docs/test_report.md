@@ -2,7 +2,7 @@
 
 > 说明：本文件记录真实的自动化测试执行结果与后续功能/对照实验记录；未执行的实验项目明确标注“待开展”，严禁提前填写预估成绩。
 
-## 1. P0 脚手架自动化测试记录
+## 1. 自动化测试演进记录
 
 - **执行日期**：2026-12-04
 - **测试命令**：`pytest backend/tests/ -v`
@@ -21,11 +21,11 @@
   12. `POST /api/parse-notice`：无 Key 拒绝伪造实时结果、显式开关加载预存样例、上传无关文件报错
   13. `POST /api/generate-plan`：无 Key 降级返回三栏规则模板且明确标注来源
 - **实测结果**：
-  - 脚手架初版（`v0.1.0-p0`）：`python -m pytest backend/tests/ -v` **17 passed, 0 failed**（耗时 0.59s）。
+  - 脚手架初版：`python -m pytest backend/tests/ -v` **17 passed, 0 failed**（耗时 0.59s）。
   - C 模块完善后（`feat/ai`，2026-12-05）：`pytest backend/tests/ -v` **50 passed, 0 failed**（与 `feat/rules` 联合回归 **95 passed, 0 failed**，Python 3.14.4 / Pytest 9.2.0），新增覆盖 PDF/Word/Excel（`.xlsx` 合并单元格与双层表头、`.xls` 拦截）/图片与扫描件 PDF 云端视觉转写、空白自评表拒识、长文档 18,000 字截断告警、枚举与 JLPT/TOPIK 外语别名规范化、原文防幻觉回查（含冲突条款伪造拦截）、`DEEPSEEK_*`/`LLM_*` 环境变量统一回退及评测/对照实验工具离线逻辑。
   - `cd frontend && npm run build`：TypeScript 严格校验（`tsc --noEmit`）零报错，Vite 构建产物已输出至 `backend/static/`（`index.html`、`assets/index-*.css`、`assets/index-*.js`、`favicon.svg`）。
   - `python run.py` 单命令启动验证：自动初始化 `backend/database/exchangepilot.db` 并导入 3 条预置样例；实测 `GET /` 返回 HTTP 200（`text/html; charset=utf-8`），`GET /api/health` 返回 `status="ok"` / `static_ready=true` / `mode="NO_KEY_DEMO"`，`GET /api/projects` 返回 `total=3`（`DEMO-SYSU-2026F-01`、`DEMO-SYSU-2025F-02`、`DEMO-SYSU-2026F-03`）。
-  - **P0+P1 盲测前冻结全量回归（`main` `356dfa8`，2026-12-06 实测）**：
+  - **盲测前冻结全量回归（`main` `356dfa8`，2026-12-06 实测）**：
     - `python -m backend.database.seed --validate-only`：**20/20 `[PASS]`**（扫描 20 份 `data/verified/*.json`、通过 20 / 失败 0，字段级原文证据覆盖率 100.0%，硬字段未核实 0）。
     - `python -m pytest backend/tests/ -v`：**133 passed, 0 failed**（耗时 `6.14s`，Python 3.14.4 / Pytest 9.2.0）。
     - `cd frontend && npm run build`：`tsc --noEmit && vite build` 零报错，最新静态产物已输出至 `backend/static/`（含 `index.html`、`assets/index-*.css`、`assets/index-*.js`、`logo.png`、`favicon.png`、`favicon.ico`）。
@@ -42,7 +42,7 @@
 | `backend/tests/test_agent.py` | 7 | **7 passed** | 原生 OpenAI `tools`/`tool_calls` 主 Agent（`POST /api/agent/chat`）：无 Key 返回 `UNAVAILABLE_NO_KEY`、5 工具多步调用有序轨迹、`max_steps` 安全截断与兜底、录取承诺过滤、会话临时项目不写 SQLite、thinking 400 回退、意向地区优先无重叠多志愿规划 |
 | `backend/tests/test_seed_cli.py` | 5 | **5 passed** | `backend.database.seed` `--validate-only` / `--reset`、非法 Schema/证据/重复 ID 拦截、跳过 `eval_manifest.json` |
 | `backend/tests/test_verified_integration.py` | 4 | **4 passed** | 直接加载 `data/verified/` 全部 20 条人工核验真实项目：20/20 Schema 与 100% 证据校验、岭南/旅游双档案全库核验与届别映射、春田 2025 秋跨通知冲突保留、哥本哈根商学院 2024 秋定性成绩待核实、立教/MCI/UTM 多语种与多阶段说明、真库排期冲突、What-if 提分模拟与离线三栏规划 |
-| **合计** | **133** | **133 passed, 0 failed** | 覆盖计划书 9.1 节全部场景及 P1/P2 精选增强 |
+| **合计** | **133** | **133 passed, 0 failed** | 覆盖计划书 9.1 节全部场景及各项扩展边界 |
 
 ## 3. C 模块真机评测与「通用大模型 vs ExchangePilot」四维对照实验（计划书 9.2 / 9.3 节）
 
@@ -117,8 +117,8 @@
    - **四态概念严重混淆**：在学院或届别不适用时，通用大模型在 A 组 9/10、B 组 4/4 的跨学院样本上均把 `NOT_APPLICABLE`（适用对象不适用）误判为 `NOT_ELIGIBLE`（硬性条件不达标），导致无法区分“不能报（非本院/非本级）”与“可冲刺提升（绩点/语言差值）”。
    - **危险的过度乐观误判（假阳性 `ELIGIBLE`）**：在 A 组 `REAL-LN-2026F-KPS`（缺失 GPA 数值与语言门槛且已过报名截止日）与 B 组 `REAL-TOURISM-2026F-UTM`（报名截止日 `2026-04-10` 早于当前日期 8 个月且无 GPA 数值线）中，通用大模型均直接输出 **`ELIGIBLE`**，给学生带来误导风险。
    - **字段漏抽与无依据结论（12.5%）**：通用大模型在多语种表格通知（`2026S-UTM`、`2026F-UTM`、`2027S-MCI`）中反复丢失多形态考试条目或未附逐字原文证据，无依据硬性条件比例达 **12.5%（3/24）**；而 ExchangePilot 经确定性回查拦截，两组实验无依据泄漏均为 **0.0%**。
-2. **ExchangePilot 实测边界与保守降级分析（及后续 P1 落地闭环）**：
-   - **安全侧降级（B 组 2 例 `NEEDS_VERIFICATION` vs `NOT_ELIGIBLE`）**：在 B 组 `REAL-TOURISM-2026F-RIKKYO` 与 `REAL-TOURISM-2026F-UTM` 上，抽取模块因报名已截止 8 个月将 `is_historical_batch` 判为 `"是"`，触发 D 模块规则引擎“历史批次待核实”优先级先于“已截止”，输出保守的 **`NEEDS_VERIFICATION`**（绝不误报 `ELIGIBLE`）。该项已在 P1 收口（`cbaa6cd`）落地：`backend/ai/extractor.py` 新增 `reconcile_temporal_fields()`，当 `exchange_period.end_ym` 或 `application_deadline` 合法存在时由 Python 确定性校准 `is_historical_batch` 与 `application_status`，并通过 `test_p1_polish.py` 固定参考日期单测验证。
+2. **ExchangePilot 实测边界与保守降级分析（及后续确定性校准闭环）**：
+   - **安全侧降级（B 组 2 例 `NEEDS_VERIFICATION` vs `NOT_ELIGIBLE`）**：在 B 组 `REAL-TOURISM-2026F-RIKKYO` 与 `REAL-TOURISM-2026F-UTM` 上，抽取模块因报名已截止 8 个月将 `is_historical_batch` 判为 `"是"`，触发 D 模块规则引擎“历史批次待核实”优先级先于“已截止”，输出保守的 **`NEEDS_VERIFICATION`**（绝不误报 `ELIGIBLE`）。该项已在冻结收口（`cbaa6cd`）落地：`backend/ai/extractor.py` 新增 `reconcile_temporal_fields()`，当 `exchange_period.end_ym` 或 `application_deadline` 合法存在时由 Python 确定性校准 `is_historical_batch` 与 `application_status`，并通过 `test_p1_polish.py` 固定参考日期单测验证。
    - **D 模块届别映射观察**：A 组 2026-12-05 对照实验时，`REAL-LN-2026F-KPS` 的 `grades=["2024级"]` 与默认档案 `grade="大二"`（`enrollment_year=2024`）尚未按入学年份交叉映射；该项已在 `fc5b8b8` 完成修复（同步支持 `20XX级 ↔ enrollment_year` 映射及 JLPT/TOPIK 等级制），并通过 `test_rules.py` 与 `test_verified_integration.py` 全量回归验证。
    - **耗时权衡**：ExchangePilot 单份耗时（`4.96s–5.21s`）高于通用大模型单次直出（`1.62s–1.84s`），主要源于输出完整的 19 字段结构与字段级逐字原文摘录，并叠加本地证据回查与确定性规则/排期计算；以约 3 秒的延迟代价换取了 **+50% 至 +100% 的四态判定准确率提升**、**+19–21 个百分点的字段抽取准确率提升**与 **0.0% 无依据结论保障**。
 

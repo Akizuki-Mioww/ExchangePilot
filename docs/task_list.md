@@ -1,6 +1,6 @@
-# ExchangePilot 分阶段任务清单（P0 / P1 / P2）
+# ExchangePilot 分阶段任务清单
 
-## 阶段一：P0 工程脚手架与端到端样例闭环（已完成基础骨架）
+## 阶段一：基础工程脚手架与端到端样例闭环（已完成）
 
 - [x] 建立统一目录结构、`requirements.txt`、`.env.example`、`.gitignore`、`AGENTS.md`
 - [x] 定义前后端对齐的数据契约（`backend/schemas/`、`backend/database/`、`frontend/src/types/`）
@@ -8,7 +8,7 @@
 - [x] 跑通 7 个核心后端接口、单命令启动（`run.py`）与预构建静态托管（`backend/static/`）
 - [x] 完成三视图前端工作台闭环与 Pytest 自动化边界测试
 
-## 阶段二：五人并行完善 P0 正式验收版本
+## 阶段二：五人并行完善正式验收版本
 
 ### 组长（系统集成与 AI 负责人）
 - [x] 统筹各成员分支合并与 `backend/schemas/` 三端契约评审
@@ -33,18 +33,18 @@
 ### 规则与排期引擎负责人
 - [x] 扩充 `backend/rules/engine.py`：支持更多外语考试（CET-6、TEM-4、Duolingo、JLPT 等级制 N1–N5、TOPIK 等级制 1级–6级）、双专业/大类分流匹配、届别↔入学年份匹配与特殊限制条款
 - [x] 扩充 `backend/timeline/scheduler.py`：补充成绩有效期与派出结束日校验、多志愿时间线对比
-- [x] 扩充 `backend/tests/` 至 ≥ 30 个综合测试案例（全量单元与集成测试已达 **133 passed**，含 20 条真库端到端集成套件，覆盖 9.1 节全部场景与 P1/P2 边界）
+- [x] 扩充 `backend/tests/` 至 ≥ 30 个综合测试案例（全量单元与集成测试已达 **133 passed**，含 20 条真库端到端集成套件，覆盖 9.1 节全部场景与各项扩展边界）
 
 ### 前端工作台负责人
 - [x] 优化表单校验提示、多语种与等级制（JLPT/TOPIK）录入、证据高亮搜索与 Markdown 导出体验
-- [x] 完成 P1/P2 前端交互落地、自定义 Logo/Favicon 集成、视觉微交互打磨及目标学期/入学年份/默认考试日体验优化
+- [x] 完成前端扩展交互落地、自定义 Logo/Favicon 集成、视觉微交互打磨及目标学期/入学年份/默认考试日体验优化
 - [ ] 响应非组员 U01/U02 盲测卡点并保留修改前后截图与 commit
 - [x] 每次合入 `main` 前执行 `npm run build` 更新 `backend/static/` 预构建产物
 
-## 阶段三：P1 / P2 精选扩展（盲测前冻结收口）
-- [x] P1：多项目横向对比表（勾选 2–4 个项目并排对比 9 项确定性维度 + 一键跳转卡片展开原文证据，`cbb5d35`）
-- [x] P1：可选原生 OpenAI Function Calling 对话式主 Agent 侧边抽屉（编排 5 个确定性后端工具、可视化工具调用轨迹、`max_steps=5` 防死循环上限、录取承诺词过滤与无 Key 降级，`451302b`）
-- [x] P1：个性化多志愿无重叠规划增强（结合 `preferred_regions` 意向地区与 `TERM_OVERLAP` 排期结果输出推荐组合，无 Key 模板与在线 AI 均支持，`451302b`）
-- [x] P1：抽取结果 `is_historical_batch` 与 `application_status` 纯 Python 确定性日期校准 + 20 条人工核验真库端到端集成测试（`cbaa6cd`）
-- [x] P2 精选：离线原生 A4 PDF 打印导出（`@media print` 排版）、RFC 5545 `.ics` 排期日历导出（含网申/语言截止提前 7 天与 3 天 `VALARM` 提醒）及可选飞书自定义机器人高风险预警推送（仅内存透传 Webhook、严格 SSRF 白名单防护，`cbb5d35`、`cbaa6cd`）
-- [ ] P2（明确暂不纳入本次盲测冻结范围）：公开官网更新定时监测待审队列（持续外网抓取与后台定时轮询）
+## 阶段三：实用功能扩展与盲测前冻结收口
+- [x] 多项目横向对比表（勾选 2–4 个项目并排对比 9 项确定性维度 + 一键跳转卡片展开原文证据，`cbb5d35`）
+- [x] 可选原生 OpenAI Function Calling 对话式主 Agent 侧边抽屉（编排 5 个确定性后端工具、可视化工具调用轨迹、`max_steps=5` 防死循环上限、录取承诺词过滤与无 Key 降级，`451302b`）
+- [x] 个性化多志愿无重叠规划增强（结合 `preferred_regions` 意向地区与 `TERM_OVERLAP` 排期结果输出推荐组合，无 Key 模板与在线 AI 均支持，`451302b`）
+- [x] 抽取结果 `is_historical_batch` 与 `application_status` 纯 Python 确定性日期校准 + 20 条人工核验真库端到端集成测试（`cbaa6cd`）
+- [x] 离线原生 A4 PDF 打印导出（`@media print` 排版）、RFC 5545 `.ics` 排期日历导出（含网申/语言截止提前 7 天与 3 天 `VALARM` 提醒）及可选飞书自定义机器人高风险预警推送（仅内存透传 Webhook、严格 SSRF 白名单防护，`cbb5d35`、`cbaa6cd`）
+- [ ] 明确不纳入本学期范围：公开官网更新定时监测待审队列（持续外网抓取与后台定时轮询）

@@ -4,19 +4,19 @@
 
 # ExchangePilot · 中山大学本科国际交换项目条件核验与排期工作台
 
-> **产品定位**：具有字段级原文证据溯源能力的校园国际交换申请决策支持工作台（经济金融智能体设计期末小组项目 · P0 确定性主闭环 + P1/P2 精选增强冻结版）。
+> **产品定位**：具有字段级原文证据溯源能力的校园国际交换申请决策支持工作台（经济金融智能体设计期末小组项目）。
 >
 > **免责声明**：系统只提供资格核验与决策辅助，不代表学校官方审核结果，不预测最终录取概率。
 
 ---
 
-## 一、核心特性（P0 主闭环 + P1/P2 精选增强）
+## 一、核心特性
 
 - **20 条人工核验真实中大交换项目库**：单命令启动默认自动加载岭南学院（12 条）与旅游学院（8 条）2024 秋–2027 春共 **20 条** 真实交换项目记录（来源 8 份官网通知与 7 份附件原件，20/20 通过 Schema 校验与人工复核，字段级原文证据覆盖率 100%）。
 - **单端口预构建托管**：前端基于 React + TypeScript + Vite + Tailwind CSS 预构建至 `backend/static/`，由 FastAPI 统一托管，**非开发者盲测试用无需安装 Node.js**，执行一条命令即可打开完整页面。
 - **100% 确定性硬核验与排期管线**：GPA 边界与分制保护、多语种替代与小分/等级制（IELTS / TOEFL / CET-6 / TEM-4 / DUOLINGO / JLPT N1–N5 / TOPIK 1级–6级）、届别与入学年份自动映射、双专业/大类分流匹配、特殊条款提示、出分晚于截止、成绩有效期、同批学期重叠检测及 What-if 情景模拟全部由 Python 确定性代码执行，零模型幻觉。
 - **字段级原文证据与防幻觉护栏**：所有核心条件保留 `quote`、`location`、`source_url`、`notice_version`；原文缺失字段显式存 `null` 并写明原因，跨通知冲突条款（如春田学院 2025 秋双截止日）并列保留不静默覆盖；新上传通知经人工复核后仅加入本次会话比对（`is_session_only=true`），绝不污染公共项目库。
-- **P1/P2 精选增强能力**：
+- **对比、导出与交互增强能力**：
   - **多项目横向对比矩阵（视图 1）**：支持在项目卡片勾选 **2–4 个**项目并排对比 9 大确定性维度（批次状态、四态结论与缺口、适用对象、GPA/外语门槛、截止日、是否允许补交、交换起止、缺失项与冲突标注），并支持一键跳转卡片展开原文证据。
   - **离线 PDF 打印 & RFC 5545 `.ics` 排期日历导出（视图 3）**：原生 `window.print()` 离线 A4 排版打印（自动隐藏导航与交互按钮，保留脱敏档案摘要、四态统计、冲突预警、时间表、三栏行动清单与底部免责声明）；`.ics` 日历导出自动为网申截止与语言截止添加提前 7 天 / 提前 3 天提醒闹钟（`VALARM`），兼容 Apple 日历、Outlook 与飞书日历。
   - **可选原生 Function Calling 对话式 AI 助手抽屉**：顶栏点击 **「AI 助手（工具调用）」** 从右侧滑出，仅基于 OpenAI SDK 原生 `tools` / `tool_calls` 协议编排 5 个后端确定性工具（`search_projects` / `check_eligibility` / `check_timeline` / `simulate_what_if` / `get_project_evidence`），每条 AI 回复下方可折叠/展开 **工具调用轨迹（Tool Call Trace）**，内置 `max_steps=5` 防死循环上限与录取承诺词过滤；无 Key 时清晰提示离线状态。
@@ -128,10 +128,12 @@ npm run build
 
 ## 六、项目文档索引
 
-- **项目开发计划书（V2.1 正式实施稿）**：[`docs/ExchangePilot_项目开发计划书_V2.1.pdf`](docs/ExchangePilot_项目开发计划书_V2.1.pdf)
+- **项目开发计划书**：[`docs/ExchangePilot_项目开发计划书.pdf`](docs/ExchangePilot_项目开发计划书.pdf) / [`Word 版`](docs/ExchangePilot_项目开发计划书.docx)
+- **中期进度报告**：[`docs/ExchangePilot_中期进度报告.docx`](docs/ExchangePilot_中期进度报告.docx) / [`Markdown 版`](docs/midterm_report.md)
+- **非组员两轮盲测与复测模板**：[`docs/user_testing/`](docs/user_testing/)
 - **团队与 AI 协作开发规范**：[`AGENTS.md`](AGENTS.md)
 - **系统架构设计**：[`docs/architecture.md`](docs/architecture.md)
-- **API 接口契约（P0 + P1/P2）**：[`docs/api_contract.md`](docs/api_contract.md)
+- **API 接口契约**：[`docs/api_contract.md`](docs/api_contract.md)
 - **数据字典（20 核心字段与证据规范）**：[`docs/data_dictionary.md`](docs/data_dictionary.md)
 - **官方数据核验交接说明**：[`docs/data_handoff_b.md`](docs/data_handoff_b.md)
 - **分阶段任务清单**：[`docs/task_list.md`](docs/task_list.md)

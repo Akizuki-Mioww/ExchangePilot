@@ -1,4 +1,4 @@
-# ExchangePilot 系统架构说明（P0 确定性管线）
+# ExchangePilot 系统架构说明
 
 ## 1. 架构总览
 
@@ -32,10 +32,10 @@ flowchart TD
 ## 2. 核心设计约束
 
 1. **确定性优先（禁止复杂自主 Agent 框架）**
-   - P0 阶段严禁引入 LangChain、CrewAI 等自治编排框架；所有 API 路由按固定管线调用对应模块。
+   - 严禁引入 LangChain、CrewAI、AutoGen 等重型自治编排框架；所有核心 API 路由按固定管线调用对应确定性模块。
    - **硬性条件判定、数值边界比较、分制保护、日期计算与学期重叠** 全部在 Python 确定性代码中完成。
 2. **开发期 AI 与运行时 AI 严格区分**
-   - 运行时 AI 仅在 `POST /api/parse-notice`（新通知结构化抽取）和 `POST /api/generate-plan`（个性化行动建议栏）介入；
+   - 运行时 AI 仅在 `POST /api/parse-notice`（新通知结构化抽取）、`POST /api/generate-plan`（个性化行动建议栏）与可选的 `POST /api/agent/chat`（原生 Function Calling 5 工具受控抽屉）介入；
    - AI 不得覆盖规则引擎输出的四态核验结论或日期冲突结果，不得输出录取概率保证。
 3. **无 Key / 断网优雅降级**
    - 默认无 `LLM_API_KEY` 时，`GET /api/health` 返回 `NO_KEY_DEMO`。

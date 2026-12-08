@@ -1,6 +1,6 @@
 """Structured exchange-notice extraction pipeline backed by DeepSeek JSON & Cloud Vision.
 
-Fixed P0 deterministic pipeline:
+Fixed deterministic pipeline:
 1. document_parser: parse PDF/Word/Excel(.xlsx)/Image/text into location-tagged blocks
    (routing images & scanned PDFs to cloud vision when an API key is configured)
 2. DeepSeekClient.chat_json: structured JSON extraction (strict no-key degradation)

@@ -1,4 +1,4 @@
-# ExchangePilot API 接口契约（P0 + P1）
+# ExchangePilot API 接口契约
 
 > 契约源码：`backend/schemas/` 与 `frontend/src/types/index.ts`。任何字段变动必须三端同步更新。
 
@@ -145,10 +145,10 @@
 
 ---
 
-## 3. P1 可选增强接口
+## 3. 可选扩展接口
 
 ### 3.1 `POST /api/agent/chat`（轻量原生 Function Calling 助手抽屉）
-作为 P0 固定确定性管线的可选对话式增强入口，仅使用原生 OpenAI SDK `tools` / `tool_calls` 协议编排 **5 个后端确定性工具**（`search_projects`、`check_eligibility`、`check_timeline`、`simulate_what_if`、`get_project_evidence`），不修改或绕过规则引擎与排期引擎，内置 `max_steps=5` 防死循环上限与录取承诺词过滤。
+作为固定确定性管线的可选对话式增强入口，仅使用原生 OpenAI SDK `tools` / `tool_calls` 协议编排 **5 个后端确定性工具**（`search_projects`、`check_eligibility`、`check_timeline`、`simulate_what_if`、`get_project_evidence`），不修改或绕过规则引擎与排期引擎，内置 `max_steps=5` 防死循环上限与录取承诺词过滤。
 
 - **请求头（可选）**：`X-LLM-API-Key`、`X-LLM-Base-Url`、`X-LLM-Model`（仅内存透传）
 - **请求（`AgentChatRequest`）**：
@@ -168,7 +168,7 @@
   - `tool_trace`：`ToolCallTraceItem[]`（按执行顺序记录 `step`、`tool_name`、`arguments_summary`、`result_summary`、`elapsed_ms`、`ok`）
   - `steps_used`、`max_steps_reached`、`model`、`disclaimer`、`generated_at`
 
-### 3.2 `POST /api/notify/feishu`（P2 可选飞书自定义机器人高风险预警推送）
+### 3.2 `POST /api/notify/feishu`（可选飞书自定义机器人高风险预警推送）
 将当前排期引擎产出的高风险预警与关键截止日摘要封装为飞书交互卡片并推送到用户提供的自定义机器人 Webhook。
 
 - **安全与隐私红线**：

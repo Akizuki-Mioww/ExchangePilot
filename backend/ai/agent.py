@@ -1,9 +1,9 @@
-"""Lightweight native OpenAI Function Calling Agent for ExchangePilot (P1 optional drawer).
+"""Lightweight native OpenAI Function Calling Agent for ExchangePilot optional drawer.
 
 Hard architectural guardrails (AGENTS.md):
 - ZERO heavy autonomous agent frameworks (NO LangChain / CrewAI / AutoGen).
 - Uses ONLY OpenAI SDK native ``tools`` / ``tool_calls`` protocol via ``DeepSeekClient``.
-- NEVER overrides, bypasses, or mutates P0 deterministic pipelines: every number, date,
+- NEVER overrides, bypasses, or mutates deterministic pipelines: every number, date,
   four-state eligibility verdict, What-if diff, and verbatim quote comes strictly from the
   5 deterministic Python tools below.
 - Controlled bounded loop (``max_steps=5`` default) to prevent infinite tool-call loops.

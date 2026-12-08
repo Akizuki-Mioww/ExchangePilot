@@ -6,7 +6,7 @@
 
 ## 一、架构底线（不可违背）
 
-1. **P0 固定确定性管线原则**
+1. **固定确定性管线原则**
    - 后端使用 **FastAPI 确定性管线** 编排，**严禁引入 LangChain、CrewAI、AutoGen 等复杂自主 Agent 框架**，严禁将产品做成自由对话聊天机器人。
    - **人机分工红线**：
      - 数值比较（GPA 边界、分制保护、语言总分/小分、多语种替代）、日期计算（出分晚于截止、补交规则、学期重叠）、四态状态聚合与 What-if 对比 **必须 100% 由确定性 Python 代码执行**，零模型介入。
@@ -35,7 +35,7 @@
 | **盲测与报告负责人** | 非组员盲测（U01/U02）招募、独立带测、原始三问表留痕、复测组织及中期/终版项目报告撰写 | `docs/user_testing/`、中期与终版项目报告文档 | 组长（系统集成与 AI 负责人） / 前端工作台负责人 |
 | **官方数据与证据库负责人** | 官方通知原件收集、人工核验建库、字段级证据表维护与 SQLite 刷库校验 | `data/raw/`、`data/verified/`、`data/fixtures/`、`backend/database/`、`docs/data_dictionary.md`、`docs/data_handoff_b.md` | 组长（系统集成与 AI 负责人） / 规则与排期引擎负责人 |
 | **规则与排期引擎负责人** | 四态硬性规则引擎、排期与学期重叠检测、What-if 情景模拟与单元/集成测试 | `backend/rules/`、`backend/timeline/`、`backend/simulation/`、`backend/tests/test_rules.py`、`backend/tests/test_verified_integration.py` | 组长（系统集成与 AI 负责人） / 前端工作台负责人 |
-| **前端工作台负责人** | 三视图工作台与 P1 交互组件（对比表、AI 抽屉、PDF/.ics 导出等）、静态预构建托管、盲测卡点修复与启动脚本 | `frontend/`、`backend/static/`（通过 `npm run build` 生成）、`scripts/`、`README.md` | 组长（系统集成与 AI 负责人） / 规则与排期引擎负责人 |
+| **前端工作台负责人** | 三视图工作台与交互组件（对比表、AI 抽屉、PDF/.ics 导出等）、静态预构建托管、盲测卡点修复与启动脚本 | `frontend/`、`backend/static/`（通过 `npm run build` 生成）、`scripts/`、`README.md` | 组长（系统集成与 AI 负责人） / 规则与排期引擎负责人 |
 
 ---
 

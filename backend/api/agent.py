@@ -13,7 +13,7 @@ router = APIRouter(prefix="/api", tags=["agent"])
 
 @router.post("/agent/chat", response_model=AgentChatResponse)
 def agent_chat(payload: AgentChatRequest, request: Request) -> AgentChatResponse:
-    """Chat with the bounded deterministic-tool Agent (optional P1 enhancement)."""
+    """Chat with the bounded deterministic-tool Agent (optional drawer)."""
     projects = load_target_projects(
         project_ids=payload.project_ids,
         session_projects=payload.session_projects,

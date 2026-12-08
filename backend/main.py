@@ -24,7 +24,7 @@ def create_app() -> FastAPI:
     settings = get_settings()
     app = FastAPI(
         title="ExchangePilot API",
-        description="中山大学本科国际交换项目条件核验与排期工作台（P0 确定性管线）",
+        description="中山大学本科国际交换项目条件核验与排期工作台",
         version=settings.app_version,
         lifespan=lifespan,
     )

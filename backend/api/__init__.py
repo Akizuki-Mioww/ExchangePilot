@@ -1,4 +1,4 @@
-"""API router registry for ExchangePilot P0 + P1 + P2."""
+"""API router registry for ExchangePilot."""
 
 from backend.api.agent import router as agent_router
 from backend.api.evaluate import router as evaluate_router

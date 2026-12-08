@@ -1,1 +1,1 @@
-"""Pytest test suite for ExchangePilot P0."""
+"""Pytest test suite for ExchangePilot."""

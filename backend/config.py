@@ -22,7 +22,7 @@ load_dotenv(REPO_ROOT / ".env", override=False)
 
 
 class Settings(BaseSettings):
-    """Runtime settings for ExchangePilot P0 deterministic pipeline."""
+    """Runtime settings for ExchangePilot deterministic pipeline."""
 
     model_config = SettingsConfigDict(
         env_file=str(REPO_ROOT / ".env"),
@@ -31,7 +31,7 @@ class Settings(BaseSettings):
     )
 
     app_name: str = "ExchangePilot"
-    app_version: str = "0.1.0-p0"
+    app_version: str = "1.0.0"
     exchangepilot_env: str = Field(default="development", alias="EXCHANGEPILOT_ENV")
     exchangepilot_host: str = Field(default="127.0.0.1", alias="EXCHANGEPILOT_HOST")
     exchangepilot_port: int = Field(default=8000, alias="EXCHANGEPILOT_PORT")

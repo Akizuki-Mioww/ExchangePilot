@@ -1,4 +1,4 @@
-"""Unit tests for P1 freeze polish: deterministic extractor temporal calibration & SSRF-safe Feishu push."""
+"""Unit tests for deterministic extractor temporal calibration & SSRF-safe Feishu push."""
 
 from __future__ import annotations
 

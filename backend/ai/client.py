@@ -1,7 +1,7 @@
 """DeepSeek API client using the OpenAI-compatible SDK with JSON-mode and cloud vision guards.
 
 Design constraints:
-- P0 deterministic pipeline: NO LangChain / CrewAI / autonomous agent frameworks.
+- Deterministic pipeline: NO LangChain / CrewAI / autonomous agent frameworks.
 - Lightweight cloud vision only: NO PaddleOCR / Tesseract / easyocr local OCR dependencies.
 - API key priority:
   - Text/JSON: runtime api_key > DEEPSEEK_API_KEY > LLM_API_KEY
