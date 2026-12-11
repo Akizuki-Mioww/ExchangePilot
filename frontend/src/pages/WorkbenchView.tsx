@@ -33,7 +33,6 @@ import {
   langLabel,
 } from "../constants/languages";
 import {
-  QUICK_COLLEGE_NAMES,
   SYSU_COLLEGES,
   resolveSysuCollege,
 } from "../constants/sysu";
@@ -628,75 +627,11 @@ export function WorkbenchView({
                 </datalist>
               </div>
 
-              {/* SYSU Quick College Picker + Major Hints (U02-01) */}
-              <div className="col-span-2 space-y-1.5 rounded-lg border border-slate-200/80 bg-slate-50/70 px-2.5 py-2">
-                <div className="flex flex-wrap items-center gap-1">
-                  <span className="mr-0.5 text-[10px] font-medium text-slate-500">常见学院：</span>
-                  {QUICK_COLLEGE_NAMES.map((colName) => {
-                    const entry = SYSU_COLLEGES.find((c) => c.name === colName);
-                    const active = resolvedCollege?.name === colName;
-                    return (
-                      <button
-                        key={colName}
-                        type="button"
-                        onClick={() => {
-                          const defaultMajor = entry?.majors[0];
-                          setProfile({
-                            ...profile,
-                            college: colName,
-                            major:
-                              defaultMajor &&
-                              (!profile.major.trim() ||
-                                (resolvedCollege &&
-                                  resolvedCollege.name !== colName &&
-                                  resolvedCollege.majors.includes(profile.major.trim())))
-                                ? defaultMajor
-                                : profile.major,
-                          });
-                        }}
-                        className={`rounded-md border px-1.5 py-0.5 text-[10px] font-medium transition-colors ${
-                          active
-                            ? "border-sysu-600/50 bg-sysu-50 text-sysu-800"
-                            : "border-slate-200 bg-white text-slate-600 hover:border-sysu-500/40 hover:text-sysu-700"
-                        }`}
-                      >
-                        {colName}
-                      </button>
-                    );
-                  })}
+              {isCollegeAliasNormalized && resolvedCollege && (
+                <div className="col-span-2 rounded-lg border border-emerald-200 bg-emerald-50/70 px-2.5 py-1.5 text-[11px] font-medium text-emerald-800">
+                  已自动识别中大院系别称：「{profile.college.trim()}」→「{resolvedCollege.name}」
                 </div>
-
-                {isCollegeAliasNormalized && resolvedCollege && (
-                  <div className="text-[11px] font-medium text-emerald-700">
-                    已自动识别中大院系别称：「{profile.college.trim()}」→「{resolvedCollege.name}」
-                  </div>
-                )}
-
-                {resolvedCollege && resolvedCollege.majors.length > 0 && (
-                  <div className="flex flex-wrap items-center gap-1">
-                    <span className="mr-0.5 text-[10px] font-medium text-slate-500">
-                      {resolvedCollege.name}常见专业：
-                    </span>
-                    {resolvedCollege.majors.slice(0, 5).map((m) => {
-                      const active = profile.major.trim() === m;
-                      return (
-                        <button
-                          key={m}
-                          type="button"
-                          onClick={() => setProfile({ ...profile, major: m })}
-                          className={`rounded-md border px-1.5 py-0.5 text-[10px] transition-colors ${
-                            active
-                              ? "border-indigo-400 bg-indigo-50 font-semibold text-indigo-800"
-                              : "border-slate-200 bg-white text-slate-600 hover:border-indigo-300 hover:text-indigo-700"
-                          }`}
-                        >
-                          {m}
-                        </button>
-                      );
-                    })}
-                  </div>
-                )}
-              </div>
+              )}
 
               <div>
                 <label className="mb-1 block font-medium text-slate-600">年级</label>
