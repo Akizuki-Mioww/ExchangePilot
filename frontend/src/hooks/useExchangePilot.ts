@@ -166,6 +166,7 @@ export function useExchangePilot() {
         ]);
         setEligibility(evalResp);
         setTimeline(tlResp);
+        setPlan(null);
 
         if (simActive) {
           const simResp = await simulateConditions(

@@ -11,15 +11,35 @@ import {
 } from "lucide-react";
 import { EvidenceCard } from "../components/EvidenceCard";
 import { RiskBadge } from "../components/StatusBadge";
-import { LANG_LEVEL_OPTIONS, LANG_OPTIONS } from "../constants/languages";
+import { fieldPathLabel } from "../constants/fieldLabels";
+import { LANG_LEVEL_OPTIONS, LANG_OPTIONS, SUBSCORE_FIELDS } from "../constants/languages";
 import { fetchSampleNotice } from "../services/api";
 import type {
+  ApplicationStatus,
+  EligibleStudentsRule,
   LanguageOption,
   ParseNoticeResponse,
   ProjectRecord,
+  ProjectType,
   SampleNoticeFixture,
   TriState,
 } from "../types";
+
+const GRADE_QUICK_OPTIONS = ["大一", "大二", "大三", "大四"] as const;
+
+function splitListInput(raw: string): string[] {
+  return raw
+    .split(/[、,，;；/]+/)
+    .map((s) => s.trim())
+    .filter(Boolean);
+}
+
+function scaleLabelFor(scale: number | null): string | null {
+  if (scale === 4) return "4.0分制";
+  if (scale === 5) return "5.0分制";
+  if (scale === 100) return "百分制";
+  return null;
+}
 
 const ALLOWED_UPLOAD_EXTENSIONS = [
   ".pdf",
@@ -74,6 +94,15 @@ export function NoticeParserView({
   const [draft, setDraft] = useState<ProjectRecord | null>(
     parseResult?.draft_project ?? null
   );
+  const [collegesInput, setCollegesInput] = useState<string>(
+    (parseResult?.draft_project?.eligible_students?.colleges ?? []).join("、")
+  );
+  const [majorsInput, setMajorsInput] = useState<string>(
+    (parseResult?.draft_project?.eligible_students?.majors ?? []).join("、")
+  );
+  const [gradesInput, setGradesInput] = useState<string>(
+    (parseResult?.draft_project?.eligible_students?.grades ?? []).join("、")
+  );
 
   useEffect(() => {
     if (sampleNotice) {
@@ -84,8 +113,40 @@ export function NoticeParserView({
   }, [sampleNotice]);
 
   useEffect(() => {
-    setDraft(parseResult?.draft_project ?? null);
+    const nextDraft = parseResult?.draft_project ?? null;
+    setDraft(nextDraft);
+    setCollegesInput((nextDraft?.eligible_students?.colleges ?? []).join("、"));
+    setMajorsInput((nextDraft?.eligible_students?.majors ?? []).join("、"));
+    setGradesInput((nextDraft?.eligible_students?.grades ?? []).join("、"));
   }, [parseResult]);
+
+  const updateEligibleStudents = (patch: Partial<EligibleStudentsRule>) => {
+    if (!draft) return;
+    const base: EligibleStudentsRule = draft.eligible_students ?? {
+      all_colleges: false,
+      colleges: [],
+      majors: [],
+      grades: [],
+      raw_text: null,
+    };
+    setDraft({
+      ...draft,
+      eligible_students: {
+        ...base,
+        ...patch,
+      },
+    });
+  };
+
+  const toggleGradeQuickChip = (grade: string) => {
+    if (!draft) return;
+    const current = draft.eligible_students?.grades ?? [];
+    const next = current.includes(grade)
+      ? current.filter((g) => g !== grade)
+      : [...current, grade];
+    setGradesInput(next.join("、"));
+    updateEligibleStudents({ grades: next });
+  };
 
   const handleLoadSampleNoticeText = async () => {
     const fixture = await fetchSampleNotice();
@@ -383,7 +444,7 @@ export function NoticeParserView({
                 </ul>
               )}
 
-              {/* Uncertain Fields Highlight */}
+              {/* Uncertain Fields Highlight (100% Chinese field titles — U01-03) */}
               {parseResult.uncertain_fields.length > 0 && (
                 <div className="rounded-lg border border-amber-300 bg-amber-50/70 p-3 text-xs">
                   <div className="mb-2 flex items-center gap-1.5 font-semibold text-amber-900">
@@ -394,13 +455,13 @@ export function NoticeParserView({
                     {parseResult.uncertain_fields.map((item, idx) => (
                       <div
                         key={idx}
-                        className="flex items-start justify-between gap-2 rounded border border-amber-200 bg-white p-2"
+                        className="flex items-start justify-between gap-2 rounded border border-amber-200 bg-white p-2.5"
                       >
                         <div>
-                          <code className="rounded bg-amber-100 px-1.5 py-0.5 text-[11px] font-semibold text-amber-900">
-                            {item.field_path}
-                          </code>
-                          <p className="mt-1 text-slate-700">{item.reason}</p>
+                          <span className="inline-block rounded bg-amber-100 px-2 py-0.5 text-[11px] font-semibold text-amber-950">
+                            {fieldPathLabel(item.field_path)}
+                          </span>
+                          <p className="mt-1 leading-relaxed text-slate-700">{item.reason}</p>
                         </div>
                         <RiskBadge level={item.severity} />
                       </div>
@@ -409,18 +470,19 @@ export function NoticeParserView({
                 </div>
               )}
 
-              {/* Manual Review Editable Form */}
+              {/* Manual Review Editable Form (Complete fields — U01-03) */}
               {draft && (
-                <div className="space-y-3 rounded-lg border border-slate-200 bg-slate-50/50 p-3.5 text-xs">
+                <div className="space-y-4 rounded-lg border border-slate-200 bg-slate-50/50 p-3.5 text-xs">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="font-semibold text-slate-900">
-                      人工复核表单（可直接修正抽取字段）
+                      人工复核表单（可直接修正全部关键抽取字段）
                     </div>
-                    <code className="rounded bg-slate-200 px-1.5 py-0.5 text-[11px] text-slate-700">
-                      {draft.project_id}
-                    </code>
+                    <span className="rounded bg-slate-200/80 px-2 py-0.5 text-[11px] font-medium text-slate-700">
+                      项目编号：{draft.project_id}
+                    </span>
                   </div>
 
+                  {/* Group 1: Basic Info & Batch */}
                   <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
                     <div>
                       <label className="mb-1 block font-medium text-slate-600">交换院校</label>
@@ -428,7 +490,7 @@ export function NoticeParserView({
                         type="text"
                         value={draft.university}
                         onChange={(e) => setDraft({ ...draft, university: e.target.value })}
-                        className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5"
+                        className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 focus:border-sysu-600 focus:outline-none"
                       />
                     </div>
                     <div>
@@ -437,7 +499,7 @@ export function NoticeParserView({
                         type="text"
                         value={draft.country_region}
                         onChange={(e) => setDraft({ ...draft, country_region: e.target.value })}
-                        className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5"
+                        className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 focus:border-sysu-600 focus:outline-none"
                       />
                     </div>
 
@@ -445,16 +507,163 @@ export function NoticeParserView({
                       <label className="mb-1 block font-medium text-slate-600">交换学期</label>
                       <input
                         type="text"
+                        placeholder="如 2026秋"
                         value={draft.academic_term}
                         onChange={(e) => setDraft({ ...draft, academic_term: e.target.value })}
-                        className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5"
+                        className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 focus:border-sysu-600 focus:outline-none"
                       />
                     </div>
+                    <div className="grid grid-cols-2 gap-2">
+                      <div>
+                        <label className="mb-1 block font-medium text-slate-600">项目层级</label>
+                        <select
+                          value={draft.project_type}
+                          onChange={(e) =>
+                            setDraft({ ...draft, project_type: e.target.value as ProjectType })
+                          }
+                          className="w-full rounded-lg border border-slate-300 bg-white px-2 py-1.5 focus:border-sysu-600 focus:outline-none"
+                        >
+                          <option value="校级">校级</option>
+                          <option value="院级">院级</option>
+                        </select>
+                      </div>
+                      <div>
+                        <label className="mb-1 block font-medium text-slate-600">是否历史批次</label>
+                        <select
+                          value={draft.is_historical_batch}
+                          onChange={(e) =>
+                            setDraft({
+                              ...draft,
+                              is_historical_batch: e.target.value as TriState,
+                            })
+                          }
+                          className="w-full rounded-lg border border-slate-300 bg-white px-2 py-1.5 focus:border-sysu-600 focus:outline-none"
+                        >
+                          <option value="否">否（当期）</option>
+                          <option value="是">是（历史）</option>
+                          <option value="未知">未知</option>
+                        </select>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Group 2: Eligible Students (All Colleges / Colleges / Majors / Grades) */}
+                  <div className="space-y-2.5 rounded-xl border border-slate-200 bg-white p-3">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span className="font-semibold text-slate-800">
+                        适用对象（学院 / 专业 / 年级）
+                      </span>
+                      <label className="inline-flex cursor-pointer items-center gap-1.5 text-[11px] font-medium text-slate-700">
+                        <input
+                          type="checkbox"
+                          checked={Boolean(draft.eligible_students?.all_colleges)}
+                          onChange={(e) => {
+                            const checked = e.target.checked;
+                            updateEligibleStudents({
+                              all_colleges: checked,
+                              ...(checked ? { colleges: [] } : {}),
+                            });
+                            if (checked) setCollegesInput("");
+                          }}
+                          className="h-3.5 w-3.5 accent-sysu-700"
+                        />
+                        全校各学院开放
+                      </label>
+                    </div>
+
+                    <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                      <div>
+                        <label className="mb-1 block font-medium text-slate-600">
+                          适用学院（多个用顿号/逗号分隔）
+                        </label>
+                        <input
+                          type="text"
+                          disabled={Boolean(draft.eligible_students?.all_colleges)}
+                          placeholder={
+                            draft.eligible_students?.all_colleges
+                              ? "已勾选全校开放，无需限定学院"
+                              : "如 岭南学院、旅游学院"
+                          }
+                          value={collegesInput}
+                          onChange={(e) => {
+                            setCollegesInput(e.target.value);
+                            updateEligibleStudents({
+                              all_colleges: false,
+                              colleges: splitListInput(e.target.value),
+                            });
+                          }}
+                          className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 disabled:bg-slate-100 disabled:text-slate-400 focus:border-sysu-600 focus:outline-none"
+                        />
+                      </div>
+                      <div>
+                        <label className="mb-1 block font-medium text-slate-600">
+                          适用专业（留空表示不限专业）
+                        </label>
+                        <input
+                          type="text"
+                          placeholder="如 金融学、经济学（可留空）"
+                          value={majorsInput}
+                          onChange={(e) => {
+                            setMajorsInput(e.target.value);
+                            updateEligibleStudents({
+                              majors: splitListInput(e.target.value),
+                            });
+                          }}
+                          className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 focus:border-sysu-600 focus:outline-none"
+                        />
+                      </div>
+                      <div className="sm:col-span-2">
+                        <div className="mb-1 flex flex-wrap items-center justify-between gap-1.5">
+                          <label className="font-medium text-slate-600">
+                            适用年级 / 届别（可点选或手动输入如 2024级、2025级）
+                          </label>
+                          <div className="flex items-center gap-1">
+                            {GRADE_QUICK_OPTIONS.map((g) => {
+                              const active = (draft.eligible_students?.grades ?? []).includes(g);
+                              return (
+                                <button
+                                  key={g}
+                                  type="button"
+                                  aria-pressed={active}
+                                  onClick={() => toggleGradeQuickChip(g)}
+                                  className={`rounded border px-1.5 py-0.5 text-[10px] font-medium transition-colors ${
+                                    active
+                                      ? "border-sysu-600 bg-sysu-600 text-white"
+                                      : "border-slate-200 bg-slate-50 text-slate-600 hover:border-sysu-500"
+                                  }`}
+                                >
+                                  {g}
+                                </button>
+                              );
+                            })}
+                          </div>
+                        </div>
+                        <input
+                          type="text"
+                          placeholder="如 大二、大三 或 2024级、2025级（留空表示不限年级）"
+                          value={gradesInput}
+                          onChange={(e) => {
+                            setGradesInput(e.target.value);
+                            updateEligibleStudents({
+                              grades: splitListInput(e.target.value),
+                            });
+                          }}
+                          className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 focus:border-sysu-600 focus:outline-none"
+                        />
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Group 3: GPA Requirement & Scale */}
+                  <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
                     <div>
-                      <label className="mb-1 block font-medium text-slate-600">最低 GPA（4.0分制）</label>
+                      <label className="mb-1 block font-medium text-slate-600">最低 GPA 要求</label>
                       <input
                         type="number"
-                        step="0.1"
+                        step="0.05"
+                        min={0}
+                        max={100}
+                        placeholder="留空表示原文未注明"
                         value={draft.gpa_requirement?.min_gpa ?? ""}
                         onChange={(e) =>
                           setDraft({
@@ -470,10 +679,45 @@ export function NoticeParserView({
                             },
                           })
                         }
-                        className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5"
+                        className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 focus:border-sysu-600 focus:outline-none"
                       />
                     </div>
+                    <div>
+                      <label className="mb-1 block font-medium text-slate-600">GPA 分制</label>
+                      <select
+                        value={
+                          draft.gpa_requirement?.scale != null
+                            ? String(draft.gpa_requirement.scale)
+                            : ""
+                        }
+                        onChange={(e) => {
+                          const nextScale = e.target.value === "" ? null : Number(e.target.value);
+                          setDraft({
+                            ...draft,
+                            gpa_requirement: {
+                              ...(draft.gpa_requirement ?? {
+                                min_gpa: null,
+                                scale: nextScale,
+                                scale_label: scaleLabelFor(nextScale),
+                                raw_text: null,
+                              }),
+                              scale: nextScale,
+                              scale_label: scaleLabelFor(nextScale),
+                            },
+                          });
+                        }}
+                        className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 focus:border-sysu-600 focus:outline-none"
+                      >
+                        <option value="4">4.0 分制</option>
+                        <option value="5">5.0 分制</option>
+                        <option value="100">百分制（100 分制）</option>
+                        <option value="">原文未注明分制</option>
+                      </select>
+                    </div>
+                  </div>
 
+                  {/* Group 4: Deadlines, Late Policy & Exchange Period */}
+                  <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
                     <div>
                       <label className="mb-1 block font-medium text-slate-600">网申截止日期</label>
                       <input
@@ -482,11 +726,27 @@ export function NoticeParserView({
                         onChange={(e) =>
                           setDraft({ ...draft, application_deadline: e.target.value || null })
                         }
-                        className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5"
+                        className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 focus:border-sysu-600 focus:outline-none"
                       />
                     </div>
                     <div>
-                      <label className="mb-1 block font-medium text-slate-600">是否允许补交语言</label>
+                      <label className="mb-1 block font-medium text-slate-600">
+                        语言成绩截止日期
+                      </label>
+                      <input
+                        type="date"
+                        value={draft.language_deadline ?? ""}
+                        onChange={(e) =>
+                          setDraft({ ...draft, language_deadline: e.target.value || null })
+                        }
+                        className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 focus:border-sysu-600 focus:outline-none"
+                      />
+                    </div>
+
+                    <div>
+                      <label className="mb-1 block font-medium text-slate-600">
+                        是否允许补交语言成绩
+                      </label>
                       <select
                         value={draft.allow_late_language}
                         onChange={(e) =>
@@ -495,20 +755,79 @@ export function NoticeParserView({
                             allow_late_language: e.target.value as TriState,
                           })
                         }
-                        className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5"
+                        className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 focus:border-sysu-600 focus:outline-none"
                       >
-                        <option value="是">是</option>
-                        <option value="否">否</option>
-                        <option value="未知">未知</option>
+                        <option value="是">是（允许补交）</option>
+                        <option value="否">否（不允许补交）</option>
+                        <option value="未知">未知（待核实）</option>
                       </select>
+                    </div>
+                    <div>
+                      <label className="mb-1 block font-medium text-slate-600">申请开放状态</label>
+                      <select
+                        value={draft.application_status}
+                        onChange={(e) =>
+                          setDraft({
+                            ...draft,
+                            application_status: e.target.value as ApplicationStatus,
+                          })
+                        }
+                        className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 focus:border-sysu-600 focus:outline-none"
+                      >
+                        <option value="开放">开放</option>
+                        <option value="截止">截止</option>
+                        <option value="尚未开放">尚未开放</option>
+                        <option value="状态待核实">状态待核实</option>
+                      </select>
+                    </div>
+
+                    <div>
+                      <label className="mb-1 block font-medium text-slate-600">
+                        交换开始年月（YYYY-MM）
+                      </label>
+                      <input
+                        type="month"
+                        value={draft.exchange_period?.start_ym ?? ""}
+                        onChange={(e) =>
+                          setDraft({
+                            ...draft,
+                            exchange_period: {
+                              start_ym: e.target.value || null,
+                              end_ym: draft.exchange_period?.end_ym ?? null,
+                              raw_text: draft.exchange_period?.raw_text ?? null,
+                            },
+                          })
+                        }
+                        className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 focus:border-sysu-600 focus:outline-none"
+                      />
+                    </div>
+                    <div>
+                      <label className="mb-1 block font-medium text-slate-600">
+                        交换结束年月（YYYY-MM）
+                      </label>
+                      <input
+                        type="month"
+                        value={draft.exchange_period?.end_ym ?? ""}
+                        onChange={(e) =>
+                          setDraft({
+                            ...draft,
+                            exchange_period: {
+                              start_ym: draft.exchange_period?.start_ym ?? null,
+                              end_ym: e.target.value || null,
+                              raw_text: draft.exchange_period?.raw_text ?? null,
+                            },
+                          })
+                        }
+                        className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 focus:border-sysu-600 focus:outline-none"
+                      />
                     </div>
                   </div>
 
-                  {/* Language requirements (editable — most critical for vision-parsed docs) */}
+                  {/* Group 5: Language requirements with full 4 subscores (listening/reading/writing/speaking) */}
                   <div>
                     <div className="mb-1.5 flex flex-wrap items-center justify-between gap-2">
                       <label className="font-medium text-slate-600">
-                        外语要求（可增删修正，重点复核总分与写作小分）
+                        外语要求（可增删修正，完整支持总分与听说读写四项小分）
                       </label>
                       <button
                         type="button"
@@ -518,7 +837,7 @@ export function NoticeParserView({
                         + 添加语种
                       </button>
                     </div>
-                    <div className="space-y-1.5">
+                    <div className="space-y-2">
                       {(draft.language_requirements ?? []).map((opt, index) => {
                         const matchedLang = LANG_OPTIONS.find(
                           (l) =>
@@ -526,102 +845,119 @@ export function NoticeParserView({
                         );
                         const selectValue = matchedLang ? matchedLang.value : opt.test_type;
                         const levelOpts = LANG_LEVEL_OPTIONS[selectValue];
+                        const showFourSubscores =
+                          !levelOpts &&
+                          (selectValue === "IELTS" ||
+                            selectValue === "TOEFL" ||
+                            Object.keys(opt.min_subscores ?? {}).length > 0);
                         return (
-                        <div
-                          key={index}
-                          className="grid grid-cols-12 items-center gap-1.5 rounded-lg border border-slate-200 bg-white p-1.5"
-                        >
-                          <select
-                            value={selectValue}
-                            onChange={(e) => {
-                              const nextType = e.target.value;
-                              const nextLevels = LANG_LEVEL_OPTIONS[nextType];
-                              updateLangReq(index, {
-                                test_type: nextType,
-                                min_total: nextLevels ? null : opt.min_total,
-                                min_level: nextLevels
-                                  ? (nextLevels[1]?.value ?? nextLevels[0]?.value ?? null)
-                                  : null,
-                                min_subscores: nextLevels ? {} : opt.min_subscores,
-                              });
-                            }}
-                            aria-label="语种类型"
-                            className="col-span-12 rounded-lg border border-slate-300 px-2 py-1.5 sm:col-span-4"
+                          <div
+                            key={index}
+                            className="space-y-2 rounded-lg border border-slate-200 bg-white p-2.5"
                           >
-                            {!matchedLang && opt.test_type && (
-                              <option value={opt.test_type}>{opt.test_type}</option>
-                            )}
-                            {LANG_OPTIONS.map((l) => (
-                              <option key={l.value} value={l.value}>
-                                {l.label}
-                              </option>
-                            ))}
-                          </select>
-                          {levelOpts ? (
-                            <select
-                              value={opt.min_level ?? ""}
-                              aria-label="最低等级要求"
-                              onChange={(e) =>
-                                updateLangReq(index, {
-                                  min_level: e.target.value || null,
-                                  min_total: null,
-                                })
-                              }
-                              className="col-span-10 w-full rounded-lg border border-slate-300 bg-white px-2 py-1.5 sm:col-span-6"
-                            >
-                              <option value="">请选择最低等级</option>
-                              {levelOpts.map((lv) => (
-                                <option key={lv.value} value={lv.value}>
-                                  {lv.label}及以上
-                                </option>
-                              ))}
-                            </select>
-                          ) : (
-                            <>
-                              <input
-                                type="number"
-                                step="0.5"
-                                min={0}
-                                placeholder="总分最低"
-                                aria-label="总分最低要求"
-                                value={opt.min_total ?? ""}
-                                onChange={(e) =>
-                                  updateLangReq(index, {
-                                    min_total:
-                                      e.target.value === "" ? null : Number(e.target.value),
-                                  })
-                                }
-                                className="col-span-5 w-full rounded-lg border border-slate-300 px-2 py-1.5 sm:col-span-3"
-                              />
-                              <input
-                                type="number"
-                                step="0.5"
-                                min={0}
-                                placeholder="写作最低"
-                                aria-label="写作单项最低要求"
-                                value={opt.min_subscores?.writing ?? ""}
+                            <div className="grid grid-cols-12 items-center gap-1.5">
+                              <select
+                                value={selectValue}
                                 onChange={(e) => {
-                                  const nextSubscores = { ...(opt.min_subscores ?? {}) };
-                                  if (e.target.value === "") {
-                                    delete nextSubscores.writing;
-                                  } else {
-                                    nextSubscores.writing = Number(e.target.value);
-                                  }
-                                  updateLangReq(index, { min_subscores: nextSubscores });
+                                  const nextType = e.target.value;
+                                  const nextLevels = LANG_LEVEL_OPTIONS[nextType];
+                                  updateLangReq(index, {
+                                    test_type: nextType,
+                                    min_total: nextLevels ? null : opt.min_total,
+                                    min_level: nextLevels
+                                      ? (nextLevels[1]?.value ?? nextLevels[0]?.value ?? null)
+                                      : null,
+                                    min_subscores: nextLevels ? {} : opt.min_subscores,
+                                  });
                                 }}
-                                className="col-span-5 w-full rounded-lg border border-slate-300 px-2 py-1.5 sm:col-span-3"
-                              />
-                            </>
-                          )}
-                          <button
-                            type="button"
-                            onClick={() => removeLangReq(index)}
-                            title="删除该语种要求"
-                            className="col-span-2 rounded-md border border-slate-300 bg-white px-1 py-1.5 text-slate-500 hover:border-rose-300 hover:bg-rose-50 hover:text-rose-600 sm:col-span-2"
-                          >
-                            <X className="mx-auto h-3.5 w-3.5" />
-                          </button>
-                        </div>
+                                aria-label="语种类型"
+                                className="col-span-12 rounded-lg border border-slate-300 px-2 py-1.5 sm:col-span-5"
+                              >
+                                {!matchedLang && opt.test_type && (
+                                  <option value={opt.test_type}>{opt.test_type}</option>
+                                )}
+                                {LANG_OPTIONS.map((l) => (
+                                  <option key={l.value} value={l.value}>
+                                    {l.label}
+                                  </option>
+                                ))}
+                              </select>
+                              {levelOpts ? (
+                                <select
+                                  value={opt.min_level ?? ""}
+                                  aria-label="最低等级要求"
+                                  onChange={(e) =>
+                                    updateLangReq(index, {
+                                      min_level: e.target.value || null,
+                                      min_total: null,
+                                    })
+                                  }
+                                  className="col-span-10 w-full rounded-lg border border-slate-300 bg-white px-2 py-1.5 sm:col-span-5"
+                                >
+                                  <option value="">请选择最低等级</option>
+                                  {levelOpts.map((lv) => (
+                                    <option key={lv.value} value={lv.value}>
+                                      {lv.label}及以上
+                                    </option>
+                                  ))}
+                                </select>
+                              ) : (
+                                <input
+                                  type="number"
+                                  step={selectValue === "IELTS" ? "0.5" : "1"}
+                                  min={0}
+                                  placeholder="总分最低要求"
+                                  aria-label="总分最低要求"
+                                  value={opt.min_total ?? ""}
+                                  onChange={(e) =>
+                                    updateLangReq(index, {
+                                      min_total:
+                                        e.target.value === "" ? null : Number(e.target.value),
+                                    })
+                                  }
+                                  className="col-span-10 w-full rounded-lg border border-slate-300 px-2.5 py-1.5 sm:col-span-5"
+                                />
+                              )}
+                              <button
+                                type="button"
+                                onClick={() => removeLangReq(index)}
+                                title="删除该语种要求"
+                                className="col-span-2 rounded-md border border-slate-300 bg-white px-1 py-1.5 text-slate-500 hover:border-rose-300 hover:bg-rose-50 hover:text-rose-600"
+                              >
+                                <X className="mx-auto h-3.5 w-3.5" />
+                              </button>
+                            </div>
+
+                            {showFourSubscores && (
+                              <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-4">
+                                {SUBSCORE_FIELDS.map((sub) => (
+                                  <div key={sub.k}>
+                                    <label className="mb-0.5 block text-[10px] font-medium text-slate-500">
+                                      {sub.label}最低
+                                    </label>
+                                    <input
+                                      type="number"
+                                      step={selectValue === "IELTS" ? "0.5" : "1"}
+                                      min={0}
+                                      placeholder="不限"
+                                      aria-label={`${selectValue} ${sub.label}单项最低要求`}
+                                      value={opt.min_subscores?.[sub.k] ?? ""}
+                                      onChange={(e) => {
+                                        const nextSubscores = { ...(opt.min_subscores ?? {}) };
+                                        if (e.target.value === "") {
+                                          delete nextSubscores[sub.k];
+                                        } else {
+                                          nextSubscores[sub.k] = Number(e.target.value);
+                                        }
+                                        updateLangReq(index, { min_subscores: nextSubscores });
+                                      }}
+                                      className="w-full rounded-md border border-slate-300 px-2 py-1 text-xs focus:border-sysu-600 focus:outline-none"
+                                    />
+                                  </div>
+                                ))}
+                              </div>
+                            )}
+                          </div>
                         );
                       })}
                       {!draft.language_requirements?.length && (
@@ -642,12 +978,13 @@ export function NoticeParserView({
                       onChange={(e) =>
                         setDraft({ ...draft, conflict_note: e.target.value || null })
                       }
-                      className="w-full rounded-lg border border-slate-300 bg-white p-2"
+                      className="w-full rounded-lg border border-slate-300 bg-white p-2 focus:border-sysu-600 focus:outline-none"
                     />
                   </div>
 
                   <EvidenceCard
                     projectId={draft.project_id}
+                    projectRecord={draft}
                     evidence={draft.evidence}
                     missingReasons={draft.missing_reasons}
                     conflictNote={draft.conflict_note}

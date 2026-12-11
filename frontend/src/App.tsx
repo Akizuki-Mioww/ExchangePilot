@@ -51,6 +51,14 @@ export default function App() {
     state.whatIfEnabled && state.simulation
       ? state.simulation.after_summary_counts
       : (state.eligibility?.summary_counts ?? null);
+  const activeEligibilityResults =
+    state.whatIfEnabled && state.simulation
+      ? state.simulation.diffs.map((d) => d.after_result)
+      : (state.eligibility?.results ?? []);
+  const activeTimeline =
+    state.whatIfEnabled && state.simulation
+      ? state.simulation.timeline_after
+      : state.timeline;
 
   return (
     <div className="min-h-screen text-slate-900 print-root">
@@ -200,10 +208,11 @@ export default function App() {
 
         {state.activeTab === "timeline" && (
           <TimelinePlanView
-            timeline={state.timeline}
+            timeline={activeTimeline}
             plan={state.plan}
             profile={activeProfile}
             summaryCounts={activeSummaryCounts}
+            eligibilityResults={activeEligibilityResults}
             planLoading={state.planLoading}
             whatIfEnabled={state.whatIfEnabled}
             onRefreshPlan={state.handleGeneratePlan}

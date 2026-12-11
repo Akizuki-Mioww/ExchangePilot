@@ -931,3 +931,184 @@ def test_cohort_grade_matching_maps_enrollment_year_to_20xx_ji() -> None:
     assert na_check.status == EligibilityStatus.NOT_APPLICABLE
     assert "2024级（大二）" in na_check.reason
 
+
+# --- SYSU college alias normalization & cross-college isolation (U02-01) ---
+
+
+def test_college_alias_tourism_management_matches_tourism_school() -> None:
+    """填入「旅游管理学院 / 中大旅游学院 / 旅游系 / 旅院」应准确匹配「旅游学院」。"""
+    project = _project_copy(0)
+    assert project.eligible_students is not None
+    project.eligible_students.all_colleges = False
+    project.eligible_students.colleges = ["旅游学院"]
+    project.eligible_students.majors = []
+    project.eligible_students.grades = ["大二", "大三"]
+
+    for alias in ("旅游管理学院", "中大旅游学院", "中山大学旅游管理学院", "旅游系", "旅院"):
+        profile = _eligible_nus_profile()
+        profile.college = alias
+        check = _check(evaluate_project(profile, project), "eligible_students")
+        assert check.status == EligibilityStatus.ELIGIBLE, f"alias {alias} should match 旅游学院"
+        assert "已归一为「旅游学院」" in check.reason
+
+
+def test_college_alias_lingnan_and_other_sysu_colleges() -> None:
+    """「岭院 / 中山大学岭南学院 / 岭南(大学)学院」匹配岭南学院，「管院」「计院/数据科学与计算机学院」正常归一。"""
+    ln_project = _project_copy(0)
+    assert ln_project.eligible_students is not None
+    ln_project.eligible_students.all_colleges = False
+    ln_project.eligible_students.colleges = ["岭南学院"]
+    ln_project.eligible_students.majors = []
+
+    for alias in ("岭院", "中山大学岭南学院", "岭南(大学)学院", "岭南（大学）学院"):
+        profile = _eligible_nus_profile()
+        profile.college = alias
+        check = _check(evaluate_project(profile, ln_project), "eligible_students")
+        assert check.status == EligibilityStatus.ELIGIBLE, f"alias {alias} should match 岭南学院"
+
+    cs_project = _project_copy(0)
+    assert cs_project.eligible_students is not None
+    cs_project.eligible_students.all_colleges = False
+    cs_project.eligible_students.colleges = ["计算机学院"]
+    cs_project.eligible_students.majors = []
+
+    for alias in ("计院", "数据科学与计算机学院", "中山大学计算机学院"):
+        profile = _eligible_nus_profile()
+        profile.college = alias
+        check = _check(evaluate_project(profile, cs_project), "eligible_students")
+        assert check.status == EligibilityStatus.ELIGIBLE, f"alias {alias} should match 计算机学院"
+
+    mgmt_project = _project_copy(0)
+    assert mgmt_project.eligible_students is not None
+    mgmt_project.eligible_students.all_colleges = False
+    mgmt_project.eligible_students.colleges = ["管理学院"]
+    mgmt_project.eligible_students.majors = []
+    profile = _eligible_nus_profile()
+    profile.college = "管院"
+    assert _check(evaluate_project(profile, mgmt_project), "eligible_students").status == EligibilityStatus.ELIGIBLE
+
+
+def test_college_alias_cross_college_isolation() -> None:
+    """跨学院严格隔离：管理学院绝不可误匹配旅游学院/旅游管理学院，旅游管理学院也不可匹配岭南学院。"""
+    tourism_project = _project_copy(0)
+    assert tourism_project.eligible_students is not None
+    tourism_project.eligible_students.all_colleges = False
+    tourism_project.eligible_students.colleges = ["旅游学院"]
+    tourism_project.eligible_students.majors = []
+
+    # 管理学院 vs 旅游学院 -> NOT_APPLICABLE
+    profile_mgmt = _eligible_nus_profile()
+    profile_mgmt.college = "管理学院"
+    assert _check(evaluate_project(profile_mgmt, tourism_project), "eligible_students").status == EligibilityStatus.NOT_APPLICABLE
+
+    # Even if a notice writes 旅游管理学院, 管理学院 must still be strictly isolated (no loose substring leak)
+    tourism_alias_project = tourism_project.model_copy(deep=True)
+    assert tourism_alias_project.eligible_students is not None
+    tourism_alias_project.eligible_students.colleges = ["旅游管理学院"]
+    assert _check(evaluate_project(profile_mgmt, tourism_alias_project), "eligible_students").status == EligibilityStatus.NOT_APPLICABLE
+
+    # 旅游管理学院 vs 岭南学院 -> NOT_APPLICABLE
+    ln_project = _project_copy(0)
+    assert ln_project.eligible_students is not None
+    ln_project.eligible_students.all_colleges = False
+    ln_project.eligible_students.colleges = ["岭南学院"]
+    ln_project.eligible_students.majors = []
+
+    profile_tourism = _eligible_nus_profile()
+    profile_tourism.college = "旅游管理学院"
+    res = evaluate_project(profile_tourism, ln_project)
+    assert _check(res, "eligible_students").status == EligibilityStatus.NOT_APPLICABLE
+    assert res.overall_status == EligibilityStatus.NOT_APPLICABLE
+
+
+# --- What-if full four-skill subscore transitions (U01-01) ---
+
+
+def test_what_if_ielts_listening_reading_speaking_subscores_unlock_eligibility() -> None:
+    """What-if 调整雅思听力/阅读/口语单项小分时应能消除小分缺口并触发 ELIGIBLE 跃迁。"""
+    project = _project_copy(0)
+    project.language_requirements = [
+        LanguageOption(
+            test_type="IELTS",
+            min_total=6.5,
+            min_subscores={"listening": 6.0, "reading": 6.0, "writing": 6.0, "speaking": 6.0},
+        )
+    ]
+    profile = _eligible_nus_profile()
+    profile.language_scores = [
+        LanguageScore(
+            test_type="IELTS",
+            total_score=6.5,
+            subscores={"listening": 5.5, "reading": 5.5, "writing": 6.0, "speaking": 5.5},
+            score_valid_until="2027-08-31",
+        )
+    ]
+
+    # Baseline fails on listening, reading, speaking
+    base_res = evaluate_project(profile, project)
+    assert base_res.overall_status == EligibilityStatus.NOT_ELIGIBLE
+
+    # Raising only listening + reading leaves speaking short -> still NOT_ELIGIBLE
+    partial_sim = run_simulation(
+        profile,
+        WhatIfOverrides(
+            language_test_type="IELTS",
+            language_total_score=6.5,
+            language_subscores={"listening": 6.5, "reading": 6.5},
+        ),
+        [project],
+    )
+    assert project.project_id not in partial_sim.newly_eligible_ids
+    assert partial_sim.diffs[0].after_status == EligibilityStatus.NOT_ELIGIBLE
+    # Untouched writing & speaking subscores remain preserved
+    sim_subs = partial_sim.simulated_profile.language_scores[0].subscores
+    assert sim_subs["writing"] == 6.0
+    assert sim_subs["speaking"] == 5.5
+
+    # Raising all three deficient subscores (listening, reading, speaking) -> unlocks ELIGIBLE
+    full_sim = run_simulation(
+        profile,
+        WhatIfOverrides(
+            language_test_type="IELTS",
+            language_total_score=6.5,
+            language_subscores={"listening": 6.5, "reading": 6.0, "speaking": 6.0},
+        ),
+        [project],
+    )
+    assert project.project_id in full_sim.newly_eligible_ids
+    assert full_sim.diffs[0].after_status == EligibilityStatus.ELIGIBLE
+
+
+def test_what_if_toefl_all_four_subscores_unlock_eligibility() -> None:
+    """What-if 调整托福听/读/写/说四项小分应正确触发状态跃迁。"""
+    project = _project_copy(0)
+    project.language_requirements = [
+        LanguageOption(
+            test_type="TOEFL",
+            min_total=90.0,
+            min_subscores={"listening": 22.0, "reading": 22.0, "writing": 22.0, "speaking": 22.0},
+        )
+    ]
+    profile = _eligible_nus_profile()
+    profile.language_scores = [
+        LanguageScore(
+            test_type="TOEFL",
+            total_score=92.0,
+            subscores={"listening": 20.0, "reading": 25.0, "writing": 24.0, "speaking": 19.0},
+            score_valid_until="2027-08-31",
+        )
+    ]
+
+    sim = run_simulation(
+        profile,
+        WhatIfOverrides(
+            language_test_type="TOEFL",
+            language_total_score=96.0,
+            language_subscores={"listening": 23.0, "reading": 25.0, "writing": 24.0, "speaking": 22.0},
+        ),
+        [project],
+    )
+    assert project.project_id in sim.newly_eligible_ids
+    assert sim.diffs[0].after_status == EligibilityStatus.ELIGIBLE
+
+

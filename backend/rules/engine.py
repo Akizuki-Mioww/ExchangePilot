@@ -98,6 +98,128 @@ _MAJOR_ALIASES: dict[str, str] = {
     "工管": "工商管理",
 }
 
+# Deterministic SYSU college canonical names and common aliases.
+# Used for strict canonical comparison so e.g. "旅游管理学院" matches "旅游学院",
+# while "管理学院" never false-matches "旅游管理学院" via loose substring matching.
+COLLEGE_ALIASES: dict[str, tuple[str, ...]] = {
+    "旅游学院": (
+        "旅游学院",
+        "旅游管理学院",
+        "中大旅游学院",
+        "中山大学旅游学院",
+        "中山大学旅游管理学院",
+        "旅游系",
+        "旅游管理系",
+        "旅院",
+        "旅游与酒店管理学院",
+        "酒店管理学院",
+    ),
+    "岭南学院": (
+        "岭南学院",
+        "岭院",
+        "岭南大学学院",
+        "中大岭南学院",
+        "中山大学岭南学院",
+        "中山大学岭南大学学院",
+    ),
+    "管理学院": (
+        "管理学院",
+        "管院",
+        "中大管理学院",
+        "中大管院",
+        "中山大学管理学院",
+    ),
+    "计算机学院": (
+        "计算机学院",
+        "计院",
+        "数据科学与计算机学院",
+        "计算机科学与工程学院",
+        "中大计算机学院",
+        "中山大学计算机学院",
+        "中山大学数据科学与计算机学院",
+    ),
+    "外国语学院": (
+        "外国语学院",
+        "外院",
+        "中大外国语学院",
+        "中山大学外国语学院",
+    ),
+    "国际翻译学院": (
+        "国际翻译学院",
+        "翻院",
+        "翻译学院",
+        "中山大学国际翻译学院",
+    ),
+    "商学院": (
+        "商学院",
+        "中大商学院",
+        "中山大学商学院",
+    ),
+    "国际金融学院": (
+        "国际金融学院",
+        "国金",
+        "国金院",
+        "中山大学国际金融学院",
+    ),
+    "法学院": (
+        "法学院",
+        "中大法学院",
+        "中山大学法学院",
+    ),
+    "数学学院": (
+        "数学学院",
+        "数院",
+        "数学与计算科学学院",
+        "中山大学数学学院",
+    ),
+    "政治与公共事务管理学院": (
+        "政治与公共事务管理学院",
+        "政务学院",
+        "政管学院",
+        "政管",
+        "中山大学政治与公共事务管理学院",
+    ),
+    "信息管理学院": (
+        "信息管理学院",
+        "信管",
+        "信管院",
+        "中山大学信息管理学院",
+    ),
+    "社会学与人类学学院": (
+        "社会学与人类学学院",
+        "社人院",
+        "社会学与人类学系",
+        "中山大学社会学与人类学学院",
+    ),
+    "中国语言文学系": (
+        "中国语言文学系",
+        "中文系",
+        "中国语言文学学院",
+        "中山大学中文系",
+        "中山大学中国语言文学系",
+    ),
+    "人工智能学院": (
+        "人工智能学院",
+        "智院",
+        "中山大学人工智能学院",
+    ),
+    "软件工程学院": (
+        "软件工程学院",
+        "软院",
+        "中山大学软件工程学院",
+    ),
+}
+
+_COLLEGE_PREFIX_RE = re.compile(r"^(?:中山大学|中大)")
+_COLLEGE_ALIAS_LOOKUP: dict[str, str] = {}
+for _canonical_college, _aliases in COLLEGE_ALIASES.items():
+    _COLLEGE_ALIAS_LOOKUP[_canonical_college.strip().lower()] = _canonical_college
+    for _alias in _aliases:
+        _norm_alias = _alias.strip().lower()
+        for _ch in (" ", "　", "-", "_", "(", ")", "（", "）", "【", "】", "[", "]", "·", "."):
+            _norm_alias = _norm_alias.replace(_ch, "")
+        _COLLEGE_ALIAS_LOOKUP[_norm_alias] = _canonical_college
+
 _MAJOR_SPLIT_PATTERN = re.compile(r"[、,，;；/|+]+|\s+")
 _MAJOR_LABEL_PATTERN = re.compile(
     r"^(?:第一专业|第二专业|主修专业|主修|辅修专业|辅修|双学位|专业)\s*[:：]?\s*"
@@ -197,6 +319,69 @@ def canonical_test_type(value: str) -> str | None:
         if len(alias) >= 2 and alias != "det" and alias in key:
             return canonical
     return None
+
+
+def canonical_college_name(value: str) -> str | None:
+    """Return the canonical SYSU college name for a known alias, or None if unknown."""
+    key = _normalize_lookup_key(value)
+    if not key:
+        return None
+    if key in _COLLEGE_ALIAS_LOOKUP:
+        return _COLLEGE_ALIAS_LOOKUP[key]
+    stripped = _COLLEGE_PREFIX_RE.sub("", key)
+    if stripped and stripped in _COLLEGE_ALIAS_LOOKUP:
+        return _COLLEGE_ALIAS_LOOKUP[stripped]
+    return None
+
+
+def _strip_college_prefix(value: str) -> str:
+    key = _normalize_lookup_key(value)
+    stripped = _COLLEGE_PREFIX_RE.sub("", key)
+    return stripped or key
+
+
+def _colleges_match(student_college: str, allowed_colleges: list[str]) -> tuple[bool, str | None]:
+    """Deterministically match student's college against allowed colleges with SYSU alias normalization.
+
+    Returns ``(matched, canonical_college_if_normalized)``.
+    When both sides resolve to known canonical colleges, strict equality is used so
+    distinct colleges (e.g. 管理学院 vs 旅游管理学院/旅游学院) never cross-match.
+    """
+    stu_raw = (student_college or "").strip()
+    if not stu_raw:
+        return False, None
+    stu_canonical = canonical_college_name(stu_raw)
+    stu_stripped = _strip_college_prefix(stu_raw)
+
+    for allowed in allowed_colleges:
+        allowed_raw = (allowed or "").strip()
+        if not allowed_raw:
+            continue
+        allowed_canonical = canonical_college_name(allowed_raw)
+
+        # If both map to known SYSU colleges, require exact canonical match (strict isolation).
+        if stu_canonical is not None and allowed_canonical is not None:
+            if stu_canonical == allowed_canonical:
+                return True, stu_canonical
+            continue
+
+        # If only one side maps to a known canonical college, compare stripped normalized forms
+        # strictly to prevent loose substring leaks across unrelated colleges.
+        allowed_stripped = _strip_college_prefix(allowed_raw)
+        if stu_canonical is not None or allowed_canonical is not None:
+            if stu_stripped == allowed_stripped:
+                return True, stu_canonical or allowed_canonical
+            continue
+
+        # Neither side is in the built-in SYSU alias dictionary: fall back to prefix-stripped match.
+        if stu_stripped and allowed_stripped and (
+            stu_stripped == allowed_stripped
+            or stu_stripped in allowed_stripped
+            or allowed_stripped in stu_stripped
+        ):
+            return True, None
+
+    return False, stu_canonical
 
 
 def _split_major_tokens(raw: str) -> list[str]:
@@ -356,8 +541,10 @@ def _check_eligible_students(
             missing_reason=missing_reason,
         )
 
+    matched_canonical_college: str | None = None
     if not rule.all_colleges and rule.colleges:
-        if not _matches_any(profile.college, rule.colleges):
+        college_matched, matched_canonical_college = _colleges_match(profile.college, rule.colleges)
+        if not college_matched:
             allowed_str = "、".join(rule.colleges)
             return RequirementCheckItem(
                 dimension="eligible_students",
@@ -405,6 +592,12 @@ def _check_eligible_students(
 
     scope_desc = "全校不限学院" if rule.all_colleges else ("、".join(rule.colleges) or "学院未限")
     grade_desc = "、".join(rule.grades) if rule.grades else "年级未限"
+    college_desc = profile.college
+    if (
+        matched_canonical_college
+        and _normalize_lookup_key(profile.college) != _normalize_lookup_key(matched_canonical_college)
+    ):
+        college_desc = f"{profile.college}（已归一为「{matched_canonical_college}」）"
     major_desc = profile.major
     if rule.majors and matched_major and len(_split_major_tokens(profile.major)) > 1:
         major_desc = f"{profile.major}（双专业按「{matched_major}」匹配）"
@@ -412,7 +605,7 @@ def _check_eligible_students(
         dimension="eligible_students",
         label="适用对象（学院/专业/年级）",
         status=EligibilityStatus.ELIGIBLE,
-        reason=f"符合适用对象范围（{profile.college} · {major_desc} · {profile.grade}；项目范围：{scope_desc} / {grade_desc}）。",
+        reason=f"符合适用对象范围（{college_desc} · {major_desc} · {profile.grade}；项目范围：{scope_desc} / {grade_desc}）。",
         evidence_keys=ev_keys,
         evidences=ev_items,
     )

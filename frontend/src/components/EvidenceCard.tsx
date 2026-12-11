@@ -10,50 +10,12 @@ import {
   ShieldCheck,
   X,
 } from "lucide-react";
-import type { EvidenceItem, VerifyEvidenceResponse } from "../types";
-
-const FIELD_PATH_LABELS: Record<string, string> = {
-  eligible_students: "适用对象（学院/专业/年级）",
-  gpa_requirement: "GPA 要求与分制",
-  language_requirements: "外语成绩要求",
-  "language_requirements.ielts": "雅思要求",
-  "language_requirements.ielts.writing": "雅思写作单项",
-  "language_requirements.toefl": "托福要求",
-  "language_requirements.cet-6": "大学英语六级（CET-6）要求",
-  "language_requirements.tem-4": "英语专四（TEM-4）要求",
-  "language_requirements.duolingo": "多邻国（DUOLINGO）要求",
-  "language_requirements.jlpt": "日语能力考（JLPT）要求",
-  "language_requirements.topik": "韩语能力考（TOPIK）要求",
-  application_deadline: "网申截止日期",
-  language_deadline: "语言补交截止日期",
-  allow_late_language: "是否允许补交语言成绩",
-  exchange_period: "交换起止年月",
-  is_historical_batch: "历史批次依据",
-  required_documents: "申请材料要求",
-};
-
-const SUBSCORE_LABELS: Record<string, string> = {
-  listening: "听力",
-  reading: "阅读",
-  writing: "写作",
-  speaking: "口语",
-};
-
-// Fallback for exam-specific evidence paths added later (e.g. cet6 without
-// hyphen): derive a readable label from the field path suffix.
-function fieldPathLabel(fieldPath: string): string {
-  if (FIELD_PATH_LABELS[fieldPath]) return FIELD_PATH_LABELS[fieldPath];
-  const langMatch = /^language_requirements\.([a-z0-9-]+)(?:\.([a-z]+))?$/i.exec(fieldPath);
-  if (langMatch) {
-    const exam = langMatch[1].toUpperCase();
-    const sub = langMatch[2] ? SUBSCORE_LABELS[langMatch[2].toLowerCase()] : null;
-    return sub ? `${exam} ${sub}单项` : `${exam} 要求`;
-  }
-  return fieldPath;
-}
+import { fieldPathLabel, getStructuredFieldSummary } from "../constants/fieldLabels";
+import type { EvidenceItem, ProjectRecord, VerifyEvidenceResponse } from "../types";
 
 interface EvidenceCardProps {
   projectId: string;
+  projectRecord?: ProjectRecord | null;
   evidence: Record<string, EvidenceItem[]>;
   missingReasons: Record<string, string>;
   conflictNote: string | null;
@@ -65,6 +27,7 @@ interface EvidenceCardProps {
 
 export function EvidenceCard({
   projectId,
+  projectRecord,
   evidence,
   missingReasons,
   conflictNote,
@@ -88,11 +51,15 @@ export function EvidenceCard({
 
   const itemMatches = (item: EvidenceItem, fieldPath: string): boolean => {
     if (!norm) return true;
+    const summary = getStructuredFieldSummary(projectRecord, fieldPath);
     const haystack = [
       item.quote,
       item.location,
       item.missing_reason,
       item.notice_version,
+      fieldPathLabel(fieldPath),
+      summary?.headline,
+      summary?.subline,
       fieldPath,
     ]
       .filter((part): part is string => Boolean(part))
@@ -104,10 +71,11 @@ export function EvidenceCard({
   const matchCount = useMemo(() => {
     if (!norm) return 0;
     return fieldEntries.reduce(
-      (acc, [fieldPath, items]) => acc + items.filter((item) => itemMatches(item, fieldPath)).length,
+      (acc, [fieldPath, items]) =>
+        acc + items.filter((item) => itemMatches(item, fieldPath)).length,
       0
     );
-  }, [fieldEntries, norm]);
+  }, [fieldEntries, norm, projectRecord]);
 
   const highlight = (text: string) => {
     if (!norm) return text;
@@ -200,7 +168,7 @@ export function EvidenceCard({
               type="text"
               value={keyword}
               onChange={(e) => setKeyword(e.target.value)}
-              placeholder="搜索证据关键词（原文摘录 / 定位 / 缺失原因）"
+              placeholder="搜索证据关键词（提取要求 / 原文摘录 / 定位 / 缺失原因）"
               className="w-full bg-transparent text-xs text-slate-800 placeholder:text-slate-400 focus:outline-none"
             />
             {keyword && (
@@ -222,96 +190,143 @@ export function EvidenceCard({
           {fieldEntries.length === 0 ? (
             <p className="text-slate-500">暂无结构化原文证据条目。</p>
           ) : (
-            <div className="space-y-2">
-              {fieldEntries.map(([fieldPath, items]) => (
-                <div
-                  key={fieldPath}
-                  className="rounded-md border border-slate-200 bg-white p-2.5"
-                >
-                  <div className="mb-1.5 flex flex-wrap items-center justify-between gap-1">
-                    <span className="font-semibold text-slate-800">
-                      {fieldPathLabel(fieldPath)}
-                    </span>
-                    <code className="rounded bg-slate-100 px-1.5 py-0.5 text-[11px] text-slate-600">
-                      {fieldPath}
-                    </code>
-                  </div>
+            <div className="space-y-2.5">
+              {fieldEntries.map(([fieldPath, items]) => {
+                const structured = getStructuredFieldSummary(projectRecord, fieldPath);
+                const hasConflict = items.some((i) => i.conflict_flag);
+                const allMissing = items.every((i) => i.is_missing || !i.quote);
+                return (
+                  <div
+                    key={fieldPath}
+                    className="rounded-lg border border-slate-200 bg-white p-3"
+                  >
+                    {/* Chinese Field Heading (no raw English dot-path exposed — U01-03) */}
+                    <div className="mb-2 flex flex-wrap items-center justify-between gap-1.5">
+                      <span className="font-semibold text-slate-900">
+                        {fieldPathLabel(fieldPath)}
+                      </span>
+                      <div className="flex items-center gap-1.5">
+                        {hasConflict && (
+                          <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-semibold text-amber-900">
+                            含多版本冲突证据
+                          </span>
+                        )}
+                        <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-medium text-slate-600">
+                          {allMissing ? "原文缺失标注" : `${items.length} 条原文依据`}
+                        </span>
+                      </div>
+                    </div>
 
-                  <div className="space-y-2">
-                    {items.map((item, idx) => {
-                      const matches = itemMatches(item, fieldPath);
-                      return (
-                        <div
-                          key={`${fieldPath}-${idx}`}
-                          className={`rounded border-l-2 pl-2.5 py-1 transition ${
-                            norm && !matches
-                              ? "opacity-40"
-                              : item.conflict_flag
-                                ? "border-amber-500 bg-amber-50/60"
-                                : item.is_missing
-                                  ? "border-slate-400 bg-slate-50"
-                                  : "border-sysu-600 bg-sysu-50/30"
-                          }`}
-                        >
-                          {item.is_missing || !item.quote ? (
-                            <div className="text-slate-700">
-                              <span className="mr-1.5 rounded bg-slate-200 px-1.5 py-0.5 text-[10px] font-medium text-slate-700">
-                                原文缺失（null）
-                              </span>
-                              <span>
-                                {highlight(
-                                  item.missing_reason || "原文未提及，绝不虚构摘录。"
-                                )}
-                              </span>
-                            </div>
-                          ) : (
-                            <blockquote className="leading-relaxed text-slate-800">
-                              {item.conflict_flag && (
-                                <span className="mr-1.5 rounded bg-amber-200 px-1.5 py-0.5 text-[10px] font-semibold text-amber-900">
-                                  冲突证据并列保留
-                                </span>
-                              )}
-                              “{highlight(item.quote)}”
-                            </blockquote>
-                          )}
-
-                          <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-slate-500">
-                            {item.location && <span>位置：{highlight(item.location)}</span>}
-                            {item.notice_version && <span>版本：{item.notice_version}</span>}
-                            {item.source_url && (
-                              <a
-                                href={item.source_url}
-                                target="_blank"
-                                rel="noreferrer"
-                                className="inline-flex items-center gap-0.5 text-sysu-700 underline-offset-2 hover:underline"
-                              >
-                                来源链接
-                                <ExternalLink className="h-2.5 w-2.5" />
-                              </a>
-                            )}
-                          </div>
+                    {/* Prominent Extracted Structured Conclusion directly above quotes (U02-03) */}
+                    {structured && (
+                      <div
+                        className={`mb-2.5 rounded-lg border px-2.5 py-2 ${
+                          structured.isMissing
+                            ? "border-slate-200 bg-slate-50 text-slate-700"
+                            : "border-sysu-600/20 bg-sysu-50/65 text-sysu-950"
+                        }`}
+                      >
+                        <div className="flex flex-wrap items-baseline gap-1.5">
+                          <span
+                            className={`shrink-0 rounded px-1.5 py-0.5 text-[10px] font-semibold ${
+                              structured.isMissing
+                                ? "bg-slate-200 text-slate-700"
+                                : "bg-sysu-700 text-white"
+                            }`}
+                          >
+                            {structured.isMissing ? "未注明" : "核心要求"}
+                          </span>
+                          <span className="font-semibold leading-snug text-slate-900">
+                            {highlight(structured.headline)}
+                          </span>
                         </div>
-                      );
-                    })}
+                        {structured.subline && (
+                          <p className="mt-1 text-[11px] leading-snug text-slate-600">
+                            {highlight(structured.subline)}
+                          </p>
+                        )}
+                      </div>
+                    )}
+
+                    {/* Raw Notice Excerpts for Direct Verification */}
+                    <div className="space-y-2">
+                      {items.map((item, idx) => {
+                        const matches = itemMatches(item, fieldPath);
+                        return (
+                          <div
+                            key={`${fieldPath}-${idx}`}
+                            className={`rounded border-l-2 py-1.5 pl-2.5 pr-2 transition ${
+                              norm && !matches
+                                ? "opacity-40"
+                                : item.conflict_flag
+                                  ? "border-amber-500 bg-amber-50/60"
+                                  : item.is_missing
+                                    ? "border-slate-400 bg-slate-50"
+                                    : "border-sysu-600 bg-slate-50/70"
+                            }`}
+                          >
+                            {item.is_missing || !item.quote ? (
+                              <div className="text-slate-700">
+                                <span className="mr-1.5 rounded bg-slate-200 px-1.5 py-0.5 text-[10px] font-medium text-slate-700">
+                                  原文缺失
+                                </span>
+                                <span>
+                                  {highlight(
+                                    item.missing_reason || "原文未提及，绝不虚构摘录。"
+                                  )}
+                                </span>
+                              </div>
+                            ) : (
+                              <blockquote className="leading-relaxed text-slate-700">
+                                {item.conflict_flag && (
+                                  <span className="mr-1.5 rounded bg-amber-200 px-1.5 py-0.5 text-[10px] font-semibold text-amber-900">
+                                    冲突证据并列保留
+                                  </span>
+                                )}
+                                <span className="mr-1 text-[10px] font-medium text-slate-400">
+                                  原文摘录：
+                                </span>
+                                “{highlight(item.quote)}”
+                              </blockquote>
+                            )}
+
+                            <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-slate-500">
+                              {item.location && <span>位置：{highlight(item.location)}</span>}
+                              {item.notice_version && <span>版本：{item.notice_version}</span>}
+                              {item.source_url && (
+                                <a
+                                  href={item.source_url}
+                                  target="_blank"
+                                  rel="noreferrer"
+                                  className="inline-flex items-center gap-0.5 text-sysu-700 underline-offset-2 hover:underline"
+                                >
+                                  来源链接
+                                  <ExternalLink className="h-2.5 w-2.5" />
+                                </a>
+                              )}
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
                   </div>
-                </div>
-              ))}
+                );
+              })}
             </div>
           )}
 
           {missingEntries.length > 0 && (
             <div className="rounded-md border border-slate-200 bg-white p-2.5">
-              <div className="font-semibold text-slate-700">明确缺失字段清单（null + 原因）</div>
+              <div className="font-semibold text-slate-700">明确缺失字段清单（未提及原因）</div>
               <ul className="mt-1 list-disc space-y-0.5 pl-4 text-slate-600">
                 {missingEntries.map(([field, reason]) => {
+                  const cnLabel = fieldPathLabel(field);
                   const matches =
-                    !norm || `${field} ${reason}`.toLowerCase().includes(norm);
+                    !norm || `${cnLabel} ${field} ${reason}`.toLowerCase().includes(norm);
                   return (
                     <li key={field} className={norm && !matches ? "opacity-40" : ""}>
-                      <span className="font-medium text-slate-800">
-                        {fieldPathLabel(field)}
-                      </span>
-                      ：{highlight(reason)}
+                      <span className="font-medium text-slate-800">{cnLabel}</span>：
+                      {highlight(reason)}
                     </li>
                   );
                 })}
