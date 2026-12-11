@@ -25,22 +25,30 @@
 
 ---
 
-## 二、快速开始（单命令启动，试用者无需 Node.js）
+## 二、快速开始（双击一键启动，试用者无需 Node.js）
 
-### 1. 环境准备（仅需 Python 3.10+）
+### 方式一：Windows 一键双击启动（推荐非开发者使用）
+
+1. 确保已安装 Python 3.10+（安装时勾选 `Add python.exe to PATH`）；
+2. 在项目根目录直接双击 **`启动ExchangePilot.bat`**：
+   - 自动兼容中文路径并优先使用 `.venv\Scripts\python.exe`（若无则自动回退系统 `python`）；
+   - 启动前自动检测核心依赖（缺失时给出中文一键安装提示，不会黑窗闪退）；
+   - 自动探测空闲端口（首选 `8000`，若被占用自动递增探测 `8001–8020`），就绪后**自动弹出系统默认浏览器**打开工作台。
+
+### 方式二：命令行启动（Windows / macOS / Linux 通用）
 
 ```powershell
 # 克隆仓库并进入根目录
 cd ExchangePilot
 
-# 安装 Python 依赖
+# 首次使用安装 Python 依赖
 pip install -r requirements.txt
-```
 
-### 2. 单命令启动
-
-```powershell
+# 单命令启动（自动探测空闲端口并打开默认浏览器）
 python run.py
+
+# 如脚本或自动化环境不希望自动弹窗，可追加 --no-browser
+python run.py --no-browser
 ```
 
 或在 Windows PowerShell 中运行：
@@ -49,12 +57,12 @@ python run.py
 .\scripts\start.ps1
 ```
 
-启动后在浏览器访问：**http://127.0.0.1:8000**（接口文档：http://127.0.0.1:8000/docs）。
+启动后浏览器默认访问：**http://127.0.0.1:8000**（若端口被占用则按终端打印的实际端口访问；接口文档：`/docs`）。
 
 `run.py` 启动时会自动完成：
-1. 检查并初始化本地 SQLite 数据库（`backend/database/exchangepilot.db`）；
-2. 自动导入 `data/verified/` 中全部 **20 条人工核验真实项目**（若不存在核验目录则回退至 `data/fixtures/sample_projects.json`）；
-3. 启动 FastAPI 并托管 `backend/static/` 中的预构建前端页面。
+1. 检查首选端口（默认 `8000`），若被占用自动递增探测 `8001–8020` 空闲端口；
+2. 检查并初始化本地 SQLite 数据库（`backend/database/exchangepilot.db`），自动导入 `data/verified/` 中全部 **20 条人工核验真实项目**（若不存在核验目录则回退至 `data/fixtures/sample_projects.json`）；
+3. 启动 FastAPI 并托管 `backend/static/` 中的预构建前端页面，就绪后自动打开默认浏览器（可通过 `--no-browser` 关闭）。
 
 ---
 
