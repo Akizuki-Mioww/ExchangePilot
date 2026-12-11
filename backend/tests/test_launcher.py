@@ -1,12 +1,14 @@
-"""Unit tests for run.py port-probing and browser-opening helpers (U01-02)."""
+"""Unit tests for run.py port probing, browser launcher, and frozen path resolution."""
 
 from __future__ import annotations
 
 import socket
+from pathlib import Path
 
 import pytest
 
 import run as launcher
+from backend.config import REPO_ROOT, resolve_db_path, resolve_runtime_paths
 
 
 def _reserve_ephemeral_port() -> tuple[socket.socket, int]:
@@ -18,6 +20,9 @@ def _reserve_ephemeral_port() -> tuple[socket.socket, int]:
     return sock, port
 
 
+# --- Free port probing & browser opening ---
+
+
 def test_build_browser_url_normalizes_wildcard_hosts() -> None:
     assert launcher.build_browser_url("127.0.0.1", 8000) == "http://127.0.0.1:8000"
     assert launcher.build_browser_url("0.0.0.0", 8005) == "http://127.0.0.1:8005"
@@ -26,11 +31,14 @@ def test_build_browser_url_normalizes_wildcard_hosts() -> None:
 
 
 def test_find_available_port_returns_preferred_when_free() -> None:
-    # Reserve a port to get a guaranteed valid port number, then release it immediately
     sock, free_port = _reserve_ephemeral_port()
     sock.close()
 
-    found = launcher.find_available_port("127.0.0.1", preferred_port=free_port, max_port=free_port + 5)
+    found = launcher.find_available_port(
+        "127.0.0.1",
+        preferred_port=free_port,
+        max_port=free_port + 5,
+    )
     assert found == free_port
 
 
@@ -95,3 +103,40 @@ def test_wait_and_open_browser_returns_false_when_server_never_starts() -> None:
     )
     assert ok is False
     assert opened_urls == []
+
+
+# --- Frozen vs. source runtime path resolution ---
+
+
+def test_resolve_runtime_paths_source_mode_points_both_to_repo_root() -> None:
+    bundle_root, runtime_root = resolve_runtime_paths(frozen=False, repo_root=REPO_ROOT)
+    assert bundle_root == REPO_ROOT.resolve()
+    assert runtime_root == REPO_ROOT.resolve()
+
+
+def test_resolve_runtime_paths_frozen_mode_splits_bundle_and_writable_dir(
+    tmp_path: Path,
+) -> None:
+    portable_dir = tmp_path / "ExchangePilotPortable"
+    internal_dir = portable_dir / "_internal"
+    fake_exe = portable_dir / "ExchangePilot.exe"
+
+    bundle_root, runtime_root = resolve_runtime_paths(
+        frozen=True,
+        meipass=internal_dir,
+        executable=fake_exe,
+    )
+    assert bundle_root == internal_dir.resolve()
+    assert runtime_root == portable_dir.resolve()
+    assert bundle_root != runtime_root
+
+
+def test_resolve_db_path_uses_runtime_root_for_relative_and_preserves_absolute(
+    tmp_path: Path,
+) -> None:
+    portable_dir = tmp_path / "PortableApp"
+    rel_resolved = resolve_db_path("runtime_data/exchangepilot.db", runtime_root=portable_dir)
+    assert rel_resolved == (portable_dir / "runtime_data" / "exchangepilot.db").resolve()
+
+    abs_target = (tmp_path / "custom" / "explicit.db").resolve()
+    assert resolve_db_path(abs_target, runtime_root=portable_dir) == abs_target

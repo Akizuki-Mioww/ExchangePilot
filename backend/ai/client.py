@@ -34,10 +34,11 @@ from openai import (
     UnprocessableEntityError,
 )
 
+from backend.config import RUNTIME_ROOT
+
 logger = logging.getLogger(__name__)
 
-_REPO_ROOT = Path(__file__).resolve().parent.parent.parent
-load_dotenv(_REPO_ROOT / ".env", override=False)
+load_dotenv(RUNTIME_ROOT / ".env", override=False)
 
 DEFAULT_DEEPSEEK_BASE_URL = "https://api.deepseek.com"
 DEFAULT_DEEPSEEK_MODEL = "deepseek-flash"

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Cross-platform single-command launcher for ExchangePilot.
+"""Cross-platform single-command and Windows portable EXE launcher for ExchangePilot.
 
 Usage:
     python run.py
@@ -15,6 +15,7 @@ import socket
 import sys
 import threading
 import time
+import traceback
 import webbrowser
 from pathlib import Path
 from typing import Callable
@@ -22,10 +23,10 @@ from typing import Callable
 import uvicorn
 
 REPO_ROOT = Path(__file__).resolve().parent
-if str(REPO_ROOT) not in sys.path:
+if not getattr(sys, "frozen", False) and str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
-from backend.config import STATIC_DIR, get_settings
+from backend.config import IS_FROZEN, STATIC_DIR, get_settings
 from backend.database import ensure_database_ready
 
 DEFAULT_PORT_SCAN_MAX = 8020
@@ -60,7 +61,7 @@ def build_browser_url(host: str, port: int) -> str:
 def is_port_available(host: str, port: int) -> bool:
     """Deterministically check whether ``(host, port)`` is free to bind."""
     probe_host = "127.0.0.1" if (host or "").strip() in ("", "0.0.0.0", "::", "[::]") else host
-    # 1. If an active listener already accepts TCP connections on probe_host:port, it's busy.
+    # 1. If a process already accepts TCP connections on probe_host:port, treat it as occupied.
     try:
         with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as probe:
             probe.settimeout(0.15)
@@ -69,7 +70,7 @@ def is_port_available(host: str, port: int) -> bool:
     except OSError:
         pass
 
-    # 2. Verify we can actually bind (without SO_REUSEADDR, which allows dual-bind on Windows).
+    # 2. Verify we can bind without SO_REUSEADDR (which allows dual-bind on Windows).
     bind_host = (host or "127.0.0.1").strip() or "127.0.0.1"
     try:
         with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as sock:
@@ -86,8 +87,8 @@ def find_available_port(
 ) -> int:
     """Return ``preferred_port`` if free, otherwise scan upward up to ``max_port``.
 
-    When ``preferred_port`` is 8000 (default), scans 8000 then 8001–8020.
-    Raises ``RuntimeError`` when no port in range is available.
+    With the default preferred port 8000, probes 8000 then 8001–8020.
+    Raises ``RuntimeError`` when every port in range is occupied.
     """
     if preferred_port <= 0 or preferred_port > 65535:
         raise ValueError(f"端口号无效：{preferred_port}（须位于 1–65535 之间）")
@@ -152,37 +153,43 @@ def schedule_browser_open(
     return thread
 
 
-def main() -> None:
-    _ensure_utf8_console()
+def _pause_if_frozen() -> None:
+    """Prevent double-clicked Windows EXE consoles from closing before errors are read."""
+    if not IS_FROZEN:
+        return
+    try:
+        if sys.stdin is not None and sys.stdin.isatty():
+            input("\n按回车键退出...")
+    except (EOFError, OSError):
+        pass
+
+
+def _run_server() -> None:
     settings = get_settings()
     parser = argparse.ArgumentParser(
-        description="ExchangePilot 单命令启动入口（自动初始化 SQLite、探测空闲端口并托管前端静态产物）"
+        description="ExchangePilot 一键启动入口（自动初始化 SQLite、探测空闲端口并打开浏览器）"
     )
     parser.add_argument("--host", default=settings.exchangepilot_host, help="监听主机地址")
     parser.add_argument(
         "--port",
         type=int,
         default=settings.exchangepilot_port,
-        help="首选监听端口（被占用时自动递增探测至 8020）",
+        help="首选监听端口（被占用时自动递增探测 8001–8020）",
     )
     parser.add_argument("--reload", action="store_true", help="开发模式自动热重载后端代码")
     parser.add_argument(
         "--no-browser",
         action="store_true",
-        help="启动就绪后不自动打开系统默认浏览器（适合脚本与自动化测试）",
+        help="启动就绪后不自动打开系统默认浏览器（适合自动化测试与无界面运行）",
     )
     args = parser.parse_args()
 
     max_probe_port = max(DEFAULT_PORT_SCAN_MAX, args.port + 20)
-    try:
-        actual_port = find_available_port(
-            args.host,
-            preferred_port=args.port,
-            max_port=max_probe_port,
-        )
-    except (RuntimeError, ValueError) as exc:
-        print(f"[启动失败] {exc}", file=sys.stderr)
-        sys.exit(1)
+    actual_port = find_available_port(
+        args.host,
+        preferred_port=args.port,
+        max_port=max_probe_port,
+    )
 
     db_info = ensure_database_ready()
     mode_info = settings.runtime_mode_summary()
@@ -198,24 +205,64 @@ def main() -> None:
     print(f" API 文档 : {browser_url}/docs")
     print(f" 运行模式 : {mode_info['mode_label']}")
     print(f" 项目库   : SQLite 就绪（共 {db_info['total_projects']} 条记录）")
+    print(f" 数据路径 : {settings.resolved_db_path}")
     print(
         f" 前端产物 : {'已就绪 (backend/static/index.html)' if static_ready else '未构建（请先在 frontend/ 执行 npm run build）'}"
     )
     print(
-        f" 浏览器   : {'已禁用自动打开 (--no-browser)' if args.no_browser else '服务就绪后将自动打开默认浏览器'}"
+        f" 浏览器   : {'已禁用自动打开 (--no-browser)' if args.no_browser else '服务就绪后将自动打开系统默认浏览器'}"
     )
-    print(" 关闭方式 : 按 Ctrl+C 或直接关闭本窗口即可停止服务")
+    print(" 退出方式 : 关闭此窗口或按 Ctrl+C 即退出 ExchangePilot")
     print("=" * 64)
 
     if not args.no_browser:
         schedule_browser_open(args.host, actual_port)
 
-    uvicorn.run(
-        "backend.main:app",
-        host=args.host,
-        port=actual_port,
-        reload=args.reload,
-    )
+    use_reload = bool(args.reload) and not IS_FROZEN
+    if args.reload and IS_FROZEN:
+        print("[提示] 便携版可执行程序不支持 --reload，已自动以标准模式启动。")
+
+    if use_reload:
+        uvicorn.run(
+            "backend.main:app",
+            host=args.host,
+            port=actual_port,
+            reload=True,
+        )
+    else:
+        # Pass the FastAPI app object directly so PyInstaller frozen builds never fail
+        # on dynamic string module import ("backend.main:app").
+        from backend.main import app as fastapi_app
+
+        uvicorn.run(
+            fastapi_app,
+            host=args.host,
+            port=actual_port,
+        )
+
+
+def main() -> None:
+    _ensure_utf8_console()
+    try:
+        _run_server()
+    except KeyboardInterrupt:
+        print("\n已停止 ExchangePilot 服务，感谢使用。")
+    except SystemExit:
+        raise
+    except Exception as exc:
+        print("\n" + "=" * 64, file=sys.stderr)
+        print(f"[启动失败] ExchangePilot 遇到未预期异常：{exc}", file=sys.stderr)
+        print("=" * 64, file=sys.stderr)
+        traceback.print_exc()
+        print(
+            "\n排查建议：\n"
+            "1. 请确认未将程序解压到无写入权限的系统目录（如 C:\\Program Files）；\n"
+            "2. 请确认压缩包已完整解压，不要在压缩软件内直接双击运行；\n"
+            "3. 若端口受防火墙拦截，请在弹窗中允许本地回环访问（127.0.0.1）。",
+            file=sys.stderr,
+        )
+        _pause_if_frozen()
+        sys.exit(1)
 
 
 if __name__ == "__main__":
