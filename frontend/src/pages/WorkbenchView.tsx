@@ -32,6 +32,7 @@ import {
   isLevelBasedLang,
   langLabel,
 } from "../constants/languages";
+import { getQualitativeNoticeText } from "../constants/fieldLabels";
 import {
   SYSU_COLLEGES,
   resolveSysuCollege,
@@ -1682,23 +1683,44 @@ export function WorkbenchView({
 
                   {/* Per-Dimension Deterministic Checks */}
                   <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
-                    {result.checks.map((chk) => (
-                      <div
-                        key={chk.dimension}
-                        className="rounded-lg border border-slate-200/90 bg-white p-2.5 text-xs"
-                      >
-                        <div className="flex items-center justify-between gap-2">
-                          <span className="font-semibold text-slate-800">{chk.label}</span>
-                          <EligibilityBadge status={chk.status} size="sm" />
-                        </div>
-                        <p className="mt-1.5 leading-relaxed text-slate-600">{chk.reason}</p>
-                        {chk.gap_value && (
-                          <div className="mt-1 inline-block rounded bg-slate-100 px-1.5 py-0.5 text-[11px] font-medium text-slate-700">
-                            关键提示：{chk.gap_value}
+                    {result.checks.map((chk) => {
+                      const projectRec = projectRecordMap.get(result.project_id);
+                      const isQualTarget =
+                        chk.status === "NEEDS_VERIFICATION" &&
+                        (chk.dimension === "gpa_requirement" ||
+                          chk.dimension === "language_requirements");
+                      const qualitativeText = isQualTarget
+                        ? getQualitativeNoticeText(
+                            projectRec,
+                            result.evidence,
+                            chk.dimension as "gpa_requirement" | "language_requirements"
+                          )
+                        : null;
+                      return (
+                        <div
+                          key={chk.dimension}
+                          className="rounded-lg border border-slate-200/90 bg-white p-2.5 text-xs"
+                        >
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="font-semibold text-slate-800">{chk.label}</span>
+                            <EligibilityBadge status={chk.status} size="sm" />
                           </div>
-                        )}
-                      </div>
-                    ))}
+                          <p className="mt-1.5 leading-relaxed text-slate-600">{chk.reason}</p>
+                          {qualitativeText && (
+                            <p className="mt-1.5 rounded-md bg-slate-50 px-2 py-1 text-[11px] leading-snug text-slate-500">
+                              {chk.dimension === "gpa_requirement"
+                                ? "提示：原文未设硬性数字线，请按定性条件自查并由院系择优评审。"
+                                : "提示：原文未设明确考试分数线，请按定性语言能力自查并结合院系评审要求准备。"}
+                            </p>
+                          )}
+                          {chk.gap_value && (
+                            <div className="mt-1 inline-block rounded bg-slate-100 px-1.5 py-0.5 text-[11px] font-medium text-slate-700">
+                              关键提示：{chk.gap_value}
+                            </div>
+                          )}
+                        </div>
+                      );
+                    })}
                   </div>
 
                   {/* Expandable Field-Level Evidence */}
