@@ -29,20 +29,26 @@
     - `python -m backend.database.seed --validate-only`：**20/20 `[PASS]`**（扫描 20 份 `data/verified/*.json`、通过 20 / 失败 0，字段级原文证据覆盖率 100.0%，硬字段未核实 0）。
     - `python -m pytest backend/tests/ -v`：**133 passed, 0 failed**（耗时 `6.14s`，Python 3.14.4 / Pytest 9.2.0）。
     - `cd frontend && npm run build`：`tsc --noEmit && vite build` 零报错，最新静态产物已输出至 `backend/static/`（含 `index.html`、`assets/index-*.css`、`assets/index-*.js`、`logo.png`、`favicon.png`、`favicon.ico`）。
+  - **首轮盲测 10 项改进 + Windows 便携版合入 `main` 全量回归（`main` `16ca81d` / `57e7c79`，2026-12-11 实测）**：
+    - `python -m backend.database.seed --validate-only`：**20/20 `[PASS]`**（100.0% 证据覆盖，失败 0）。
+    - `python -m pytest backend/tests/ -v`：**147 passed, 0 failed**（耗时 `8.13s`，Python 3.14.4 / Pytest 9.2.0；新增 5 项中大院系别名归一/跨学院隔离与四项小分 What-if 单测 + 9 项端口探测/自动开浏览器/冻结路径解析单测）。
+    - `cd frontend && npm run build`：`tsc --noEmit && vite build` 零报错，已同步至 `backend/static/`。
+    - `.\scripts\build_exe.ps1` + 脱离源码目录实机 `.exe` 冒烟：安全校验 0 `.env` / 0 `.db` / 0 `eval_manifest.json`；独立临时目录启动 `ExchangePilot.exe --no-browser --port 8025` 验证 `GET /` HTTP 200、`GET /api/health`（`status="ok", static_ready=true, mode="NO_KEY_DEMO", db_projects_count=20`）、`GET /api/projects`（20/20 `已人工核验`）、`POST /api/check-eligibility`（`college="旅游管理学院"` 准确匹配 8/8「旅游学院」项目）全部通过，本地库正常生成于临时目录 `runtime_data/exchangepilot.db`。
 
 ## 2. 综合测试集与最新自动化测试矩阵（目标 ≥ 30 案例）
-- **状态**：当前自动化单元与集成测试已扩充至 **133 项全部通过（0 failed）**，并已基于 B 成员搜集的 8 份官方通知原件、7 份官方附件与 20 条人工核验真实项目构建 13 份真实评测集（`data/verified/eval_manifest.json`）及 20 条真库端到端集成测试套件：
+- **状态**：当前自动化单元与集成测试已扩充至 **147 项全部通过（0 failed）**，并已基于 B 成员搜集的 8 份官方通知原件、7 份官方附件与 20 条人工核验真实项目构建 13 份真实评测集（`data/verified/eval_manifest.json`）及 20 条真库端到端集成测试套件：
 
-| 测试文件 | 用例数 | 最新实测结果（2026-12-06） | 核心覆盖范围 |
+| 测试文件 | 用例数 | 最新实测结果（2026-12-11） | 核心覆盖范围 |
 | --- | ---: | --- | --- |
-| `backend/tests/test_rules.py` | 57 | **57 passed** | GPA 边界与分制保护、IELTS/TOEFL/CET-6/TEM-4/Duolingo/JLPT（N1–N5）/TOPIK（1级–6级）、双专业/大类分流、届别↔入学年份映射、特殊限制条款、排期与多志愿冲突、What-if 模拟 |
+| `backend/tests/test_rules.py` | 62 | **62 passed** | GPA 边界与分制保护、IELTS/TOEFL/CET-6/TEM-4/Duolingo/JLPT（N1–N5）/TOPIK（1级–6级）、中大院系别名归一与跨学院严格隔离、双专业/大类分流、届别↔入学年份映射、特殊限制条款、排期与多志愿冲突、What-if 听说读写四项小分跃迁模拟 |
 | `backend/tests/test_ai_module.py` | 36 | **36 passed** | PDF/Word/Excel/图片/扫描件解析、空白自评表拒识、长文档截断告警、枚举/语种规范化、原文防幻觉回查、三栏规划降级与承诺词过滤、评测工具离线验证 |
 | `backend/tests/test_p1_polish.py` | 15 | **15 passed** | 固定参考日期下 `is_historical_batch` 与 `application_status` 确定性校准（2026 秋边缘批次/冲突置空/防幻觉复位）、12 类 SSRF 恶意地址拦截（`POST /api/notify/feishu` `HTTP 400`）、合法飞书/Lark 卡片推送、重定向拦截及日志/响应零 Webhook 泄漏 |
 | `backend/tests/test_api_smoke.py` | 9 | **9 passed** | `/api/health`（含运行时模型头脱敏）、`/api/projects`、四态核验、What-if、排期与规划无 Key 降级、通知解析、证据校验、静态首页托管 |
+| `backend/tests/test_launcher.py` | 9 | **9 passed** | `run.py` 空闲端口自动探测与占用回退、范围耗尽报错、通配地址 URL 规范化、服务就绪自动打开浏览器触发逻辑，以及 `backend/config.py` 源码/PyInstaller 冻结模式 `BUNDLE_ROOT` / `RUNTIME_ROOT` / 相对与绝对数据库路径解析 |
 | `backend/tests/test_agent.py` | 7 | **7 passed** | 原生 OpenAI `tools`/`tool_calls` 主 Agent（`POST /api/agent/chat`）：无 Key 返回 `UNAVAILABLE_NO_KEY`、5 工具多步调用有序轨迹、`max_steps` 安全截断与兜底、录取承诺过滤、会话临时项目不写 SQLite、thinking 400 回退、意向地区优先无重叠多志愿规划 |
 | `backend/tests/test_seed_cli.py` | 5 | **5 passed** | `backend.database.seed` `--validate-only` / `--reset`、非法 Schema/证据/重复 ID 拦截、跳过 `eval_manifest.json` |
 | `backend/tests/test_verified_integration.py` | 4 | **4 passed** | 直接加载 `data/verified/` 全部 20 条人工核验真实项目：20/20 Schema 与 100% 证据校验、岭南/旅游双档案全库核验与届别映射、春田 2025 秋跨通知冲突保留、哥本哈根商学院 2024 秋定性成绩待核实、立教/MCI/UTM 多语种与多阶段说明、真库排期冲突、What-if 提分模拟与离线三栏规划 |
-| **合计** | **133** | **133 passed, 0 failed** | 覆盖计划书 9.1 节全部场景及各项扩展边界 |
+| **合计** | **147** | **147 passed, 0 failed** | 覆盖计划书 9.1 节全部场景、盲测修复回归及便携打包启动器验证 |
 
 ## 3. C 模块真机评测与「通用大模型 vs ExchangePilot」四维对照实验（计划书 9.2 / 9.3 节）
 
@@ -123,5 +129,5 @@
    - **耗时权衡**：ExchangePilot 单份耗时（`4.96s–5.21s`）高于通用大模型单次直出（`1.62s–1.84s`），主要源于输出完整的 19 字段结构与字段级逐字原文摘录，并叠加本地证据回查与确定性规则/排期计算；以约 3 秒的延迟代价换取了 **+50% 至 +100% 的四态判定准确率提升**、**+19–21 个百分点的字段抽取准确率提升**与 **0.0% 无依据结论保障**。
 
 ## 4. 非组员两轮盲测与复测（U01 / U02）
-- 原始记录保存目录：`docs/user_testing/`
-- 状态：**盲测与报告负责人于中期提交前（12/14 前）完成第一轮独立盲测，中期后（12/16–12/23）开展改进与第二轮复测**
+- 原始记录保存目录：`docs/user_testing/`（[U01_blind_test.md](user_testing/U01_blind_test.md)、[U02_blind_test.md](user_testing/U02_blind_test.md)）
+- 状态：**U01（2026-12-08）与 U02（2026-12-09）首轮独立盲测已完成并原样留痕；针对 10 项卡点（`U01-01`~`U01-05`、`U02-01`~`U02-05`）的代码修复与对比截图已于 2026-12-11 完成并合入 `main`，第二轮原试用者复测待开展**
