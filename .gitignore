@@ -30,6 +30,11 @@ frontend/dist/
 # 注意：backend/static/ 刻意不加入 .gitignore，用于交付预构建前端产物，
 # 保证非开发者试用时无需安装 Node.js 即可通过 python run.py 单命令运行。
 
+# PyInstaller 便携打包产物（保留 ExchangePilot.spec、图标与 scripts/build_exe.ps1）
+build/
+dist/
+release/
+
 # 操作系统与编辑器临时文件
 .DS_Store
 Thumbs.db

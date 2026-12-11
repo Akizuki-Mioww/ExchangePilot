@@ -1,7 +1,16 @@
-"""Application configuration loaded from environment variables and local .env."""
+"""Application configuration loaded from environment variables and local .env.
+
+Supports both source execution (`python run.py`) and PyInstaller frozen
+distribution (`ExchangePilot.exe`):
+- BUNDLE_ROOT: read-only static assets, prompts, verified datasets, and fixtures
+  (`sys._MEIPASS` when frozen, repository root when running from source).
+- RUNTIME_ROOT: writable directory next to `ExchangePilot.exe` (or repository
+  root in source mode) used for optional `.env` and local SQLite database files.
+"""
 
 from __future__ import annotations
 
+import sys
 from functools import lru_cache
 from pathlib import Path
 
@@ -10,22 +19,68 @@ from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
-BACKEND_DIR = REPO_ROOT / "backend"
-DATA_DIR = REPO_ROOT / "data"
+
+
+def resolve_runtime_paths(
+    *,
+    frozen: bool | None = None,
+    meipass: str | Path | None = None,
+    executable: str | Path | None = None,
+    repo_root: Path | None = None,
+) -> tuple[Path, Path]:
+    """Return ``(bundle_root, runtime_root)`` for frozen or source execution."""
+    is_frozen = bool(getattr(sys, "frozen", False)) if frozen is None else bool(frozen)
+    if is_frozen:
+        exec_path = Path(executable if executable is not None else sys.executable).resolve()
+        runtime_root = exec_path.parent
+        raw_meipass = meipass if meipass is not None else getattr(sys, "_MEIPASS", None)
+        bundle_root = Path(raw_meipass).resolve() if raw_meipass is not None else runtime_root
+        return bundle_root, runtime_root
+
+    base = (repo_root if repo_root is not None else REPO_ROOT).resolve()
+    return base, base
+
+
+def resolve_db_path(
+    raw_db_path: str | Path,
+    *,
+    runtime_root: Path | None = None,
+) -> Path:
+    """Resolve SQLite database path relative to ``RUNTIME_ROOT`` unless absolute."""
+    raw = Path(raw_db_path)
+    if raw.is_absolute():
+        return raw
+    base = runtime_root if runtime_root is not None else RUNTIME_ROOT
+    return (base / raw).resolve()
+
+
+IS_FROZEN = bool(getattr(sys, "frozen", False))
+BUNDLE_ROOT, RUNTIME_ROOT = resolve_runtime_paths(repo_root=REPO_ROOT)
+
+# Read-only bundled resources (always under BUNDLE_ROOT)
+BACKEND_DIR = BUNDLE_ROOT / "backend"
+DATA_DIR = BUNDLE_ROOT / "data"
 FIXTURES_DIR = DATA_DIR / "fixtures"
 VERIFIED_DIR = DATA_DIR / "verified"
 STATIC_DIR = BACKEND_DIR / "static"
 PROMPTS_DIR = BACKEND_DIR / "prompts"
 
+# Writable runtime .env location (always under RUNTIME_ROOT)
+ENV_FILE = RUNTIME_ROOT / ".env"
+
 # Load local .env if present (never override explicit environment variables)
-load_dotenv(REPO_ROOT / ".env", override=False)
+load_dotenv(ENV_FILE, override=False)
+
+DEFAULT_DB_REL_PATH = (
+    "runtime_data/exchangepilot.db" if IS_FROZEN else "backend/database/exchangepilot.db"
+)
 
 
 class Settings(BaseSettings):
     """Runtime settings for ExchangePilot deterministic pipeline."""
 
     model_config = SettingsConfigDict(
-        env_file=str(REPO_ROOT / ".env"),
+        env_file=str(ENV_FILE),
         env_file_encoding="utf-8",
         extra="ignore",
     )
@@ -36,7 +91,7 @@ class Settings(BaseSettings):
     exchangepilot_host: str = Field(default="127.0.0.1", alias="EXCHANGEPILOT_HOST")
     exchangepilot_port: int = Field(default=8000, alias="EXCHANGEPILOT_PORT")
     exchangepilot_db_path: str = Field(
-        default="backend/database/exchangepilot.db",
+        default=DEFAULT_DB_REL_PATH,
         alias="EXCHANGEPILOT_DB_PATH",
     )
     exchangepilot_load_fixtures: bool = Field(
@@ -60,10 +115,7 @@ class Settings(BaseSettings):
 
     @property
     def resolved_db_path(self) -> Path:
-        raw = Path(self.exchangepilot_db_path)
-        if raw.is_absolute():
-            return raw
-        return (REPO_ROOT / raw).resolve()
+        return resolve_db_path(self.exchangepilot_db_path, runtime_root=RUNTIME_ROOT)
 
     def resolved_llm_model(self, runtime_model: str | None = None) -> str:
         """Resolve effective model name consistent with DeepSeekClient priority."""
