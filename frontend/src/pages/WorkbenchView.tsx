@@ -3,6 +3,8 @@ import {
   ArrowRight,
   Check,
   Columns3,
+  Eye,
+  EyeOff,
   Filter,
   FlaskConical,
   Plus,
@@ -30,6 +32,11 @@ import {
   isLevelBasedLang,
   langLabel,
 } from "../constants/languages";
+import {
+  QUICK_COLLEGE_NAMES,
+  SYSU_COLLEGES,
+  resolveSysuCollege,
+} from "../constants/sysu";
 import type {
   CheckEligibilityResponse,
   EligibilityStatus,
@@ -71,6 +78,9 @@ const SUMMARY_ITEMS: Array<{
   dot: string;
   countClass: string;
   accentBar: string;
+  selectedRing: string;
+  selectedBg: string;
+  pillActive: string;
 }> = [
   {
     key: "ELIGIBLE",
@@ -78,6 +88,9 @@ const SUMMARY_ITEMS: Array<{
     dot: "bg-emerald-500",
     countClass: "text-emerald-700",
     accentBar: "bg-emerald-500/80",
+    selectedRing: "ring-2 ring-emerald-500/70 border-emerald-300",
+    selectedBg: "bg-emerald-50/45",
+    pillActive: "border-emerald-500 bg-emerald-600 text-white",
   },
   {
     key: "NOT_ELIGIBLE",
@@ -85,6 +98,9 @@ const SUMMARY_ITEMS: Array<{
     dot: "bg-rose-500",
     countClass: "text-rose-700",
     accentBar: "bg-rose-500/80",
+    selectedRing: "ring-2 ring-rose-500/70 border-rose-300",
+    selectedBg: "bg-rose-50/45",
+    pillActive: "border-rose-500 bg-rose-600 text-white",
   },
   {
     key: "NEEDS_VERIFICATION",
@@ -92,6 +108,9 @@ const SUMMARY_ITEMS: Array<{
     dot: "bg-amber-500",
     countClass: "text-amber-700",
     accentBar: "bg-amber-500/80",
+    selectedRing: "ring-2 ring-amber-500/70 border-amber-300",
+    selectedBg: "bg-amber-50/50",
+    pillActive: "border-amber-500 bg-amber-500 text-white",
   },
   {
     key: "NOT_APPLICABLE",
@@ -99,8 +118,25 @@ const SUMMARY_ITEMS: Array<{
     dot: "bg-slate-400",
     countClass: "text-slate-700",
     accentBar: "bg-slate-300",
+    selectedRing: "ring-2 ring-slate-500/70 border-slate-400",
+    selectedBg: "bg-slate-100/70",
+    pillActive: "border-slate-600 bg-slate-700 text-white",
   },
 ];
+
+const STATUS_SORT_RANK: Record<EligibilityStatus, number> = {
+  ELIGIBLE: 0,
+  NOT_ELIGIBLE: 1,
+  NEEDS_VERIFICATION: 2,
+  NOT_APPLICABLE: 3,
+};
+
+const SUBSCORE_SHORT_LABEL: Record<string, string> = {
+  listening: "听",
+  reading: "读",
+  writing: "写",
+  speaking: "说",
+};
 
 const CARD_STATUS_ACCENT: Record<EligibilityStatus, string> = {
   ELIGIBLE: "border-l-emerald-500",
@@ -203,6 +239,14 @@ export function WorkbenchView({
   onVerifyEvidence,
 }: WorkbenchViewProps) {
   const profileHints = collectProfileHints(profile);
+  const resolvedCollege = useMemo(() => resolveSysuCollege(profile.college), [profile.college]);
+  const isCollegeAliasNormalized = Boolean(
+    resolvedCollege &&
+      profile.college.trim() &&
+      resolvedCollege.name !== profile.college.trim()
+  );
+  const [statusFilter, setStatusFilter] = useState<EligibilityStatus | "ALL">("ALL");
+  const [hideNotApplicable, setHideNotApplicable] = useState<boolean>(true);
   const [compareIds, setCompareIds] = useState<string[]>([]);
   const [compareOpen, setCompareOpen] = useState(false);
   const [compareLimitHint, setCompareLimitHint] = useState<string | null>(null);
@@ -272,15 +316,71 @@ export function WorkbenchView({
   // first (primary) language score in the profile.
   const whatIfLangType =
     whatIfOverrides.language_test_type ?? primaryLang.test_type ?? "IELTS";
+  const matchingProfileLang = useMemo(
+    () =>
+      profile.language_scores.find((s) => s.test_type === whatIfLangType) ??
+      (primaryLang.test_type === whatIfLangType ? primaryLang : null),
+    [profile.language_scores, primaryLang, whatIfLangType]
+  );
   const whatIfRange = LANG_RANGES[whatIfLangType];
   const whatIfLevelOpts = LANG_LEVEL_OPTIONS[whatIfLangType];
   const isIeltsLike = whatIfLangType === "IELTS" || whatIfLangType === "TOEFL";
-  const whatIfTotal = whatIfOverrides.language_total_score ?? primaryLang.total_score ?? null;
+  const whatIfTotal =
+    whatIfOverrides.language_total_score ?? matchingProfileLang?.total_score ?? null;
   const whatIfLevel =
-    whatIfOverrides.language_level ??
-    (primaryLang.test_type === whatIfLangType ? (primaryLang.level ?? null) : null);
-  const whatIfWriting =
-    whatIfOverrides.language_subscores?.writing ?? primaryLang.subscores.writing ?? null;
+    whatIfOverrides.language_level ?? matchingProfileLang?.level ?? null;
+
+  // All 4 subscores (listening/reading/writing/speaking) synced from overrides or matching profile score (U01-01)
+  const whatIfSubscores: Record<string, number | null> = useMemo(() => {
+    const out: Record<string, number | null> = {};
+    for (const sub of SUBSCORE_FIELDS) {
+      const ov = whatIfOverrides.language_subscores?.[sub.k];
+      const base = matchingProfileLang?.subscores?.[sub.k] ?? null;
+      out[sub.k] = ov !== undefined ? ov : base;
+    }
+    return out;
+  }, [whatIfOverrides.language_subscores, matchingProfileLang]);
+
+  const buildCompleteWhatIfSubscores = (
+    patch?: Record<string, number | null>
+  ): Record<string, number> | null => {
+    if (!isIeltsLike) return null;
+    const next: Record<string, number> = {};
+    for (const sub of SUBSCORE_FIELDS) {
+      const val = patch && sub.k in patch ? patch[sub.k] : whatIfSubscores[sub.k];
+      if (val != null && Number.isFinite(val)) {
+        next[sub.k] = val;
+      }
+    }
+    return Object.keys(next).length > 0 ? next : null;
+  };
+
+  const updateWhatIfSubscore = (subKey: string, val: number | null) => {
+    const merged: Record<string, number> = {};
+    for (const sub of SUBSCORE_FIELDS) {
+      const v = sub.k === subKey ? val : whatIfSubscores[sub.k];
+      if (v != null && Number.isFinite(v)) {
+        merged[sub.k] = v;
+      }
+    }
+    setWhatIfOverrides({
+      ...whatIfOverrides,
+      language_test_type: whatIfLangType,
+      language_subscores: Object.keys(merged).length > 0 ? merged : null,
+    });
+  };
+
+  const handleTriggerWhatIf = () => {
+    const payload: WhatIfOverrides = {
+      ...whatIfOverrides,
+      language_test_type: whatIfLangType,
+      language_total_score: whatIfLevelOpts ? null : whatIfTotal,
+      language_level: whatIfLevelOpts ? whatIfLevel : null,
+      language_subscores: isIeltsLike ? buildCompleteWhatIfSubscores() : null,
+    };
+    onRunSimulation(payload);
+  };
+
   const whatIfTotalHint =
     !whatIfLevelOpts &&
     whatIfTotal != null &&
@@ -306,13 +406,16 @@ export function WorkbenchView({
       ? simulation.after_summary_counts
       : eligibility?.summary_counts;
 
+  // Deterministic relevance sorting (U02-01):
+  // ELIGIBLE -> NOT_ELIGIBLE -> NEEDS_VERIFICATION -> NOT_APPLICABLE,
+  // with non-historical batches prioritized within the same status.
   const displayResults: Array<{
     result: ProjectEligibilityResult;
     beforeStatus?: EligibilityStatus;
     newlyEligible: boolean;
     resolvedGaps: string[];
-  }> = useMemo(
-    () =>
+  }> = useMemo(() => {
+    const raw =
       whatIfEnabled && simulation
         ? simulation.diffs.map((d) => ({
             result: d.after_result,
@@ -324,9 +427,50 @@ export function WorkbenchView({
             result: r,
             newlyEligible: false,
             resolvedGaps: [],
-          })),
-    [whatIfEnabled, simulation, eligibility]
+          }));
+    return raw
+      .map((entry, idx) => ({ entry, idx }))
+      .sort((a, b) => {
+        const rankDiff =
+          STATUS_SORT_RANK[a.entry.result.overall_status] -
+          STATUS_SORT_RANK[b.entry.result.overall_status];
+        if (rankDiff !== 0) return rankDiff;
+        const aHist = a.entry.result.is_historical_batch === "是" ? 1 : 0;
+        const bHist = b.entry.result.is_historical_batch === "是" ? 1 : 0;
+        if (aHist !== bHist) return aHist - bHist;
+        if (a.entry.newlyEligible !== b.entry.newlyEligible) {
+          return a.entry.newlyEligible ? -1 : 1;
+        }
+        return a.idx - b.idx;
+      })
+      .map((x) => x.entry);
+  }, [whatIfEnabled, simulation, eligibility]);
+
+  const notApplicableCount = useMemo(
+    () => displayResults.filter((d) => d.result.overall_status === "NOT_APPLICABLE").length,
+    [displayResults]
   );
+
+  const visibleResults = useMemo(() => {
+    if (statusFilter !== "ALL") {
+      return displayResults.filter((d) => d.result.overall_status === statusFilter);
+    }
+    if (hideNotApplicable) {
+      return displayResults.filter((d) => d.result.overall_status !== "NOT_APPLICABLE");
+    }
+    return displayResults;
+  }, [displayResults, statusFilter, hideNotApplicable]);
+
+  const hiddenNotApplicableCount =
+    statusFilter === "ALL" && hideNotApplicable ? notApplicableCount : 0;
+
+  const handleSelectStatusFilter = (next: EligibilityStatus | "ALL") => {
+    if (next === "ALL") {
+      setStatusFilter("ALL");
+      return;
+    }
+    setStatusFilter((prev) => (prev === next ? "ALL" : next));
+  };
 
   const projectRecordMap = useMemo(() => {
     const map = new Map<string, ProjectRecord>();
@@ -396,6 +540,15 @@ export function WorkbenchView({
 
   const handleJumpToEvidence = (projectId: string) => {
     setCompareOpen(false);
+    const targetEntry = displayResults.find((d) => d.result.project_id === projectId);
+    if (targetEntry) {
+      if (statusFilter !== "ALL" && statusFilter !== targetEntry.result.overall_status) {
+        setStatusFilter("ALL");
+      }
+      if (targetEntry.result.overall_status === "NOT_APPLICABLE" && hideNotApplicable) {
+        setHideNotApplicable(false);
+      }
+    }
     setEvidenceOpenTokens((prev) => ({
       ...prev,
       [projectId]: (prev[projectId] ?? 0) + 1,
@@ -408,7 +561,7 @@ export function WorkbenchView({
     window.setTimeout(() => {
       const targetEl = document.getElementById(`project-card-${projectId}`);
       targetEl?.scrollIntoView({ behavior: "smooth", block: "start" });
-    }, 60);
+    }, 80);
   };
 
   return (
@@ -444,19 +597,105 @@ export function WorkbenchView({
                 <label className="mb-1 block font-medium text-slate-600">所属学院</label>
                 <input
                   type="text"
+                  list="sysu-college-options"
+                  placeholder="如 岭南学院 / 旅游学院"
                   value={profile.college}
                   onChange={(e) => setProfile({ ...profile, college: e.target.value })}
-                  className="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 focus:border-sysu-600 focus:outline-none"
+                  className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 focus:border-sysu-600 focus:outline-none"
                 />
+                <datalist id="sysu-college-options">
+                  {SYSU_COLLEGES.map((c) => (
+                    <option key={c.name} value={c.name}>
+                      {c.hasVerifiedProjects ? "（含已核验项目）" : ""}
+                    </option>
+                  ))}
+                </datalist>
               </div>
               <div>
                 <label className="mb-1 block font-medium text-slate-600">专业</label>
                 <input
                   type="text"
+                  list="sysu-major-options"
+                  placeholder="如 金融学 / 旅游管理"
                   value={profile.major}
                   onChange={(e) => setProfile({ ...profile, major: e.target.value })}
-                  className="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 focus:border-sysu-600 focus:outline-none"
+                  className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 focus:border-sysu-600 focus:outline-none"
                 />
+                <datalist id="sysu-major-options">
+                  {(resolvedCollege?.majors ?? []).map((m) => (
+                    <option key={m} value={m} />
+                  ))}
+                </datalist>
+              </div>
+
+              {/* SYSU Quick College Picker + Major Hints (U02-01) */}
+              <div className="col-span-2 space-y-1.5 rounded-lg border border-slate-200/80 bg-slate-50/70 px-2.5 py-2">
+                <div className="flex flex-wrap items-center gap-1">
+                  <span className="mr-0.5 text-[10px] font-medium text-slate-500">常见学院：</span>
+                  {QUICK_COLLEGE_NAMES.map((colName) => {
+                    const entry = SYSU_COLLEGES.find((c) => c.name === colName);
+                    const active = resolvedCollege?.name === colName;
+                    return (
+                      <button
+                        key={colName}
+                        type="button"
+                        onClick={() => {
+                          const defaultMajor = entry?.majors[0];
+                          setProfile({
+                            ...profile,
+                            college: colName,
+                            major:
+                              defaultMajor &&
+                              (!profile.major.trim() ||
+                                (resolvedCollege &&
+                                  resolvedCollege.name !== colName &&
+                                  resolvedCollege.majors.includes(profile.major.trim())))
+                                ? defaultMajor
+                                : profile.major,
+                          });
+                        }}
+                        className={`rounded-md border px-1.5 py-0.5 text-[10px] font-medium transition-colors ${
+                          active
+                            ? "border-sysu-600/50 bg-sysu-50 text-sysu-800"
+                            : "border-slate-200 bg-white text-slate-600 hover:border-sysu-500/40 hover:text-sysu-700"
+                        }`}
+                      >
+                        {colName}
+                      </button>
+                    );
+                  })}
+                </div>
+
+                {isCollegeAliasNormalized && resolvedCollege && (
+                  <div className="text-[11px] font-medium text-emerald-700">
+                    已自动识别中大院系别称：「{profile.college.trim()}」→「{resolvedCollege.name}」
+                  </div>
+                )}
+
+                {resolvedCollege && resolvedCollege.majors.length > 0 && (
+                  <div className="flex flex-wrap items-center gap-1">
+                    <span className="mr-0.5 text-[10px] font-medium text-slate-500">
+                      {resolvedCollege.name}常见专业：
+                    </span>
+                    {resolvedCollege.majors.slice(0, 5).map((m) => {
+                      const active = profile.major.trim() === m;
+                      return (
+                        <button
+                          key={m}
+                          type="button"
+                          onClick={() => setProfile({ ...profile, major: m })}
+                          className={`rounded-md border px-1.5 py-0.5 text-[10px] transition-colors ${
+                            active
+                              ? "border-indigo-400 bg-indigo-50 font-semibold text-indigo-800"
+                              : "border-slate-200 bg-white text-slate-600 hover:border-indigo-300 hover:text-indigo-700"
+                          }`}
+                        >
+                          {m}
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
               </div>
 
               <div>
@@ -866,16 +1105,23 @@ export function WorkbenchView({
             <div className="mb-3 flex flex-wrap gap-1.5">
               <button
                 type="button"
-                onClick={() =>
+                onClick={() => {
+                  const baseIelts =
+                    profile.language_scores.find((s) => s.test_type === "IELTS")?.subscores ?? {};
                   onRunSimulation({
                     gpa: 3.5,
                     language_test_type: "IELTS",
                     language_total_score: 6.5,
                     language_level: null,
-                    language_subscores: { writing: 6.0 },
+                    language_subscores: {
+                      listening: baseIelts.listening ?? 6.0,
+                      reading: baseIelts.reading ?? 6.5,
+                      writing: 6.0,
+                      speaking: baseIelts.speaking ?? 6.0,
+                    },
                     expected_score_release_date: profile.expected_score_release_date,
-                  })
-                }
+                  });
+                }}
                 className="rounded-md border border-indigo-300 bg-white px-2.5 py-1 text-[11px] font-medium text-indigo-800 hover:bg-indigo-50"
               >
                 <Sparkles className="mr-1 inline h-3 w-3 text-indigo-600" />
@@ -883,16 +1129,23 @@ export function WorkbenchView({
               </button>
               <button
                 type="button"
-                onClick={() =>
+                onClick={() => {
+                  const baseIelts =
+                    profile.language_scores.find((s) => s.test_type === "IELTS")?.subscores ?? {};
                   onRunSimulation({
                     gpa: 3.5,
                     language_test_type: "IELTS",
                     language_total_score: 6.5,
                     language_level: null,
-                    language_subscores: { writing: 5.5 },
+                    language_subscores: {
+                      listening: baseIelts.listening ?? 6.0,
+                      reading: baseIelts.reading ?? 6.5,
+                      writing: 5.5,
+                      speaking: baseIelts.speaking ?? 6.0,
+                    },
                     expected_score_release_date: profile.expected_score_release_date,
-                  })
-                }
+                  });
+                }}
                 className="rounded-md border border-slate-300 bg-white px-2.5 py-1 text-[11px] font-medium text-slate-700 hover:bg-slate-50"
               >
                 总分 6.5 但写作 5.5（测小分缺口）
@@ -1024,33 +1277,62 @@ export function WorkbenchView({
               </div>
 
               {isIeltsLike && (
-                <div>
-                  <div className="mb-1 flex justify-between">
+                <div className="rounded-xl border border-indigo-100 bg-white/80 p-2.5">
+                  <div className="mb-2 flex items-center justify-between">
                     <span className="font-medium text-slate-700">
-                      假设{langLabel(whatIfLangType)}写作单项
+                      假设{langLabel(whatIfLangType)}听说读写四项小分
                     </span>
-                    <span className="font-semibold text-indigo-700">
-                      {whatIfWriting ?? "未填"}
+                    <span className="text-[10px] text-slate-400">
+                      {whatIfLangType === "IELTS" ? "范围 0–9（步长 0.5）" : "范围 0–30（步长 1）"}
                     </span>
                   </div>
-                  <input
-                    type="range"
-                    min={whatIfLangType === "IELTS" ? 4.5 : 12}
-                    max={whatIfLangType === "IELTS" ? 8.0 : 30}
-                    step={whatIfLangType === "IELTS" ? 0.5 : 1}
-                    value={whatIfWriting ?? (whatIfLangType === "IELTS" ? 5.5 : 24)}
-                    onChange={(e) =>
-                      setWhatIfOverrides({
-                        ...whatIfOverrides,
-                        language_test_type: whatIfLangType,
-                        language_subscores: {
-                          ...(whatIfOverrides.language_subscores ?? {}),
-                          writing: Number(e.target.value),
-                        },
-                      })
-                    }
-                    className="w-full accent-indigo-600"
-                  />
+                  <div className="grid grid-cols-2 gap-2.5">
+                    {SUBSCORE_FIELDS.map((sub) => {
+                      const val = whatIfSubscores[sub.k];
+                      const minVal = whatIfLangType === "IELTS" ? 4.0 : 10;
+                      const maxVal = whatIfLangType === "IELTS" ? 9.0 : 30;
+                      const stepVal = whatIfLangType === "IELTS" ? 0.5 : 1;
+                      const fallbackSlider = whatIfLangType === "IELTS" ? 6.0 : 22;
+                      return (
+                        <div key={sub.k} className="space-y-1">
+                          <div className="flex items-center justify-between gap-1">
+                            <label
+                              htmlFor={`whatif-sub-${sub.k}`}
+                              className="text-[11px] font-medium text-slate-600"
+                            >
+                              {sub.label}
+                            </label>
+                            <input
+                              id={`whatif-sub-${sub.k}`}
+                              type="number"
+                              min={0}
+                              max={maxVal}
+                              step={stepVal}
+                              placeholder="未填"
+                              value={val ?? ""}
+                              onChange={(e) =>
+                                updateWhatIfSubscore(
+                                  sub.k,
+                                  e.target.value === "" ? null : Number(e.target.value)
+                                )
+                              }
+                              className="w-14 rounded border border-slate-300 bg-white px-1.5 py-0.5 text-right text-[11px] font-semibold text-indigo-700 tabular-nums focus:border-indigo-600 focus:outline-none"
+                            />
+                          </div>
+                          <input
+                            type="range"
+                            aria-label={`假设${langLabel(whatIfLangType)}${sub.label}小分`}
+                            min={minVal}
+                            max={maxVal}
+                            step={stepVal}
+                            value={val ?? fallbackSlider}
+                            onChange={(e) => updateWhatIfSubscore(sub.k, Number(e.target.value))}
+                            className="w-full accent-indigo-600"
+                          />
+                        </div>
+                      );
+                    })}
+                  </div>
                 </div>
               )}
 
@@ -1077,7 +1359,7 @@ export function WorkbenchView({
             <div className="mt-3.5 flex gap-2">
               <button
                 type="button"
-                onClick={() => onRunSimulation(whatIfOverrides)}
+                onClick={handleTriggerWhatIf}
                 disabled={loading}
                 className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg bg-indigo-600 px-3 py-2 text-xs font-semibold text-white hover:bg-indigo-700 disabled:opacity-60"
               >
@@ -1179,25 +1461,128 @@ export function WorkbenchView({
 
         {/* Right Column: KPI Summary + 4-State Project Cards */}
         <div className="space-y-4 lg:col-span-8">
-          {/* 4-state Summary Strip */}
+          {/* Clickable 4-state Summary Strip (U01-04, U02-02) */}
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-            {SUMMARY_ITEMS.map((item) => (
-              <div
-                key={item.key}
-                className="surface-card relative overflow-hidden rounded-2xl px-4 py-3.5"
-              >
-                <div className={`absolute inset-x-0 top-0 h-[3px] ${item.accentBar}`} />
-                <div className="flex items-center gap-1.5 text-xs font-medium text-slate-600">
-                  <span className={`h-2 w-2 rounded-full ${item.dot}`} />
-                  <span>{item.label}</span>
-                </div>
-                <div
-                  className={`mt-1.5 text-[26px] font-bold leading-none tracking-tight tabular-nums ${item.countClass}`}
+            {SUMMARY_ITEMS.map((item) => {
+              const selected = statusFilter === item.key;
+              const count = activeSummary?.[item.key] ?? 0;
+              return (
+                <button
+                  key={item.key}
+                  type="button"
+                  aria-pressed={selected}
+                  onClick={() => handleSelectStatusFilter(item.key)}
+                  title={
+                    selected
+                      ? `点击取消「${item.label}」筛选，返回默认视图`
+                      : `点击仅筛选查看「${item.label}」项目（共 ${count} 项）`
+                  }
+                  className={`surface-card surface-card-interactive relative cursor-pointer overflow-hidden rounded-2xl px-4 py-3.5 text-left transition-colors ${
+                    selected
+                      ? `${item.selectedRing} ${item.selectedBg}`
+                      : "hover:border-slate-300"
+                  }`}
                 >
-                  {activeSummary?.[item.key] ?? 0}
-                </div>
-              </div>
-            ))}
+                  <div className={`absolute inset-x-0 top-0 h-[3px] ${item.accentBar}`} />
+                  <div className="flex items-center justify-between gap-1 text-xs font-medium text-slate-600">
+                    <span className="inline-flex items-center gap-1.5">
+                      <span className={`h-2 w-2 rounded-full ${item.dot}`} />
+                      <span>{item.label}</span>
+                    </span>
+                    {selected ? (
+                      <span className="rounded-full bg-white/90 px-1.5 py-0.5 text-[10px] font-semibold text-slate-700 shadow-sm">
+                        筛选中
+                      </span>
+                    ) : (
+                      <span className="text-[10px] text-slate-400">点击筛选</span>
+                    )}
+                  </div>
+                  <div
+                    className={`mt-1.5 text-[26px] font-bold leading-none tracking-tight tabular-nums ${item.countClass}`}
+                  >
+                    {count}
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+
+          {/* 4-State Quick Filter Pill Bar & Hide NOT_APPLICABLE Toggle (U01-04, U02-02) */}
+          <div className="surface-card flex flex-wrap items-center justify-between gap-2.5 rounded-2xl px-3.5 py-2.5 text-xs">
+            <div className="flex flex-wrap items-center gap-1.5">
+              <button
+                type="button"
+                aria-pressed={statusFilter === "ALL"}
+                onClick={() => setStatusFilter("ALL")}
+                className={`rounded-full border px-2.5 py-1 text-[11px] font-semibold transition-colors ${
+                  statusFilter === "ALL"
+                    ? "border-sysu-700 bg-sysu-700 text-white"
+                    : "border-slate-200 bg-white text-slate-600 hover:border-slate-300 hover:text-slate-900"
+                }`}
+              >
+                全部（{displayResults.length}）
+              </button>
+              {SUMMARY_ITEMS.map((item) => {
+                const selected = statusFilter === item.key;
+                const count = activeSummary?.[item.key] ?? 0;
+                return (
+                  <button
+                    key={item.key}
+                    type="button"
+                    aria-pressed={selected}
+                    onClick={() => handleSelectStatusFilter(item.key)}
+                    className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-semibold transition-colors ${
+                      selected
+                        ? item.pillActive
+                        : "border-slate-200 bg-white text-slate-600 hover:border-slate-300 hover:text-slate-900"
+                    }`}
+                  >
+                    <span
+                      className={`h-1.5 w-1.5 rounded-full ${
+                        selected ? "bg-white" : item.dot
+                      }`}
+                    />
+                    {item.label}（{count}）
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2">
+              {statusFilter !== "ALL" && (
+                <button
+                  type="button"
+                  onClick={() => setStatusFilter("ALL")}
+                  className="inline-flex items-center gap-1 rounded-lg border border-sysu-600/30 bg-sysu-50 px-2 py-1 text-[11px] font-semibold text-sysu-800 hover:bg-sysu-100"
+                >
+                  查看全部
+                </button>
+              )}
+              {statusFilter !== "NOT_APPLICABLE" && notApplicableCount > 0 && (
+                <button
+                  type="button"
+                  aria-pressed={hideNotApplicable}
+                  onClick={() => setHideNotApplicable((prev) => !prev)}
+                  className={`inline-flex items-center gap-1 rounded-lg border px-2.5 py-1 text-[11px] font-medium transition-colors ${
+                    hideNotApplicable
+                      ? "border-slate-300 bg-slate-100 text-slate-700 hover:bg-slate-200/70"
+                      : "border-sysu-600/30 bg-sysu-50/70 text-sysu-800 hover:bg-sysu-100/70"
+                  }`}
+                >
+                  {hideNotApplicable ? (
+                    <>
+                      <EyeOff className="h-3.5 w-3.5 text-slate-500" />
+                      已隐藏不适用（{notApplicableCount}）
+                    </>
+                  ) : (
+                    <>
+                      <Eye className="h-3.5 w-3.5 text-sysu-600" />
+                      显示全部含不适用
+                    </>
+                  )}
+                </button>
+              )}
+            </div>
           </div>
 
           {/* Active What-if Diff Banner */}
@@ -1210,8 +1595,15 @@ export function WorkbenchView({
                   在假设 GPA {simulation.simulated_profile.gpa?.toFixed(2)} /{" "}
                   {langLabel(simulatedLang?.test_type ?? "")}{" "}
                   {simulatedLang?.level ?? simulatedLang?.total_score ?? "-"}
-                  {simulatedLang?.subscores.writing != null &&
-                    `（写作 ${simulatedLang?.subscores.writing}）`}
+                  {(() => {
+                    const subs = Object.entries(simulatedLang?.subscores ?? {}).filter(
+                      ([, v]) => v != null
+                    );
+                    if (subs.length === 0) return null;
+                    return `（${subs
+                      .map(([k, v]) => `${SUBSCORE_SHORT_LABEL[k] ?? k} ${v}`)
+                      .join(" / ")}）`;
+                  })()}
                   下，共有{" "}
                   <strong className="text-emerald-700">
                     {simulation.newly_eligible_ids.length}
@@ -1248,9 +1640,45 @@ export function WorkbenchView({
             <div className="rounded-xl border border-dashed border-slate-300 bg-white p-10 text-center text-sm text-slate-500">
               当前筛选条件下暂无项目记录，请调整筛选条件或点击顶部“一键填入样例档案 & 样例通知”。
             </div>
+          ) : visibleResults.length === 0 ? (
+            <div className="surface-card rounded-2xl border border-dashed border-slate-300 p-8 text-center text-xs text-slate-600">
+              {hiddenNotApplicableCount > 0 ? (
+                <div className="space-y-3">
+                  <p className="text-sm font-semibold text-slate-800">
+                    当前档案下暂无本院适用项目（已默认隐藏 {hiddenNotApplicableCount} 条「不适用」项目）
+                  </p>
+                  <p className="text-slate-500">
+                    目前项目库已收录岭南学院与旅游学院的 20 条真实交换项目；您可切换学院、录入新通知或展开查看不适用原因。
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => setHideNotApplicable(false)}
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-sysu-600/40 bg-sysu-50 px-3.5 py-1.5 text-xs font-semibold text-sysu-800 hover:bg-sysu-100"
+                  >
+                    <Eye className="h-3.5 w-3.5" />
+                    展开查看 {hiddenNotApplicableCount} 条不适用项目
+                  </button>
+                </div>
+              ) : (
+                <div className="space-y-2.5">
+                  <p className="text-sm font-semibold text-slate-800">
+                    当前筛选状态「
+                    {SUMMARY_ITEMS.find((i) => i.key === statusFilter)?.label ?? statusFilter}
+                    」下暂无项目
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => setStatusFilter("ALL")}
+                    className="inline-flex items-center gap-1 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:border-sysu-600 hover:text-sysu-700"
+                  >
+                    查看全部项目
+                  </button>
+                </div>
+              )}
+            </div>
           ) : (
             <div className="space-y-4">
-              {displayResults.map(({ result, beforeStatus, newlyEligible, resolvedGaps }) => {
+              {visibleResults.map(({ result, beforeStatus, newlyEligible, resolvedGaps }) => {
                 const isSelectedForCompare = compareIds.includes(result.project_id);
                 const isHighlighted = highlightedProjectId === result.project_id;
                 return (
@@ -1392,6 +1820,7 @@ export function WorkbenchView({
                   {/* Expandable Field-Level Evidence */}
                   <EvidenceCard
                     projectId={result.project_id}
+                    projectRecord={projectRecordMap.get(result.project_id)}
                     evidence={result.evidence}
                     missingReasons={result.missing_reasons}
                     conflictNote={result.conflict_note}
@@ -1402,6 +1831,21 @@ export function WorkbenchView({
                 </article>
                 );
               })}
+
+              {/* Collapsed NOT_APPLICABLE Banner at Bottom of List (U01-04, U02-02) */}
+              {hiddenNotApplicableCount > 0 && (
+                <button
+                  type="button"
+                  onClick={() => setHideNotApplicable(false)}
+                  className="flex w-full items-center justify-between gap-2 rounded-2xl border border-dashed border-slate-300 bg-slate-50/80 px-4 py-3 text-xs font-medium text-slate-600 transition-colors hover:border-sysu-600/50 hover:bg-sysu-50/40 hover:text-sysu-800"
+                >
+                  <span className="inline-flex items-center gap-2">
+                    <Eye className="h-4 w-4 text-slate-400" />
+                    已默认隐藏 {hiddenNotApplicableCount} 条「不适用」项目（如跨学院或年级不符项目）
+                  </span>
+                  <span className="shrink-0 font-semibold text-sysu-700">点击展开查看</span>
+                </button>
+              )}
             </div>
           )}
 
