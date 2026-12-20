@@ -5,12 +5,14 @@ interface SampleQuickBarProps {
   projectsNote: string;
   sessionProjects: ProjectRecord[];
   onRemoveSessionProject: (projectId: string) => void;
+  onClearSessionProjects?: () => void;
 }
 
 export function SampleQuickBar({
   projectsNote,
   sessionProjects,
   onRemoveSessionProject,
+  onClearSessionProjects,
 }: SampleQuickBarProps) {
   return (
     <div className="mb-5 space-y-2.5">
@@ -43,6 +45,15 @@ export function SampleQuickBar({
               </button>
             </span>
           ))}
+          {onClearSessionProjects && sessionProjects.length > 0 && (
+            <button
+              type="button"
+              onClick={onClearSessionProjects}
+              className="ml-auto rounded-md border border-indigo-200/90 bg-white/90 px-2 py-0.5 text-[11px] font-medium text-indigo-700 hover:border-rose-200 hover:bg-rose-50 hover:text-rose-700"
+            >
+              清空全部
+            </button>
+          )}
         </div>
       )}
     </div>

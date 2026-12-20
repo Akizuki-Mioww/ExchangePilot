@@ -190,6 +190,50 @@ const CONFLICT_TYPE_LABELS: Record<string, string> = {
   TIGHT_DEADLINE: "时间余量过紧",
 };
 
+interface CountdownBadgeInfo {
+  label: string;
+  classes: string;
+}
+
+function getDeadlineCountdown(dateStr: string | null | undefined): CountdownBadgeInfo | null {
+  if (!dateStr) return null;
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(dateStr.trim());
+  if (!match) return null;
+  const target = new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]));
+  if (Number.isNaN(target.getTime())) return null;
+  const now = new Date();
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const diffDays = Math.round((target.getTime() - today.getTime()) / 86_400_000);
+  if (diffDays < 0) {
+    return {
+      label: "已截止",
+      classes: "bg-slate-100 text-slate-500 ring-1 ring-slate-200/80",
+    };
+  }
+  if (diffDays === 0) {
+    return {
+      label: "今日截止",
+      classes: "bg-rose-600 text-white font-bold",
+    };
+  }
+  if (diffDays <= 7) {
+    return {
+      label: `剩 ${diffDays} 天`,
+      classes: "bg-rose-100 text-rose-800 ring-1 ring-rose-200 font-semibold",
+    };
+  }
+  if (diffDays <= 30) {
+    return {
+      label: `剩 ${diffDays} 天`,
+      classes: "bg-amber-100 text-amber-800 ring-1 ring-amber-200 font-semibold",
+    };
+  }
+  return {
+    label: `剩 ${diffDays} 天`,
+    classes: "bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200/80 font-medium",
+  };
+}
+
 function buildMarkdownReport(
   timeline: CheckTimelineResponse | null,
   plan: GeneratePlanResponse | null,
@@ -1274,10 +1318,32 @@ export function TimelinePlanView({
                         </div>
                       </td>
                       <td className="py-2.5 pr-3 font-mono tabular-nums whitespace-nowrap text-slate-700">
-                        {pt.application_deadline ?? "未知"}
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <span>{pt.application_deadline ?? "未知"}</span>
+                          {(() => {
+                            const badge = getDeadlineCountdown(pt.application_deadline);
+                            return badge ? (
+                              <span
+                                className={`rounded-full px-1.5 py-0.2 font-sans text-[10px] leading-4 ${badge.classes}`}
+                              >
+                                {badge.label}
+                              </span>
+                            ) : null;
+                          })()}
+                        </div>
                         {pt.language_deadline && (
-                          <div className="text-[10px] text-slate-500">
-                            语言：{pt.language_deadline}
+                          <div className="mt-0.5 flex flex-wrap items-center gap-1 text-[10px] text-slate-500">
+                            <span>语言：{pt.language_deadline}</span>
+                            {(() => {
+                              const langBadge = getDeadlineCountdown(pt.language_deadline);
+                              return langBadge ? (
+                                <span
+                                  className={`rounded-full px-1.5 py-0.2 font-sans text-[9px] leading-4 ${langBadge.classes}`}
+                                >
+                                  {langBadge.label}
+                                </span>
+                              ) : null;
+                            })()}
                           </div>
                         )}
                       </td>
@@ -1328,6 +1394,18 @@ export function TimelinePlanView({
                     <span className="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-medium text-slate-600">
                       {EVENT_TYPE_LABELS[ev.event_type] || ev.event_type}
                     </span>
+                    {(ev.event_type === "APPLICATION_DEADLINE" ||
+                      ev.event_type === "LANGUAGE_DEADLINE") &&
+                      (() => {
+                        const badge = getDeadlineCountdown(ev.date);
+                        return badge ? (
+                          <span
+                            className={`rounded-full px-1.5 py-0.2 text-[10px] leading-4 ${badge.classes}`}
+                          >
+                            {badge.label}
+                          </span>
+                        ) : null;
+                      })()}
                   </div>
                   <div className="mt-0.5 font-medium text-slate-800">{ev.title}</div>
                   {ev.note && <div className="text-[11px] text-slate-500">{ev.note}</div>}

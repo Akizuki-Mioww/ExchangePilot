@@ -399,4 +399,87 @@ export interface FeishuNotifyResponse {
   sent_at: string;
 }
 
+export type PublicFetchStatus =
+  | "OK"
+  | "AUTH_REQUIRED"
+  | "BLOCKED_DOMAIN"
+  | "FETCH_ERROR";
+
+export type JwxtSessionStatus =
+  | "STARTING"
+  | "WAITING_LOGIN"
+  | "SEARCHING_NOTICE"
+  | "WAITING_USER_OPEN_NOTICE"
+  | "COMPLETED"
+  | "CANCELLED"
+  | "TIMEOUT"
+  | "ERROR"
+  | "DEPENDENCY_MISSING";
+
+export interface FetchedAttachment {
+  name: string;
+  url: string;
+  file_type: string | null;
+}
+
+export interface FetchPublicUrlRequest {
+  url: string;
+}
+
+export interface FetchPublicUrlResponse {
+  status: PublicFetchStatus;
+  title: string | null;
+  published_date: string | null;
+  source_url: string;
+  raw_text: string | null;
+  attachments: FetchedAttachment[];
+  fetched_count: number;
+  warnings: string[];
+  message: string;
+  compliance_note: string;
+}
+
+export interface JwxtFetchedNoticeItem {
+  title: string | null;
+  published_date: string | null;
+  source_url: string | null;
+  raw_text: string;
+  attachments: FetchedAttachment[];
+  warnings: string[];
+  captured_at: string;
+}
+
+export interface JwxtStartSessionRequest {
+  entry_url?: string | null;
+  section_keyword?: string;
+  notice_keywords?: string[];
+  timeout_seconds?: number;
+  max_items?: number | null;
+  keep_open_after_capture?: boolean;
+  auto_locate?: boolean;
+}
+
+export interface JwxtSessionResponse {
+  session_id: string | null;
+  status: JwxtSessionStatus;
+  entry_url: string;
+  current_url: string | null;
+  title: string | null;
+  published_date: string | null;
+  source_url: string | null;
+  raw_text: string | null;
+  attachments: FetchedAttachment[];
+  fetched_items: JwxtFetchedNoticeItem[];
+  fetched_count: number;
+  max_items: number | null;
+  keep_open_after_capture: boolean;
+  warnings: string[];
+  message: string;
+  compliance_note: string;
+  install_hint: string | null;
+  can_capture_current: boolean;
+  browser_closed: boolean;
+  updated_at: string;
+}
+
 export type ActiveTab = "workbench" | "parser" | "timeline";

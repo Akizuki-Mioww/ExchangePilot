@@ -166,6 +166,7 @@ excludes = [
     "jupyter",
     "notebook",
     "PIL",
+    "playwright",
 ]
 
 icon_path = REPO_ROOT / "scripts" / "assets" / "exchangepilot.ico"

@@ -12,12 +12,16 @@ from fastapi.responses import FileResponse, HTMLResponse
 from backend.api import ALL_ROUTERS
 from backend.config import STATIC_DIR, get_settings
 from backend.database import count_projects, ensure_database_ready
+from backend.fetcher import get_jwxt_session_manager
 
 
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
     ensure_database_ready()
-    yield
+    try:
+        yield
+    finally:
+        get_jwxt_session_manager().shutdown_all()
 
 
 def create_app() -> FastAPI:

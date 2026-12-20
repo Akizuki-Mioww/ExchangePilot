@@ -5,8 +5,11 @@ import type {
   CheckTimelineResponse,
   FeishuNotifyRequest,
   FeishuNotifyResponse,
+  FetchPublicUrlResponse,
   GeneratePlanResponse,
   HealthResponse,
+  JwxtSessionResponse,
+  JwxtStartSessionRequest,
   ParseNoticeResponse,
   ProjectFilterState,
   ProjectListResponse,
@@ -228,4 +231,76 @@ export async function notifyFeishu(
     throw new Error(detail || `HTTP ${response.status}`);
   }
   return (await response.json()) as FeishuNotifyResponse;
+}
+
+async function requestJsonWithDetail<T>(url: string, init?: RequestInit): Promise<T> {
+  const response = await fetch(url, init);
+  if (!response.ok) {
+    let detail = response.statusText;
+    try {
+      const errBody = (await response.json()) as { detail?: string };
+      if (errBody?.detail) detail = errBody.detail;
+    } catch {
+      const txt = await response.text();
+      if (txt) detail = txt;
+    }
+    throw new Error(detail || `HTTP ${response.status}`);
+  }
+  return (await response.json()) as T;
+}
+
+export async function fetchPublicNoticeUrl(url: string): Promise<FetchPublicUrlResponse> {
+  return requestJsonWithDetail<FetchPublicUrlResponse>("/api/notices/fetch-public-url", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ url }),
+  });
+}
+
+export async function startJwxtSession(
+  payload: JwxtStartSessionRequest
+): Promise<JwxtSessionResponse> {
+  return requestJsonWithDetail<JwxtSessionResponse>("/api/notices/jwxt/start-session", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function getJwxtSession(sessionId: string): Promise<JwxtSessionResponse> {
+  return requestJsonWithDetail<JwxtSessionResponse>(
+    `/api/notices/jwxt/session/${encodeURIComponent(sessionId)}`
+  );
+}
+
+export async function captureJwxtCurrent(
+  sessionId: string,
+  keepOpen?: boolean
+): Promise<JwxtSessionResponse> {
+  const init: RequestInit =
+    keepOpen === undefined
+      ? { method: "POST" }
+      : {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ keep_open: keepOpen }),
+        };
+  return requestJsonWithDetail<JwxtSessionResponse>(
+    `/api/notices/jwxt/capture-current/${encodeURIComponent(sessionId)}`,
+    init
+  );
+}
+
+export async function finishJwxtSession(sessionId: string): Promise<JwxtSessionResponse> {
+  return requestJsonWithDetail<JwxtSessionResponse>(
+    `/api/notices/jwxt/finish/${encodeURIComponent(sessionId)}`,
+    { method: "POST" }
+  );
+}
+
+export async function cancelJwxtSession(sessionId: string): Promise<JwxtSessionResponse> {
+  return requestJsonWithDetail<JwxtSessionResponse>(
+    `/api/notices/jwxt/cancel/${encodeURIComponent(sessionId)}`,
+    { method: "POST" }
+  );
 }

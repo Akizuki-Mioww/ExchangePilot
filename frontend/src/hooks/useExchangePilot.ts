@@ -1,8 +1,12 @@
 import { useCallback, useEffect, useState } from "react";
 import {
+  DEFAULT_DEMO_PRESET,
+  DEMO_PROFILE_PRESETS,
+  formatLocalDateOffset,
+} from "../constants/demoProfiles";
+import {
   checkEligibility,
   checkTimeline,
-  fetchDefaultProfile,
   fetchHealth,
   fetchProjects,
   fetchSampleNotice,
@@ -28,54 +32,92 @@ import type {
   WhatIfOverrides,
 } from "../types";
 
-function formatLocalDateOffset(daysOffset: number): string {
-  const d = new Date();
-  d.setDate(d.getDate() + daysOffset);
-  const y = d.getFullYear();
-  const m = String(d.getMonth() + 1).padStart(2, "0");
-  const day = String(d.getDate()).padStart(2, "0");
-  return `${y}-${m}-${day}`;
-}
-
-const GRADE_OFFSETS: Record<string, number> = {
-  大一: 0,
-  大二: 1,
-  大三: 2,
-  大四: 3,
-  大五: 4,
-};
-
-function enrollmentYearForGrade(grade: string): number {
-  const now = new Date();
-  // Academic year flips in September: e.g. Dec 2026 -> 大一=2026, 大二=2025, 大三=2024, 大四=2023
-  const freshmanYear = now.getMonth() + 1 >= 9 ? now.getFullYear() : now.getFullYear() - 1;
-  return freshmanYear - (GRADE_OFFSETS[grade] ?? 1);
-}
-
 const DEFAULT_EXAM_DATE = formatLocalDateOffset(0);
 const DEFAULT_RELEASE_DATE = formatLocalDateOffset(14);
 
-const INITIAL_PROFILE: StudentProfile = {
-  college: "岭南学院",
-  major: "金融学",
-  enrollment_year: enrollmentYearForGrade("大二"),
-  grade: "大二",
-  gpa: 3.2,
-  gpa_scale: 4.0,
-  language_scores: [
-    {
-      test_type: "IELTS",
-      total_score: 6.0,
-      subscores: { listening: 6.0, reading: 6.5, writing: 5.5, speaking: 6.0 },
-      score_valid_until: "2027-08-31",
-      is_estimated: false,
-    },
-  ],
-  expected_exam_date: DEFAULT_EXAM_DATE,
-  expected_score_release_date: DEFAULT_RELEASE_DATE,
-  target_term: "2026秋",
-  preferred_regions: ["新加坡", "英国", "欧洲"],
-};
+const STORAGE_PROFILE_KEY = "exchangepilot:v1:profile";
+const STORAGE_SESSION_PROJECTS_KEY = "exchangepilot:v1:session_projects";
+
+const INITIAL_PROFILE: StudentProfile = DEFAULT_DEMO_PRESET.buildProfile(
+  DEFAULT_EXAM_DATE,
+  DEFAULT_RELEASE_DATE
+);
+
+const INITIAL_WHAT_IF: WhatIfOverrides = DEFAULT_DEMO_PRESET.buildDefaultWhatIf(
+  DEFAULT_RELEASE_DATE
+);
+
+function loadStoredProfile(): StudentProfile | null {
+  try {
+    if (typeof window === "undefined" || !window.localStorage) return null;
+    const raw = window.localStorage.getItem(STORAGE_PROFILE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as Partial<StudentProfile> | null;
+    if (
+      !parsed ||
+      typeof parsed !== "object" ||
+      typeof parsed.college !== "string" ||
+      typeof parsed.major !== "string" ||
+      typeof parsed.gpa_scale !== "number" ||
+      !Array.isArray(parsed.language_scores)
+    ) {
+      return null;
+    }
+    return {
+      ...INITIAL_PROFILE,
+      ...parsed,
+      language_scores: parsed.language_scores,
+      preferred_regions: Array.isArray(parsed.preferred_regions)
+        ? parsed.preferred_regions
+        : INITIAL_PROFILE.preferred_regions,
+    };
+  } catch {
+    return null;
+  }
+}
+
+function saveStoredProfile(next: StudentProfile): void {
+  try {
+    if (typeof window === "undefined" || !window.localStorage) return;
+    window.localStorage.setItem(STORAGE_PROFILE_KEY, JSON.stringify(next));
+  } catch {
+    // Ignore storage quota or private browsing restrictions gracefully
+  }
+}
+
+function loadStoredSessionProjects(): ProjectRecord[] {
+  try {
+    if (typeof window === "undefined" || !window.localStorage) return [];
+    const raw = window.localStorage.getItem(STORAGE_SESSION_PROJECTS_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return [];
+    return parsed
+      .filter(
+        (item): item is ProjectRecord =>
+          Boolean(item) &&
+          typeof item === "object" &&
+          typeof (item as ProjectRecord).project_id === "string" &&
+          typeof (item as ProjectRecord).university === "string"
+      )
+      .map((item) => ({ ...item, is_session_only: true }));
+  } catch {
+    return [];
+  }
+}
+
+function saveStoredSessionProjects(items: ProjectRecord[]): void {
+  try {
+    if (typeof window === "undefined" || !window.localStorage) return;
+    if (items.length === 0) {
+      window.localStorage.removeItem(STORAGE_SESSION_PROJECTS_KEY);
+    } else {
+      window.localStorage.setItem(STORAGE_SESSION_PROJECTS_KEY, JSON.stringify(items));
+    }
+  } catch {
+    // Ignore storage quota or private browsing restrictions gracefully
+  }
+}
 
 const INITIAL_FILTERS: ProjectFilterState = {
   region: "",
@@ -94,22 +136,25 @@ export function useExchangePilot() {
     model: "",
   });
 
-  const [profile, setProfile] = useState<StudentProfile>(INITIAL_PROFILE);
+  const [profile, setProfileState] = useState<StudentProfile>(
+    () => loadStoredProfile() ?? INITIAL_PROFILE
+  );
   const [filters, setFilters] = useState<ProjectFilterState>(INITIAL_FILTERS);
   const [projects, setProjects] = useState<ProjectRecord[]>([]);
-  const [sessionProjects, setSessionProjects] = useState<ProjectRecord[]>([]);
+  const [sessionProjects, setSessionProjects] = useState<ProjectRecord[]>(() =>
+    loadStoredSessionProjects()
+  );
   const [projectsNote, setProjectsNote] = useState<string>("");
 
   const [eligibility, setEligibility] = useState<CheckEligibilityResponse | null>(null);
   const [simulation, setSimulation] = useState<SimulateResponse | null>(null);
   const [whatIfEnabled, setWhatIfEnabled] = useState<boolean>(false);
-  const [whatIfOverrides, setWhatIfOverrides] = useState<WhatIfOverrides>({
-    gpa: 3.5,
-    language_test_type: "IELTS",
-    language_total_score: 6.5,
-    language_subscores: { writing: 6.0 },
-    expected_score_release_date: DEFAULT_RELEASE_DATE,
-  });
+  const [whatIfOverrides, setWhatIfOverrides] = useState<WhatIfOverrides>(INITIAL_WHAT_IF);
+
+  const setProfile = useCallback((next: StudentProfile) => {
+    setProfileState(next);
+    saveStoredProfile(next);
+  }, []);
 
   const [timeline, setTimeline] = useState<CheckTimelineResponse | null>(null);
   const [plan, setPlan] = useState<GeneratePlanResponse | null>(null);
@@ -188,25 +233,31 @@ export function useExchangePilot() {
     []
   );
 
-  // Initial bootstrap
+  // Initial bootstrap: restore cached anonymized profile & session projects if available
   useEffect(() => {
     let active = true;
     (async () => {
       try {
-        const [h, defProfile] = await Promise.all([
-          fetchHealth(),
-          fetchDefaultProfile(),
-        ]);
+        const h = await fetchHealth();
         if (!active) return;
-        const todayProfile: StudentProfile = {
-          ...defProfile,
-          enrollment_year: enrollmentYearForGrade(defProfile.grade),
-          expected_exam_date: formatLocalDateOffset(0),
-          expected_score_release_date: formatLocalDateOffset(14),
-        };
+        const examDate = formatLocalDateOffset(0);
+        const releaseDate = formatLocalDateOffset(14);
+        const restoredProfile = loadStoredProfile();
+        const restoredSession = loadStoredSessionProjects();
+        const initialProfile =
+          restoredProfile ?? DEFAULT_DEMO_PRESET.buildProfile(examDate, releaseDate);
+        const initialWhatIf = DEFAULT_DEMO_PRESET.buildDefaultWhatIf(releaseDate);
         setHealth(h);
-        setProfile(todayProfile);
-        await runCorePipeline(todayProfile, INITIAL_FILTERS, [], false, whatIfOverrides);
+        setProfileState(initialProfile);
+        setSessionProjects(restoredSession);
+        setWhatIfOverrides(initialWhatIf);
+        await runCorePipeline(
+          initialProfile,
+          INITIAL_FILTERS,
+          restoredSession,
+          false,
+          initialWhatIf
+        );
       } catch (e) {
         if (active) {
           setError(e instanceof Error ? e.message : "初始化失败，请确认后端服务已启动");
@@ -218,6 +269,43 @@ export function useExchangePilot() {
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  const handleSelectDemoPreset = useCallback(
+    async (presetId: string) => {
+      const preset = DEMO_PROFILE_PRESETS.find((item) => item.id === presetId);
+      if (!preset) return;
+      const examDate = formatLocalDateOffset(0);
+      const releaseDate = formatLocalDateOffset(14);
+      const nextProfile = preset.buildProfile(examDate, releaseDate);
+      const nextWhatIf = preset.buildDefaultWhatIf(releaseDate);
+      setProfileState(nextProfile);
+      saveStoredProfile(nextProfile);
+      setWhatIfEnabled(false);
+      setSimulation(null);
+      setWhatIfOverrides(nextWhatIf);
+      await runCorePipeline(nextProfile, filters, sessionProjects, false, nextWhatIf);
+      showToast(`已切换示例档案：${preset.label}`);
+    },
+    [filters, sessionProjects, runCorePipeline, showToast]
+  );
+
+  const handleResetProfile = useCallback(async () => {
+    const examDate = formatLocalDateOffset(0);
+    const releaseDate = formatLocalDateOffset(14);
+    const defaultProfile = DEFAULT_DEMO_PRESET.buildProfile(examDate, releaseDate);
+    const defaultWhatIf = DEFAULT_DEMO_PRESET.buildDefaultWhatIf(releaseDate);
+    try {
+      window.localStorage?.removeItem(STORAGE_PROFILE_KEY);
+    } catch {
+      // Ignore storage errors
+    }
+    setProfileState(defaultProfile);
+    setWhatIfEnabled(false);
+    setSimulation(null);
+    setWhatIfOverrides(defaultWhatIf);
+    await runCorePipeline(defaultProfile, filters, sessionProjects, false, defaultWhatIf);
+    showToast("已重置为默认脱敏档案（岭南学院 · 金融学）");
+  }, [filters, sessionProjects, runCorePipeline, showToast]);
 
   const handleApplyEvaluation = useCallback(async () => {
     await runCorePipeline(profile, filters, sessionProjects, whatIfEnabled, whatIfOverrides);
@@ -272,25 +360,30 @@ export function useExchangePilot() {
     setLoading(true);
     setError(null);
     try {
-      const [defProfile, noticeFixture, cachedParse] = await Promise.all([
-        fetchDefaultProfile(),
+      const examDate = formatLocalDateOffset(0);
+      const releaseDate = formatLocalDateOffset(14);
+      const demoProfile = DEFAULT_DEMO_PRESET.buildProfile(examDate, releaseDate);
+      const demoWhatIf = DEFAULT_DEMO_PRESET.buildDefaultWhatIf(releaseDate);
+      const [noticeFixture, cachedParse] = await Promise.all([
         fetchSampleNotice(),
         parseNotice({ useCachedSample: true }),
       ]);
-      setProfile(defProfile);
+      setProfileState(demoProfile);
+      saveStoredProfile(demoProfile);
       setFilters(INITIAL_FILTERS);
       setSampleNotice(noticeFixture);
       setParseResult(cachedParse);
       setWhatIfEnabled(false);
       setSimulation(null);
-      await runCorePipeline(defProfile, INITIAL_FILTERS, sessionProjects, false, whatIfOverrides);
-      showToast("已一键填入岭南学院样例档案，并预载样例通知与解析草稿！");
+      setWhatIfOverrides(demoWhatIf);
+      await runCorePipeline(demoProfile, INITIAL_FILTERS, sessionProjects, false, demoWhatIf);
+      showToast("已一键填入默认示例档案（岭南学院 · 金融学）并预载样例通知草稿");
     } catch (e) {
       setError(e instanceof Error ? e.message : "加载样例数据失败");
     } finally {
       setLoading(false);
     }
-  }, [runCorePipeline, sessionProjects, whatIfOverrides, showToast]);
+  }, [runCorePipeline, sessionProjects, showToast]);
 
   const handleParseNotice = useCallback(
     async (opts: {
@@ -318,7 +411,10 @@ export function useExchangePilot() {
   );
 
   const handleAddSessionProject = useCallback(
-    async (reviewedProject: ProjectRecord) => {
+    async (
+      reviewedProject: ProjectRecord,
+      options?: { stayOnParser?: boolean }
+    ) => {
       const tagged: ProjectRecord = {
         ...reviewedProject,
         is_session_only: true,
@@ -328,9 +424,12 @@ export function useExchangePilot() {
         tagged,
       ];
       setSessionProjects(nextSession);
+      saveStoredSessionProjects(nextSession);
       setPlan(null);
       await runCorePipeline(profile, filters, nextSession, whatIfEnabled, whatIfOverrides);
-      setActiveTab("workbench");
+      if (!options?.stayOnParser) {
+        setActiveTab("workbench");
+      }
       showToast(`已将「${tagged.university}」加入本次会话比对（未写入公共库）`);
     },
     [profile, filters, sessionProjects, whatIfEnabled, whatIfOverrides, runCorePipeline, showToast]
@@ -340,12 +439,21 @@ export function useExchangePilot() {
     async (projectId: string) => {
       const nextSession = sessionProjects.filter((p) => p.project_id !== projectId);
       setSessionProjects(nextSession);
+      saveStoredSessionProjects(nextSession);
       setPlan(null);
       await runCorePipeline(profile, filters, nextSession, whatIfEnabled, whatIfOverrides);
       showToast("已移除本次会话临时项目");
     },
     [profile, filters, sessionProjects, whatIfEnabled, whatIfOverrides, runCorePipeline, showToast]
   );
+
+  const handleClearSessionProjects = useCallback(async () => {
+    setSessionProjects([]);
+    saveStoredSessionProjects([]);
+    setPlan(null);
+    await runCorePipeline(profile, filters, [], whatIfEnabled, whatIfOverrides);
+    showToast("已清空全部本次会话临时项目");
+  }, [profile, filters, whatIfEnabled, whatIfOverrides, runCorePipeline, showToast]);
 
   const handleVerifyEvidence = useCallback(
     async (projectId: string) => {
@@ -383,6 +491,7 @@ export function useExchangePilot() {
     handleSaveRuntimeConfig,
     profile,
     setProfile,
+    handleSelectDemoPreset,
     filters,
     setFilters,
     projects,
@@ -413,6 +522,8 @@ export function useExchangePilot() {
     handleParseNotice,
     handleAddSessionProject,
     handleRemoveSessionProject,
+    handleClearSessionProjects,
+    handleResetProfile,
     handleVerifyEvidence,
   };
 }

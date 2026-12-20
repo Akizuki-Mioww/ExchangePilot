@@ -1,22 +1,44 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type DragEvent } from "react";
 import {
   AlertTriangle,
+  ArrowRight,
+  Check,
   CheckCircle2,
+  ChevronDown,
+  ChevronUp,
+  ClipboardPaste,
+  Copy,
+  Download,
+  ExternalLink,
   FileText,
   FileUp,
   Info,
+  Loader2,
+  Paperclip,
   PlusCircle,
+  ShieldCheck,
   Sparkles,
+  Square,
   X,
 } from "lucide-react";
 import { EvidenceCard } from "../components/EvidenceCard";
 import { RiskBadge } from "../components/StatusBadge";
 import { fieldPathLabel } from "../constants/fieldLabels";
 import { LANG_LEVEL_OPTIONS, LANG_OPTIONS, SUBSCORE_FIELDS } from "../constants/languages";
-import { fetchSampleNotice } from "../services/api";
+import {
+  cancelJwxtSession,
+  captureJwxtCurrent,
+  fetchSampleNotice,
+  finishJwxtSession,
+  getJwxtSession,
+  startJwxtSession,
+} from "../services/api";
 import type {
   ApplicationStatus,
   EligibleStudentsRule,
+  FetchedAttachment,
+  JwxtFetchedNoticeItem,
+  JwxtSessionResponse,
   LanguageOption,
   ParseNoticeResponse,
   ProjectRecord,
@@ -54,6 +76,32 @@ const ALLOWED_UPLOAD_EXTENSIONS = [
 
 const ACCEPT_FILE_EXTENSIONS = ALLOWED_UPLOAD_EXTENSIONS.join(",");
 
+const DEFAULT_JWXT_ENTRY_URL = "https://jwxt.sysu.edu.cn/";
+const DEFAULT_JWXT_SECTION_KEYWORD = "学生交流公告 / 教务部公告";
+const DEFAULT_JWXT_NOTICE_KEYWORDS = "交换、交流、选派、赴境外、赴国（境）外";
+
+const JWXT_TERMINAL_STATUSES = new Set([
+  "COMPLETED",
+  "CANCELLED",
+  "TIMEOUT",
+  "ERROR",
+  "DEPENDENCY_MISSING",
+]);
+
+function buildNoticeVersionTag(
+  publishedDate: string | null,
+  title: string | null,
+  fallbackLabel: string
+): string {
+  const cleanTitle = (title ?? "").trim();
+  const shortTitle =
+    cleanTitle.length > 26 ? `${cleanTitle.slice(0, 26)}…` : cleanTitle;
+  if (publishedDate && shortTitle) return `${publishedDate} · ${shortTitle}`;
+  if (publishedDate) return `${publishedDate} ${fallbackLabel}`;
+  if (shortTitle) return shortTitle;
+  return fallbackLabel;
+}
+
 function getFileExtension(fileName: string): string {
   const dotIdx = fileName.lastIndexOf(".");
   return dotIdx >= 0 ? fileName.slice(dotIdx).toLowerCase() : "";
@@ -72,7 +120,11 @@ interface NoticeParserViewProps {
     noticeVersion?: string;
     useCachedSample?: boolean;
   }) => Promise<void>;
-  onAddSessionProject: (project: ProjectRecord) => Promise<void>;
+  onAddSessionProject: (
+    project: ProjectRecord,
+    options?: { stayOnParser?: boolean }
+  ) => Promise<void>;
+  onGoToWorkbench?: () => void;
 }
 
 export function NoticeParserView({
@@ -83,8 +135,12 @@ export function NoticeParserView({
   aiOnline,
   onParseNotice,
   onAddSessionProject,
+  onGoToWorkbench,
 }: NoticeParserViewProps) {
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
+  const [isDraggingFile, setIsDraggingFile] = useState<boolean>(false);
+  const [pastedImageHint, setPastedImageHint] = useState<boolean>(false);
+  const [imagePreviewUrl, setImagePreviewUrl] = useState<string | null>(null);
   const [fileValidationError, setFileValidationError] = useState<string | null>(null);
   const [rawText, setRawText] = useState<string>(sampleNotice?.raw_text ?? "");
   const [sourceUrl, setSourceUrl] = useState<string>(sampleNotice?.source_url ?? "");
@@ -104,6 +160,89 @@ export function NoticeParserView({
     (parseResult?.draft_project?.eligible_students?.grades ?? []).join("、")
   );
 
+  // Fetched notice result metadata & attachments (from interactive JWXT capture)
+  const [fetchedAttachments, setFetchedAttachments] = useState<FetchedAttachment[]>([]);
+  const [fetchedComplianceNote, setFetchedComplianceNote] = useState<string | null>(null);
+  const [fetchedMetaLabel, setFetchedMetaLabel] = useState<string | null>(null);
+
+  // Module B: Interactive JWXT local popup self-login state
+  const [jwxtExpanded, setJwxtExpanded] = useState<boolean>(false);
+  const [jwxtShowConfig, setJwxtShowConfig] = useState<boolean>(false);
+  const [jwxtEntryUrl, setJwxtEntryUrl] = useState<string>(DEFAULT_JWXT_ENTRY_URL);
+  const [jwxtSectionKeyword, setJwxtSectionKeyword] = useState<string>(
+    DEFAULT_JWXT_SECTION_KEYWORD
+  );
+  const [jwxtKeywordsInput, setJwxtKeywordsInput] = useState<string>(
+    DEFAULT_JWXT_NOTICE_KEYWORDS
+  );
+  const [jwxtSession, setJwxtSession] = useState<JwxtSessionResponse | null>(null);
+  const [jwxtActionLoading, setJwxtActionLoading] = useState<boolean>(false);
+  const [jwxtError, setJwxtError] = useState<string | null>(null);
+  const [copiedInstallHint, setCopiedInstallHint] = useState<boolean>(false);
+  const [activeJwxtItemIndex, setActiveJwxtItemIndex] = useState<number>(0);
+  const [addedJwxtIndices, setAddedJwxtIndices] = useState<number[]>([]);
+  const [lastParsedSignature, setLastParsedSignature] = useState<string | null>(null);
+  const appliedJwxtCaptureKeyRef = useRef<string | null>(null);
+
+  const currentInputSignature = useMemo(() => {
+    if (selectedFile) {
+      return `file:${selectedFile.name}:${selectedFile.size}:${selectedFile.lastModified}`;
+    }
+    const trimmed = rawText.trim();
+    return `text:${trimmed.length}:${trimmed.slice(0, 120)}:${trimmed.slice(-40)}`;
+  }, [selectedFile, rawText]);
+
+  const isDraftStale = Boolean(
+    parseResult &&
+      !parseLoading &&
+      lastParsedSignature !== null &&
+      lastParsedSignature !== currentInputSignature
+  );
+
+  // Manage object URL lifecycle for image file / clipboard screenshot previews
+  useEffect(() => {
+    if (!selectedFile || !selectedFile.type.startsWith("image/")) {
+      setImagePreviewUrl(null);
+      return;
+    }
+    const url = URL.createObjectURL(selectedFile);
+    setImagePreviewUrl(url);
+    return () => {
+      URL.revokeObjectURL(url);
+    };
+  }, [selectedFile]);
+
+  const loadJwxtItemIntoForm = (
+    item: {
+      title: string | null;
+      published_date: string | null;
+      source_url: string | null;
+      raw_text: string;
+      attachments: FetchedAttachment[];
+    },
+    complianceNote: string,
+    totalCount: number,
+    indexOneBased?: number
+  ) => {
+    setSelectedFile(null);
+    setFileValidationError(null);
+    setRawText(item.raw_text);
+    if (item.source_url) {
+      setSourceUrl(item.source_url);
+    }
+    setNoticeVersion(
+      buildNoticeVersionTag(item.published_date, item.title, "教务系统拉取")
+    );
+    setFetchedAttachments(item.attachments ?? []);
+    setFetchedComplianceNote(complianceNote);
+    const seqSuffix =
+      totalCount > 1 && indexOneBased ? `（当前载入第 ${indexOneBased} / ${totalCount} 条）` : "";
+    setFetchedMetaLabel(
+      `教务系统弹窗自登录已拉取 ${totalCount} 条${seqSuffix}` +
+        (item.published_date ? ` · 发布于 ${item.published_date}` : "")
+    );
+  };
+
   useEffect(() => {
     if (sampleNotice) {
       setRawText(sampleNotice.raw_text);
@@ -111,6 +250,158 @@ export function NoticeParserView({
       setNoticeVersion(sampleNotice.notice_version);
     }
   }, [sampleNotice]);
+
+  // Poll active JWXT interactive session until terminal status
+  useEffect(() => {
+    const sid = jwxtSession?.session_id;
+    if (!sid || JWXT_TERMINAL_STATUSES.has(jwxtSession.status)) {
+      return;
+    }
+    let cancelled = false;
+    const timer = window.setInterval(() => {
+      void (async () => {
+        try {
+          const latest = await getJwxtSession(sid);
+          if (!cancelled) {
+            setJwxtSession(latest);
+          }
+        } catch (err) {
+          if (!cancelled) {
+            setJwxtError(err instanceof Error ? err.message : "查询教务拉取进度失败");
+          }
+        }
+      })();
+    }, 1200);
+
+    return () => {
+      cancelled = true;
+      window.clearInterval(timer);
+    };
+  }, [jwxtSession?.session_id, jwxtSession?.status]);
+
+  // Auto-backfill form whenever a new notice is captured (both during continuous capture and on completion)
+  useEffect(() => {
+    if (!jwxtSession?.session_id || !jwxtSession.raw_text || jwxtSession.fetched_count <= 0) {
+      return;
+    }
+    const latestIdx = Math.max(0, (jwxtSession.fetched_items?.length ?? 1) - 1);
+    const captureKey = `${jwxtSession.session_id}:${jwxtSession.fetched_count}:${jwxtSession.title ?? ""}:${jwxtSession.raw_text.slice(0, 48)}`;
+    if (appliedJwxtCaptureKeyRef.current === captureKey) {
+      return;
+    }
+    appliedJwxtCaptureKeyRef.current = captureKey;
+    setActiveJwxtItemIndex(latestIdx);
+    loadJwxtItemIntoForm(
+      {
+        title: jwxtSession.title,
+        published_date: jwxtSession.published_date,
+        source_url: jwxtSession.source_url,
+        raw_text: jwxtSession.raw_text,
+        attachments: jwxtSession.attachments ?? [],
+      },
+      jwxtSession.compliance_note,
+      jwxtSession.fetched_count,
+      latestIdx + 1
+    );
+  }, [jwxtSession]);
+
+  const handleStartJwxtSession = async (overrideEntryUrl?: string) => {
+    const targetUrl = (overrideEntryUrl ?? jwxtEntryUrl).trim() || DEFAULT_JWXT_ENTRY_URL;
+    if (overrideEntryUrl) {
+      setJwxtEntryUrl(targetUrl);
+    }
+    setJwxtExpanded(true);
+    setJwxtActionLoading(true);
+    setJwxtError(null);
+    appliedJwxtCaptureKeyRef.current = null;
+    setActiveJwxtItemIndex(0);
+    setAddedJwxtIndices([]);
+    try {
+      const kwList = splitListInput(jwxtKeywordsInput);
+      const resp = await startJwxtSession({
+        entry_url: targetUrl,
+        section_keyword: jwxtSectionKeyword.trim() || DEFAULT_JWXT_SECTION_KEYWORD,
+        notice_keywords:
+          kwList.length > 0 ? kwList : splitListInput(DEFAULT_JWXT_NOTICE_KEYWORDS),
+        timeout_seconds: 600,
+        max_items: null,
+        keep_open_after_capture: true,
+        auto_locate: true,
+      });
+      setJwxtSession(resp);
+    } catch (err) {
+      setJwxtError(err instanceof Error ? err.message : "启动教务系统弹窗失败");
+    } finally {
+      setJwxtActionLoading(false);
+    }
+  };
+
+  const handleCaptureJwxtCurrent = async () => {
+    if (!jwxtSession?.session_id) return;
+    setJwxtActionLoading(true);
+    setJwxtError(null);
+    try {
+      const resp = await captureJwxtCurrent(jwxtSession.session_id, true);
+      setJwxtSession(resp);
+    } catch (err) {
+      setJwxtError(err instanceof Error ? err.message : "读取当前页面失败");
+    } finally {
+      setJwxtActionLoading(false);
+    }
+  };
+
+  const handleFinishJwxtSession = async () => {
+    if (!jwxtSession?.session_id) return;
+    setJwxtActionLoading(true);
+    setJwxtError(null);
+    try {
+      const resp = await finishJwxtSession(jwxtSession.session_id);
+      setJwxtSession(resp);
+    } catch (err) {
+      setJwxtError(err instanceof Error ? err.message : "关闭教务窗口失败");
+    } finally {
+      setJwxtActionLoading(false);
+    }
+  };
+
+  const handleSelectJwxtFetchedItem = (item: JwxtFetchedNoticeItem, idx: number) => {
+    setActiveJwxtItemIndex(idx);
+    loadJwxtItemIntoForm(
+      item,
+      jwxtSession?.compliance_note ??
+        "本次由用户本机自主登录后读取公告，不收集或保存 NetID 账号、密码与 Cookie，绝不写入公共项目库。",
+      jwxtSession?.fetched_items?.length ?? jwxtSession?.fetched_count ?? 1,
+      idx + 1
+    );
+  };
+
+  const handleCancelJwxtSession = async () => {
+    if (!jwxtSession?.session_id) return;
+    setJwxtActionLoading(true);
+    setJwxtError(null);
+    try {
+      const resp = await cancelJwxtSession(jwxtSession.session_id);
+      setJwxtSession(resp);
+    } catch (err) {
+      setJwxtError(err instanceof Error ? err.message : "取消拉取会话失败");
+    } finally {
+      setJwxtActionLoading(false);
+    }
+  };
+
+  const handleCopyInstallHint = async (hint: string) => {
+    try {
+      await navigator.clipboard.writeText(hint);
+      setCopiedInstallHint(true);
+      window.setTimeout(() => setCopiedInstallHint(false), 2000);
+    } catch {
+      // Clipboard may be unavailable in restricted contexts; command remains selectable.
+    }
+  };
+
+  const isJwxtActive = Boolean(
+    jwxtSession && !JWXT_TERMINAL_STATUSES.has(jwxtSession.status)
+  );
 
   useEffect(() => {
     const nextDraft = parseResult?.draft_project ?? null;
@@ -158,9 +449,10 @@ export function NoticeParserView({
     setNoticeVersion(fixture.notice_version);
   };
 
-  const handleFileChange = (file: File | null) => {
+  const handleFileChange = (file: File | null, fromClipboard = false) => {
     if (!file) {
       setSelectedFile(null);
+      setPastedImageHint(false);
       setFileValidationError(null);
       return;
     }
@@ -168,6 +460,7 @@ export function NoticeParserView({
     const ext = getFileExtension(file.name);
     if (ext === ".xls") {
       setSelectedFile(null);
+      setPastedImageHint(false);
       setFileValidationError("暂不支持旧版 .xls 格式，请先另存为 .xlsx 后重新上传。");
       return;
     }
@@ -178,6 +471,7 @@ export function NoticeParserView({
       )
     ) {
       setSelectedFile(null);
+      setPastedImageHint(false);
       setFileValidationError(
         `不支持的文件格式「${ext || "无后缀"}」，仅允许上传：${ALLOWED_UPLOAD_EXTENSIONS.join(" / ")}。`
       );
@@ -186,6 +480,123 @@ export function NoticeParserView({
 
     setFileValidationError(null);
     setSelectedFile(file);
+    setPastedImageHint(fromClipboard);
+  };
+
+  // Global Ctrl+V clipboard screenshot paste while on View 2 (only intercepts image items, never normal text paste)
+  useEffect(() => {
+    const onWindowPaste = (event: ClipboardEvent) => {
+      const items = event.clipboardData?.items;
+      if (!items) return;
+      for (let i = 0; i < items.length; i += 1) {
+        const item = items[i];
+        if (!item || !item.type.startsWith("image/")) continue;
+        const blob = item.getAsFile();
+        if (!blob) continue;
+        event.preventDefault();
+        const extMap: Record<string, string> = {
+          "image/png": ".png",
+          "image/jpeg": ".jpg",
+          "image/webp": ".webp",
+        };
+        const ext = extMap[item.type.toLowerCase()] ?? ".png";
+        const now = new Date();
+        const stamp = [
+          now.getFullYear(),
+          String(now.getMonth() + 1).padStart(2, "0"),
+          String(now.getDate()).padStart(2, "0"),
+          "_",
+          String(now.getHours()).padStart(2, "0"),
+          String(now.getMinutes()).padStart(2, "0"),
+          String(now.getSeconds()).padStart(2, "0"),
+        ].join("");
+        const namedFile = new File([blob], `clipboard_notice_${stamp}${ext}`, {
+          type: blob.type || "image/png",
+          lastModified: Date.now(),
+        });
+        handleFileChange(namedFile, true);
+        return;
+      }
+    };
+    window.addEventListener("paste", onWindowPaste);
+    return () => {
+      window.removeEventListener("paste", onWindowPaste);
+    };
+  }, []);
+
+  const handleDropFile = (event: DragEvent<HTMLLabelElement>) => {
+    event.preventDefault();
+    event.stopPropagation();
+    setIsDraggingFile(false);
+    const dropped = event.dataTransfer?.files?.[0] ?? null;
+    if (dropped) {
+      handleFileChange(dropped, false);
+    }
+  };
+
+  const triggerLiveParse = async () => {
+    setLastParsedSignature(currentInputSignature);
+    await onParseNotice({
+      file: selectedFile,
+      rawText,
+      sourceUrl,
+      noticeVersion,
+      useCachedSample: false,
+    });
+  };
+
+  const triggerCachedSampleParse = async () => {
+    setLastParsedSignature("cached-sample");
+    await onParseNotice({
+      useCachedSample: true,
+    });
+  };
+
+  const jwxtItems = jwxtSession?.fetched_items ?? [];
+  const nextPendingJwxtIdx = useMemo(() => {
+    if (jwxtItems.length <= 1) return -1;
+    const addedSet = new Set(addedJwxtIndices);
+    for (let i = activeJwxtItemIndex + 1; i < jwxtItems.length; i += 1) {
+      if (!addedSet.has(i)) return i;
+    }
+    for (let i = 0; i < activeJwxtItemIndex; i += 1) {
+      if (!addedSet.has(i)) return i;
+    }
+    return -1;
+  }, [jwxtItems, addedJwxtIndices, activeJwxtItemIndex]);
+
+  const labelForJwxtItem = (item: JwxtFetchedNoticeItem, idx: number): string => {
+    const fallbackLine =
+      (item.raw_text || "")
+        .split(/\r?\n/)
+        .map((s) => s.trim())
+        .find(
+          (s) =>
+            s.length >= 6 &&
+            !/^(?:发布|发表|来源|作者|日期|时间|附件|\d{4}[-/.年])/.test(s)
+        ) ?? "";
+    return (item.title || fallbackLine || `通知 ${idx + 1}`).slice(0, 22);
+  };
+
+  const handleConfirmAndNext = async (targetDraft: ProjectRecord) => {
+    const curIdx = activeJwxtItemIndex;
+    const nextIdx = nextPendingJwxtIdx;
+    await onAddSessionProject(targetDraft, { stayOnParser: true });
+    if (jwxtItems.length > 0 && curIdx >= 0 && curIdx < jwxtItems.length) {
+      setAddedJwxtIndices((prev) => (prev.includes(curIdx) ? prev : [...prev, curIdx]));
+    }
+    if (nextIdx >= 0 && jwxtItems[nextIdx]) {
+      handleSelectJwxtFetchedItem(jwxtItems[nextIdx], nextIdx);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+  };
+
+  const handleConfirmAndGoWorkbench = async (targetDraft: ProjectRecord) => {
+    const curIdx = activeJwxtItemIndex;
+    if (jwxtItems.length > 0 && curIdx >= 0 && curIdx < jwxtItems.length) {
+      setAddedJwxtIndices((prev) => (prev.includes(curIdx) ? prev : [...prev, curIdx]));
+    }
+    await onAddSessionProject(targetDraft);
   };
 
   const updateLangReq = (index: number, patch: Partial<LanguageOption>) => {
@@ -256,12 +667,40 @@ export function NoticeParserView({
             </button>
           </div>
 
-          <label className="flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-slate-300/90 bg-slate-50/70 px-4 py-6 text-center transition-colors duration-150 hover:border-sysu-600/70 hover:bg-sysu-50/40">
-            <FileText className="h-7 w-7 text-slate-400" />
+          <label
+            onDragEnter={(e) => {
+              e.preventDefault();
+              e.stopPropagation();
+              setIsDraggingFile(true);
+            }}
+            onDragOver={(e) => {
+              e.preventDefault();
+              e.stopPropagation();
+              if (!isDraggingFile) setIsDraggingFile(true);
+            }}
+            onDragLeave={(e) => {
+              e.preventDefault();
+              e.stopPropagation();
+              if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {
+                setIsDraggingFile(false);
+              }
+            }}
+            onDrop={handleDropFile}
+            className={`flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed px-4 py-6 text-center transition-colors duration-150 ${
+              isDraggingFile
+                ? "border-sysu-600 bg-sysu-50/80 ring-2 ring-sysu-500/25"
+                : "border-slate-300/90 bg-slate-50/70 hover:border-sysu-600/70 hover:bg-sysu-50/40"
+            }`}
+          >
+            <FileText
+              className={`h-7 w-7 ${isDraggingFile ? "text-sysu-600" : "text-slate-400"}`}
+            />
             <span className="mt-2 text-xs font-semibold text-slate-700">
-              {selectedFile
-                ? `已选择文件：${selectedFile.name}`
-                : "点击选择 PDF / Word / Excel (.xlsx) / 图片 / 文本文件"}
+              {isDraggingFile
+                ? "松开鼠标即可上传该通知文件"
+                : selectedFile
+                  ? `已选择文件：${selectedFile.name}`
+                  : "点击选择、拖拽文件至此，或直接 Ctrl+V 粘贴截图"}
             </span>
             <span className="mt-1 text-[11px] leading-relaxed text-slate-500">
               支持 .pdf、.docx、.xlsx、.txt、.png、.jpg、.jpeg、.webp；图片与扫描件 PDF 经云端视觉识别后须人工复核 GPA、语言小分及截止日期
@@ -272,23 +711,45 @@ export function NoticeParserView({
               className="hidden"
               onChange={(e) => {
                 const file = e.target.files?.[0] ?? null;
-                handleFileChange(file);
+                handleFileChange(file, false);
                 e.target.value = "";
               }}
             />
           </label>
 
           {selectedFile && (
-            <div className="flex items-center justify-between rounded-lg border border-sysu-200 bg-sysu-50/60 px-3 py-1.5 text-xs text-sysu-900">
-              <span className="truncate font-mono text-[11px]">待解析文件：{selectedFile.name}</span>
-              <button
-                type="button"
-                onClick={() => handleFileChange(null)}
-                className="ml-2 inline-flex shrink-0 items-center gap-0.5 rounded px-1.5 py-0.5 text-[11px] font-medium text-slate-600 hover:bg-white hover:text-slate-900"
-              >
-                <X className="h-3 w-3" />
-                清除
-              </button>
+            <div className="space-y-2 rounded-lg border border-sysu-200 bg-sysu-50/60 px-3 py-2 text-xs text-sysu-900">
+              <div className="flex items-center justify-between gap-2">
+                <span className="inline-flex min-w-0 items-center gap-1.5 truncate font-mono text-[11px]">
+                  {pastedImageHint && (
+                    <span className="inline-flex shrink-0 items-center gap-0.5 rounded bg-sysu-600 px-1.5 py-0.5 font-sans text-[10px] font-semibold text-white">
+                      <ClipboardPaste className="h-2.5 w-2.5" />
+                      剪贴板截图
+                    </span>
+                  )}
+                  <span className="truncate">待解析文件：{selectedFile.name}</span>
+                </span>
+                <button
+                  type="button"
+                  onClick={() => handleFileChange(null)}
+                  className="ml-2 inline-flex shrink-0 items-center gap-0.5 rounded px-1.5 py-0.5 text-[11px] font-medium text-slate-600 hover:bg-white hover:text-slate-900"
+                >
+                  <X className="h-3 w-3" />
+                  清除
+                </button>
+              </div>
+              {imagePreviewUrl && (
+                <div className="flex items-center gap-2.5 rounded-md border border-sysu-200/80 bg-white/90 p-1.5">
+                  <img
+                    src={imagePreviewUrl}
+                    alt="待解析截图预览"
+                    className="h-14 w-20 shrink-0 rounded object-cover ring-1 ring-slate-200"
+                  />
+                  <span className="text-[11px] leading-relaxed text-slate-600">
+                    已就绪，可直接点击下方「执行实时 AI 结构化解析」进行视觉识别与结构化抽取。
+                  </span>
+                </div>
+              )}
             </div>
           )}
 
@@ -299,26 +760,380 @@ export function NoticeParserView({
             </div>
           )}
 
-          <div className="grid grid-cols-1 gap-2.5 text-xs sm:grid-cols-2">
-            <div>
-              <label className="mb-1 block font-medium text-slate-600">原始来源链接（可选）</label>
-              <input
-                type="text"
-                value={sourceUrl}
-                onChange={(e) => setSourceUrl(e.target.value)}
-                placeholder="https://jwb.sysu.edu.cn/..."
-                className="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 focus:border-sysu-600 focus:outline-none"
-              />
+          <div className="space-y-2.5 text-xs">
+            {/* Lightweight Collapsible Module B Card: Local Interactive JWXT Fetch */}
+            <div className="rounded-xl border border-slate-200/90 bg-slate-50/75">
+              <button
+                type="button"
+                aria-expanded={jwxtExpanded}
+                onClick={() => setJwxtExpanded((prev) => !prev)}
+                className="flex w-full items-center justify-between gap-2 px-3 py-2.5 text-left hover:bg-slate-100/70"
+              >
+                <div className="min-w-0 space-y-1">
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <span className="text-xs font-semibold text-slate-800">
+                      教务系统弹窗自登录拉取
+                    </span>
+                    {isJwxtActive && (
+                      <span className="inline-flex items-center gap-1 rounded-full bg-sysu-100 px-2 py-0.5 text-[10px] font-semibold text-sysu-800">
+                        <Loader2 className="h-2.5 w-2.5 animate-spin" />
+                        进行中{jwxtSession && jwxtSession.fetched_count > 0 ? ` · 已读 ${jwxtSession.fetched_count} 条` : ""}
+                      </span>
+                    )}
+                  </div>
+                  <div className="inline-flex items-center gap-1 rounded-md bg-white px-2 py-0.5 text-[10px] font-medium text-emerald-800 ring-1 ring-emerald-200/80">
+                    <ShieldCheck className="h-3 w-3 shrink-0 text-emerald-600" />
+                    不收集密码 · 本机弹出官方页自登录 · 支持不限次连续读取 · 仅限本次会话
+                  </div>
+                </div>
+                <span className="shrink-0 text-slate-400">
+                  {jwxtExpanded ? (
+                    <ChevronUp className="h-4 w-4" />
+                  ) : (
+                    <ChevronDown className="h-4 w-4" />
+                  )}
+                </span>
+              </button>
+
+              {jwxtExpanded && (
+                <div className="space-y-2.5 border-t border-slate-200/80 bg-white/75 px-3 py-3">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <p className="text-[11px] leading-relaxed text-slate-600">
+                      本机弹出官方无痕窗口由您手动完成 NetID 登录；读取后窗口保持开启，可不限次数切换公告连续读取，结束时点击关窗并销毁内存态。
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => setJwxtShowConfig((prev) => !prev)}
+                      className="shrink-0 text-[11px] font-medium text-sysu-700 hover:underline"
+                    >
+                      {jwxtShowConfig ? "收起入口与关键词设置" : "修改入口链接与关键词"}
+                    </button>
+                  </div>
+
+                  {jwxtShowConfig && (
+                    <div className="grid grid-cols-1 gap-2 rounded-lg border border-slate-200 bg-slate-50/80 p-2.5 text-[11px]">
+                      <div>
+                        <label className="mb-0.5 block font-medium text-slate-600">
+                          教务系统入口链接（仅放行 *.sysu.edu.cn）
+                        </label>
+                        <input
+                          type="text"
+                          value={jwxtEntryUrl}
+                          onChange={(e) => setJwxtEntryUrl(e.target.value)}
+                          placeholder={DEFAULT_JWXT_ENTRY_URL}
+                          className="w-full rounded-md border border-slate-300 bg-white px-2 py-1 text-xs focus:border-sysu-600 focus:outline-none"
+                        />
+                      </div>
+                      <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                        <div>
+                          <label className="mb-0.5 block font-medium text-slate-600">
+                            优先公告栏目名称
+                          </label>
+                          <input
+                            type="text"
+                            value={jwxtSectionKeyword}
+                            onChange={(e) => setJwxtSectionKeyword(e.target.value)}
+                            placeholder={DEFAULT_JWXT_SECTION_KEYWORD}
+                            className="w-full rounded-md border border-slate-300 bg-white px-2 py-1 text-xs focus:border-sysu-600 focus:outline-none"
+                          />
+                        </div>
+                        <div>
+                          <label className="mb-0.5 block font-medium text-slate-600">
+                            标题匹配关键词（顿号分隔）
+                          </label>
+                          <input
+                            type="text"
+                            value={jwxtKeywordsInput}
+                            onChange={(e) => setJwxtKeywordsInput(e.target.value)}
+                            placeholder={DEFAULT_JWXT_NOTICE_KEYWORDS}
+                            className="w-full rounded-md border border-slate-300 bg-white px-2 py-1 text-xs focus:border-sysu-600 focus:outline-none"
+                          />
+                        </div>
+                      </div>
+                    </div>
+                  )}
+
+                  <div className="flex flex-wrap items-center gap-2">
+                    <button
+                      type="button"
+                      disabled={jwxtActionLoading || isJwxtActive}
+                      onClick={() => void handleStartJwxtSession()}
+                      className="inline-flex items-center gap-1.5 rounded-lg bg-slate-800 px-3 py-1.5 text-xs font-semibold text-white hover:bg-slate-900 disabled:cursor-not-allowed disabled:opacity-50"
+                    >
+                      {jwxtActionLoading && !isJwxtActive ? (
+                        <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                      ) : (
+                        <ExternalLink className="h-3.5 w-3.5" />
+                      )}
+                      弹窗登录并拉取通知
+                    </button>
+
+                    {isJwxtActive && (
+                      <>
+                        <button
+                          type="button"
+                          disabled={jwxtActionLoading}
+                          onClick={() => void handleCaptureJwxtCurrent()}
+                          className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
+                            jwxtSession?.status === "WAITING_USER_OPEN_NOTICE"
+                              ? "bg-sysu-600 text-white shadow-sm hover:bg-sysu-700"
+                              : "border border-sysu-600/40 bg-sysu-50 text-sysu-800 hover:bg-sysu-100"
+                          } disabled:opacity-50`}
+                        >
+                          <FileText className="h-3.5 w-3.5" />
+                          读取当前已打开页面
+                        </button>
+
+                        {jwxtSession && jwxtSession.fetched_count > 0 ? (
+                          <button
+                            type="button"
+                            disabled={jwxtActionLoading}
+                            onClick={() => void handleFinishJwxtSession()}
+                            className="inline-flex items-center gap-1 rounded-lg border border-emerald-300 bg-emerald-50 px-2.5 py-1.5 text-xs font-semibold text-emerald-800 hover:bg-emerald-100 disabled:opacity-50"
+                          >
+                            <Check className="h-3 w-3" />
+                            完成并关闭窗口
+                          </button>
+                        ) : (
+                          <button
+                            type="button"
+                            disabled={jwxtActionLoading}
+                            onClick={() => void handleCancelJwxtSession()}
+                            className="inline-flex items-center gap-1 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-600 hover:border-rose-300 hover:bg-rose-50 hover:text-rose-700 disabled:opacity-50"
+                          >
+                            <Square className="h-3 w-3" />
+                            取消
+                          </button>
+                        )}
+                      </>
+                    )}
+                  </div>
+
+                  {jwxtError && (
+                    <div className="flex items-start gap-1.5 rounded-lg border border-rose-200 bg-rose-50 px-2.5 py-2 text-[11px] text-rose-800">
+                      <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-rose-600" />
+                      <span>{jwxtError}</span>
+                    </div>
+                  )}
+
+                  {jwxtSession && (
+                    <div
+                      className={`space-y-2 rounded-lg border p-2.5 text-[11px] ${
+                        jwxtSession.status === "COMPLETED"
+                          ? "border-emerald-200 bg-emerald-50/80 text-emerald-950"
+                          : jwxtSession.status === "DEPENDENCY_MISSING" ||
+                              jwxtSession.status === "WAITING_USER_OPEN_NOTICE"
+                            ? "border-amber-300 bg-amber-50/80 text-amber-950"
+                            : jwxtSession.status === "ERROR" || jwxtSession.status === "TIMEOUT"
+                              ? "border-rose-200 bg-rose-50/80 text-rose-900"
+                              : "border-sysu-200 bg-sysu-50/60 text-slate-800"
+                      }`}
+                    >
+                      {/* 3-Step Live Progress Indicator */}
+                      {jwxtSession.status !== "DEPENDENCY_MISSING" &&
+                        jwxtSession.status !== "CANCELLED" &&
+                        jwxtSession.status !== "ERROR" && (
+                          <div className="flex flex-wrap items-center gap-1.5 text-[10px] font-semibold">
+                            {[
+                              {
+                                label: "1. 等待本机登录",
+                                active:
+                                  jwxtSession.status === "STARTING" ||
+                                  jwxtSession.status === "WAITING_LOGIN",
+                                done:
+                                  jwxtSession.status === "SEARCHING_NOTICE" ||
+                                  jwxtSession.status === "WAITING_USER_OPEN_NOTICE" ||
+                                  jwxtSession.status === "COMPLETED",
+                              },
+                              {
+                                label:
+                                  jwxtSession.fetched_count > 0
+                                    ? `2. 连续读取通知（已读 ${jwxtSession.fetched_count} 条）`
+                                    : "2. 定位并读取通知",
+                                active:
+                                  jwxtSession.status === "SEARCHING_NOTICE" ||
+                                  jwxtSession.status === "WAITING_USER_OPEN_NOTICE",
+                                done: jwxtSession.status === "COMPLETED",
+                              },
+                              {
+                                label: "3. 结束并已关窗",
+                                active: false,
+                                done: jwxtSession.status === "COMPLETED",
+                              },
+                            ].map((step) => (
+                              <span
+                                key={step.label}
+                                className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 ${
+                                  step.done
+                                    ? "bg-emerald-600 text-white"
+                                    : step.active
+                                      ? "bg-sysu-700 text-white"
+                                      : "bg-white/80 text-slate-400 ring-1 ring-slate-200"
+                                }`}
+                              >
+                                {step.done ? (
+                                  <Check className="h-2.5 w-2.5" />
+                                ) : step.active ? (
+                                  <Loader2 className="h-2.5 w-2.5 animate-spin" />
+                                ) : null}
+                                {step.label}
+                              </span>
+                            ))}
+                          </div>
+                        )}
+
+                      <p className="leading-relaxed">{jwxtSession.message}</p>
+
+                      {jwxtSession.fetched_items && jwxtSession.fetched_items.length > 1 && (
+                        <div className="space-y-1 rounded-md border border-slate-200/80 bg-white/85 p-2">
+                          <div className="text-[10px] font-semibold text-slate-600">
+                            本次已读取 {jwxtSession.fetched_items.length} 条通知（点击切换填入下方解析框）：
+                          </div>
+                          <div className="flex flex-wrap gap-1.5">
+                            {jwxtSession.fetched_items.map((item, idx) => {
+                              const isSelected = idx === activeJwxtItemIndex;
+                              const isAdded = addedJwxtIndices.includes(idx);
+                              const shortTitle = labelForJwxtItem(item, idx);
+                              return (
+                                <button
+                                  key={`${item.captured_at}-${idx}`}
+                                  type="button"
+                                  onClick={() => handleSelectJwxtFetchedItem(item, idx)}
+                                  className={`inline-flex items-center gap-1 rounded-md px-2 py-1 text-[10px] font-medium transition ${
+                                    isSelected
+                                      ? "bg-sysu-600 text-white shadow-sm"
+                                      : isAdded
+                                        ? "bg-emerald-50 text-emerald-800 ring-1 ring-emerald-200 hover:bg-emerald-100"
+                                        : "bg-slate-100 text-slate-700 hover:bg-sysu-50 hover:text-sysu-800"
+                                  }`}
+                                >
+                                  <span>#{idx + 1}</span>
+                                  {isAdded && <Check className="h-2.5 w-2.5 shrink-0" />}
+                                  <span className="max-w-[160px] truncate">{shortTitle}</span>
+                                </button>
+                              );
+                            })}
+                          </div>
+                        </div>
+                      )}
+
+                      {jwxtSession.warnings.length > 0 && (
+                        <ul className="list-disc space-y-0.5 pl-4 text-[11px] opacity-90">
+                          {jwxtSession.warnings.map((w, idx) => (
+                            <li key={idx}>{w}</li>
+                          ))}
+                        </ul>
+                      )}
+
+                      {jwxtSession.status === "DEPENDENCY_MISSING" &&
+                        jwxtSession.install_hint && (
+                          <div className="flex items-center justify-between gap-2 rounded-md border border-amber-300/80 bg-white px-2.5 py-1.5 font-mono text-[11px] text-slate-800">
+                            <code className="truncate">{jwxtSession.install_hint}</code>
+                            <button
+                              type="button"
+                              onClick={() =>
+                                void handleCopyInstallHint(jwxtSession.install_hint!)
+                              }
+                              className="inline-flex shrink-0 items-center gap-1 rounded bg-amber-100 px-2 py-0.5 font-sans text-[10px] font-semibold text-amber-950 hover:bg-amber-200"
+                            >
+                              {copiedInstallHint ? (
+                                <>
+                                  <Check className="h-3 w-3" />
+                                  已复制
+                                </>
+                              ) : (
+                                <>
+                                  <Copy className="h-3 w-3" />
+                                  复制安装命令
+                                </>
+                              )}
+                            </button>
+                          </div>
+                        )}
+                    </div>
+                  )}
+                </div>
+              )}
             </div>
-            <div>
-              <label className="mb-1 block font-medium text-slate-600">通知版本/附件标识</label>
-              <input
-                type="text"
-                value={noticeVersion}
-                onChange={(e) => setNoticeVersion(e.target.value)}
-                placeholder="如 2026秋通知 v1.0"
-                className="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 focus:border-sysu-600 focus:outline-none"
-              />
+
+            {fetchedComplianceNote && (
+              <div className="space-y-2 rounded-xl border border-emerald-200 bg-emerald-50/75 p-3 text-xs text-emerald-950">
+                <div className="flex items-start justify-between gap-2">
+                  <span className="inline-flex items-start gap-1.5 font-semibold leading-snug text-emerald-900">
+                    <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" />
+                    <span>{fetchedMetaLabel ?? "通知已提取并回填下方解析框"}</span>
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setFetchedComplianceNote(null);
+                      setFetchedAttachments([]);
+                      setFetchedMetaLabel(null);
+                    }}
+                    className="shrink-0 rounded p-0.5 text-emerald-700 hover:bg-emerald-100"
+                    title="收起提示"
+                  >
+                    <X className="h-3.5 w-3.5" />
+                  </button>
+                </div>
+                <p className="text-[11px] leading-relaxed text-emerald-800">
+                  {fetchedComplianceNote}
+                </p>
+                {fetchedAttachments.length > 0 && (
+                  <div className="rounded-lg border border-emerald-200/90 bg-white/90 p-2.5">
+                    <div className="mb-1.5 flex items-center gap-1.5 text-[11px] font-semibold text-slate-800">
+                      <Paperclip className="h-3.5 w-3.5 text-sysu-600" />
+                      原文官方附件链接参考（{fetchedAttachments.length} 项 · 仅展示链接，不自动批量下载）
+                    </div>
+                    <ul className="space-y-1">
+                      {fetchedAttachments.map((att, idx) => (
+                        <li
+                          key={`${att.url}-${idx}`}
+                          className="flex items-center justify-between gap-2 text-[11px]"
+                        >
+                          <a
+                            href={att.url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex min-w-0 items-center gap-1 font-medium text-sysu-700 hover:underline"
+                          >
+                            <Download className="h-3 w-3 shrink-0" />
+                            <span className="truncate">{att.name}</span>
+                          </a>
+                          {att.file_type && (
+                            <span className="shrink-0 rounded bg-slate-100 px-1.5 py-0.5 font-mono text-[10px] text-slate-500">
+                              {att.file_type}
+                            </span>
+                          )}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+              </div>
+            )}
+
+            <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+              <div>
+                <label className="mb-1 block font-medium text-slate-600">原始来源链接（可选）</label>
+                <input
+                  type="text"
+                  value={sourceUrl}
+                  onChange={(e) => setSourceUrl(e.target.value)}
+                  placeholder="https://jwxt.sysu.edu.cn/..."
+                  className="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 focus:border-sysu-600 focus:outline-none"
+                />
+              </div>
+              <div>
+                <label className="mb-1 block font-medium text-slate-600">通知版本/附件标识</label>
+                <input
+                  type="text"
+                  value={noticeVersion}
+                  onChange={(e) => setNoticeVersion(e.target.value)}
+                  placeholder="如 2026秋通知 v1.0（拉取后自动回填）"
+                  className="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 focus:border-sysu-600 focus:outline-none"
+                />
+              </div>
             </div>
           </div>
 
@@ -339,15 +1154,7 @@ export function NoticeParserView({
             <button
               type="button"
               disabled={parseLoading}
-              onClick={() =>
-                void onParseNotice({
-                  file: selectedFile,
-                  rawText,
-                  sourceUrl,
-                  noticeVersion,
-                  useCachedSample: false,
-                })
-              }
+              onClick={() => void triggerLiveParse()}
               className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg bg-sysu-600 px-3 py-2 text-xs font-semibold text-white hover:bg-sysu-700 disabled:opacity-60"
             >
               <Sparkles className="h-3.5 w-3.5" />
@@ -357,11 +1164,7 @@ export function NoticeParserView({
             <button
               type="button"
               disabled={parseLoading}
-              onClick={() =>
-                void onParseNotice({
-                  useCachedSample: true,
-                })
-              }
+              onClick={() => void triggerCachedSampleParse()}
               className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-indigo-300 bg-indigo-50 px-3 py-2 text-xs font-semibold text-indigo-800 hover:bg-indigo-100 disabled:opacity-60"
             >
               加载预存样例解析结果
@@ -371,9 +1174,41 @@ export function NoticeParserView({
 
         {/* Right: Structured Review & Evidence */}
         <section className="surface-card space-y-4 rounded-2xl p-4 sm:p-5 lg:col-span-7">
-          <h2 className="text-sm font-semibold text-slate-900">
-            结构化抽取结果、不确定项高亮与人工复核
-          </h2>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className="text-sm font-semibold text-slate-900">
+              结构化抽取结果、不确定项高亮与人工复核
+            </h2>
+            {addedJwxtIndices.length > 0 && onGoToWorkbench && (
+              <button
+                type="button"
+                onClick={onGoToWorkbench}
+                className="inline-flex items-center gap-1 rounded-lg border border-indigo-200 bg-indigo-50 px-2.5 py-1 text-[11px] font-semibold text-indigo-800 hover:bg-indigo-100"
+              >
+                已加入 {addedJwxtIndices.length} 条 · 前往视图 1 比对
+                <ArrowRight className="h-3 w-3" />
+              </button>
+            )}
+          </div>
+
+          {isDraftStale && (
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-300 bg-amber-50/90 px-3.5 py-2.5 text-xs text-amber-950">
+              <div className="flex items-start gap-2">
+                <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" />
+                <span>
+                  左侧待解析内容已切换或更新，下方仍为上一份通知的解析草稿——请重新解析后再确认加入会话。
+                </span>
+              </div>
+              <button
+                type="button"
+                disabled={parseLoading}
+                onClick={() => void triggerLiveParse()}
+                className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-sysu-600 px-3 py-1.5 text-[11px] font-semibold text-white hover:bg-sysu-700 disabled:opacity-60"
+              >
+                <Sparkles className="h-3 w-3" />
+                立即解析当前原文
+              </button>
+            </div>
+          )}
 
           {!parseResult ? (
             <div className="rounded-xl border border-dashed border-slate-300 bg-slate-50 p-10 text-center text-xs text-slate-500">
@@ -991,15 +1826,39 @@ export function NoticeParserView({
                     defaultOpen
                   />
 
-                  <div className="pt-2">
-                    <button
-                      type="button"
-                      onClick={() => void onAddSessionProject(draft)}
-                      className="inline-flex w-full items-center justify-center gap-1.5 rounded-lg bg-indigo-600 px-4 py-2.5 text-xs font-semibold text-white shadow-sm hover:bg-indigo-700"
-                    >
-                      <PlusCircle className="h-4 w-4" />
-                      确认人工复核并加入本次会话比对（不写入公共库）
-                    </button>
+                  <div className="flex flex-col gap-2 pt-2 sm:flex-row">
+                    {nextPendingJwxtIdx >= 0 ? (
+                      <>
+                        <button
+                          type="button"
+                          onClick={() => void handleConfirmAndNext(draft)}
+                          className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg bg-indigo-600 px-4 py-2.5 text-xs font-semibold text-white shadow-sm hover:bg-indigo-700"
+                        >
+                          <PlusCircle className="h-4 w-4 shrink-0" />
+                          <span className="truncate">
+                            加入会话并载入下一条（#{nextPendingJwxtIdx + 1}{" "}
+                            {labelForJwxtItem(jwxtItems[nextPendingJwxtIdx], nextPendingJwxtIdx)}）
+                          </span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => void handleConfirmAndGoWorkbench(draft)}
+                          className="inline-flex shrink-0 items-center justify-center gap-1 rounded-lg border border-indigo-300 bg-indigo-50 px-3.5 py-2.5 text-xs font-semibold text-indigo-800 hover:bg-indigo-100"
+                        >
+                          加入并去视图 1
+                          <ArrowRight className="h-3.5 w-3.5" />
+                        </button>
+                      </>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => void handleConfirmAndGoWorkbench(draft)}
+                        className="inline-flex w-full items-center justify-center gap-1.5 rounded-lg bg-indigo-600 px-4 py-2.5 text-xs font-semibold text-white shadow-sm hover:bg-indigo-700"
+                      >
+                        <PlusCircle className="h-4 w-4" />
+                        确认人工复核并加入本次会话比对（不写入公共库）
+                      </button>
+                    )}
                   </div>
                 </div>
               )}

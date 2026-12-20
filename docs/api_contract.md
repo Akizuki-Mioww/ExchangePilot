@@ -188,3 +188,44 @@
   ```
 - **响应（`FeishuNotifyResponse`）**：
   - `ok`、`status_code`、`sent_alerts_count`、`sent_projects_count`、`message`、`sent_at`
+
+### 3.3 `POST /api/notices/fetch-public-url`（合规公开网页单条通知提取 · 模块 A）
+面向校内公开学院/教务部通知页面的单次正文提取，回填至视图 2 后继续走「AI 结构化抽取 → 原文回查 → 人工复核 → `is_session_only=true`」闭环，绝不直接写入公共 SQLite 库。
+
+- **合规与安全红线**：
+  - 后端硬编码 `MAX_FETCH_ITEMS = 1`：单次仅读取 1 个页面，严禁翻页、递归爬取或自动批量下载附件；
+  - 严格 SSRF 防护：仅允许 `http` / `https`，默认域名白名单为 `*.sysu.edu.cn`（可通过 `EXCHANGEPILOT_PUBLIC_FETCH_ALLOWED_DOMAINS` 扩展），每跳均进行 DNS 解析并拒绝私网/环回/保留 IP（`127.0.0.0/8`、`10.0.0.0/8`、`172.16.0.0/12`、`192.168.0.0/16`、`169.254.0.0/16`、`100.64.0.0/10`、`::1` 等），限制重定向 ≤ 3 次、超时 12s、响应体上限 2MB；
+  - 遇 401/403、302 跳转至 `cas.sysu.edu.cn` / NetID 登录页或返回内联 CAS 表单时立即停止，不重试、不强爬，返回 `status="AUTH_REQUIRED"` 并引导使用通道 B。
+- **请求（`FetchPublicUrlRequest`）**：
+  ```json
+  {
+    "url": "https://jwb.sysu.edu.cn/article/..."
+  }
+  ```
+- **响应（`FetchPublicUrlResponse`）**：
+  - `status`：`"OK"` | `"AUTH_REQUIRED"` | `"BLOCKED_DOMAIN"` | `"FETCH_ERROR"`
+  - `title`、`published_date`、`source_url`、`raw_text`
+  - `attachments`：`FetchedAttachment[]`（每项含 `name`、`url`、`file_type`，仅展示官方链接清单，不自动下载）
+  - `fetched_count`：`0` | `1`（硬性上限 1）
+  - `warnings`、`message`、`compliance_note`
+
+### 3.4 教务系统弹窗自登录拉取接口组（仅限本机 · 模块 B）
+仅允许本机环回来源（`127.0.0.1` / `::1`，非本机或远程转发请求直接返回 `HTTP 403`）。使用可选依赖 Playwright 延迟导入：若未安装 `playwright` 或 Chromium 内核，优雅返回 `status="DEPENDENCY_MISSING"` 及安装指引，绝不影响系统启动或其他接口。
+
+- **零凭据与连续读取设计**：
+  - 严禁接收、记录或落盘 NetID 账号、密码、Cookie 或 Session 文件；本机弹出临时无痕浏览器窗口（`headless=False`）由用户手动登录；
+  - 支持开启 `keep_open_after_capture = true` 且 `max_items = null`（不限次数），在同一次 NetID 登录后不限次数切换并读取多条通知正文回填至视图 2，结束后由用户点击「完成并关闭窗口」立即销毁临时浏览器与内存态，绝不写入公共 SQLite 库；
+  - 入口 URL 默认 `https://jwxt.sysu.edu.cn/`（可通过 `EXCHANGEPILOT_JWXT_ENTRY_URL` 覆盖，并受白名单域名校验）。
+- **接口清单**：
+  1. `POST /api/notices/jwxt/start-session`（请求体 `JwxtStartSessionRequest`：`entry_url`、`section_keyword`、`notice_keywords`、`timeout_seconds`、`max_items`、`keep_open_after_capture`、`auto_locate`）→ 启动临时无痕浏览器窗口并返回 `JwxtSessionResponse`（含 `session_id`）。
+  2. `GET /api/notices/jwxt/session/{session_id}` → 轮询实时状态（`STARTING` / `WAITING_LOGIN` / `SEARCHING_NOTICE` / `WAITING_USER_OPEN_NOTICE` / `COMPLETED` / `CANCELLED` / `TIMEOUT` / `ERROR` / `DEPENDENCY_MISSING`）。
+  3. `POST /api/notices/jwxt/capture-current/{session_id}`（可选请求体 `JwxtCaptureRequest`：`keep_open`）→ 读取当前激活页/弹窗/iframe 正文并追加至 `fetched_items`；当 `keep_open=false`（默认单条模式）或达到 `max_items` 时立即关窗，当 `keep_open=true` 且未达上限时保持窗口开启以便继续读取下一条。
+  4. `POST /api/notices/jwxt/finish/{session_id}` → 手动结束连续多条拉取会话，立即关闭临时浏览器并保留全部已拉取的 `fetched_items`。
+  5. `POST /api/notices/jwxt/cancel/{session_id}` → 随时取消并强制清理临时浏览器进程。
+- **统一响应（`JwxtSessionResponse`）**：
+  - `session_id`、`status`、`entry_url`、`current_url`
+  - `title`、`published_date`、`source_url`、`raw_text`、`attachments`（最新一条提取结果，兼容单条逻辑）
+  - `fetched_items`：`JwxtFetchedNoticeItem[]`（本次登录会话累计提取的全部通知列表，每项含 `title`、`published_date`、`source_url`、`raw_text`、`attachments`、`warnings`、`captured_at`）
+  - `fetched_count`、`max_items`、`keep_open_after_capture`
+  - `warnings`、`message`、`compliance_note`
+  - `install_hint`（缺失 Playwright 时返回 `"pip install playwright && playwright install chromium"`）、`can_capture_current`、`browser_closed`、`updated_at`

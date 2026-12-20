@@ -5,8 +5,10 @@ import {
   Columns3,
   Eye,
   EyeOff,
+  FileSearch,
   Filter,
   FlaskConical,
+  Info,
   Plus,
   RefreshCw,
   RotateCcw,
@@ -24,6 +26,7 @@ import {
 } from "../components/ProjectCompareModal";
 import { SampleQuickBar } from "../components/SampleQuickBar";
 import { EligibilityBadge } from "../components/StatusBadge";
+import { DEMO_PROFILE_PRESETS } from "../constants/demoProfiles";
 import {
   LANG_LEVEL_OPTIONS,
   LANG_OPTIONS,
@@ -33,10 +36,7 @@ import {
   langLabel,
 } from "../constants/languages";
 import { getQualitativeNoticeText } from "../constants/fieldLabels";
-import {
-  SYSU_COLLEGES,
-  resolveSysuCollege,
-} from "../constants/sysu";
+import { resolveSysuCollege } from "../constants/sysu";
 import type {
   CheckEligibilityResponse,
   EligibilityStatus,
@@ -53,6 +53,7 @@ import type {
 interface WorkbenchViewProps {
   profile: StudentProfile;
   setProfile: (next: StudentProfile) => void;
+  onSelectDemoPreset: (presetId: string) => void;
   filters: ProjectFilterState;
   setFilters: (next: ProjectFilterState) => void;
   projects: ProjectRecord[];
@@ -69,7 +70,10 @@ interface WorkbenchViewProps {
   onRunSimulation: (overrides: WhatIfOverrides) => void;
   onResetSimulation: () => void;
   onRemoveSessionProject: (projectId: string) => void;
+  onClearSessionProjects?: () => void;
+  onResetProfile?: () => void;
   onVerifyEvidence: (projectId: string) => void;
+  onGoToParser: () => void;
 }
 
 const SUMMARY_ITEMS: Array<{
@@ -220,6 +224,7 @@ function collectProfileHints(profile: StudentProfile): string[] {
 export function WorkbenchView({
   profile,
   setProfile,
+  onSelectDemoPreset,
   filters,
   setFilters,
   projects,
@@ -236,8 +241,30 @@ export function WorkbenchView({
   onRunSimulation,
   onResetSimulation,
   onRemoveSessionProject,
+  onClearSessionProjects,
+  onResetProfile,
   onVerifyEvidence,
+  onGoToParser,
 }: WorkbenchViewProps) {
+  const profileFingerprint = useMemo(() => JSON.stringify(profile), [profile]);
+  const [lastEvaluatedFingerprint, setLastEvaluatedFingerprint] = useState<string>(profileFingerprint);
+
+  useEffect(() => {
+    if (eligibility?.evaluated_at) {
+      setLastEvaluatedFingerprint(profileFingerprint);
+    }
+    // Only sync baseline when a fresh evaluation finishes
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [eligibility?.evaluated_at]);
+
+  const isEnrollmentYearValid =
+    Number.isInteger(profile.enrollment_year) &&
+    profile.enrollment_year >= 2000 &&
+    profile.enrollment_year <= 2100;
+  const isProfileDirty = Boolean(
+    eligibility && !loading && profileFingerprint !== lastEvaluatedFingerprint
+  );
+
   const profileHints = collectProfileHints(profile);
   const resolvedCollege = useMemo(() => resolveSysuCollege(profile.college), [profile.college]);
   const isCollegeAliasNormalized = Boolean(
@@ -451,6 +478,14 @@ export function WorkbenchView({
     [displayResults]
   );
 
+  const applicableCount = useMemo(
+    () =>
+      displayResults.filter((d) => d.result.overall_status !== "NOT_APPLICABLE").length,
+    [displayResults]
+  );
+
+  const allNotApplicable = displayResults.length > 0 && applicableCount === 0;
+
   const visibleResults = useMemo(() => {
     if (statusFilter !== "ALL") {
       return displayResults.filter((d) => d.result.overall_status === statusFilter);
@@ -570,6 +605,7 @@ export function WorkbenchView({
         projectsNote={projectsNote}
         sessionProjects={sessionProjects}
         onRemoveSessionProject={onRemoveSessionProject}
+        onClearSessionProjects={onClearSessionProjects}
       />
 
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
@@ -577,15 +613,37 @@ export function WorkbenchView({
         <div className="space-y-4 lg:col-span-4">
           {/* Student Profile Form */}
           <section className="surface-card rounded-2xl p-4 sm:p-5">
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                if (!loading && isEnrollmentYearValid) {
+                  onApplyEvaluation();
+                }
+              }}
+            >
             <div className="mb-3">
               <div className="flex items-center justify-between gap-2">
                 <h2 className="flex items-center gap-1.5 whitespace-nowrap text-sm font-semibold text-slate-900">
                   <UserCheck className="h-4 w-4 shrink-0 text-sysu-600" />
                   个人申请档案
                 </h2>
-                <span className="shrink-0 whitespace-nowrap rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-medium text-slate-600">
-                  脱敏录入
-                </span>
+                <div className="flex shrink-0 items-center gap-1.5">
+                  <span className="whitespace-nowrap rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-medium text-slate-600">
+                    脱敏录入
+                  </span>
+                  {onResetProfile && (
+                    <button
+                      type="button"
+                      disabled={loading}
+                      onClick={onResetProfile}
+                      title="重置为默认脱敏档案（岭南学院 · 金融学）"
+                      className="inline-flex items-center gap-0.5 rounded-full border border-slate-200 bg-white px-2 py-0.5 text-[10px] font-medium text-slate-600 hover:border-sysu-400 hover:text-sysu-700 disabled:opacity-50"
+                    >
+                      <RotateCcw className="h-2.5 w-2.5" />
+                      重置
+                    </button>
+                  )}
+                </div>
               </div>
               <p className="mt-0.5 text-[11px] text-slate-500">
                 仅用于本地核验，不收集真实姓名、学号或 NetID
@@ -597,35 +655,21 @@ export function WorkbenchView({
                 <label className="mb-1 block font-medium text-slate-600">所属学院</label>
                 <input
                   type="text"
-                  list="sysu-college-options"
-                  placeholder="如 岭南学院 / 旅游学院"
+                  placeholder="请输入学院名称，如 岭南学院 / 旅游学院"
                   value={profile.college}
                   onChange={(e) => setProfile({ ...profile, college: e.target.value })}
                   className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 focus:border-sysu-600 focus:outline-none"
                 />
-                <datalist id="sysu-college-options">
-                  {SYSU_COLLEGES.map((c) => (
-                    <option key={c.name} value={c.name}>
-                      {c.hasVerifiedProjects ? "（含已核验项目）" : ""}
-                    </option>
-                  ))}
-                </datalist>
               </div>
               <div>
                 <label className="mb-1 block font-medium text-slate-600">专业</label>
                 <input
                   type="text"
-                  list="sysu-major-options"
-                  placeholder="如 金融学 / 旅游管理"
+                  placeholder="请输入专业名称，如 金融学 / 旅游管理"
                   value={profile.major}
                   onChange={(e) => setProfile({ ...profile, major: e.target.value })}
                   className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 focus:border-sysu-600 focus:outline-none"
                 />
-                <datalist id="sysu-major-options">
-                  {(resolvedCollege?.majors ?? []).map((m) => (
-                    <option key={m} value={m} />
-                  ))}
-                </datalist>
               </div>
 
               {isCollegeAliasNormalized && resolvedCollege && (
@@ -997,27 +1041,31 @@ export function WorkbenchView({
               </div>
             )}
 
+            {isProfileDirty && (
+              <div className="mt-3 flex items-center gap-2 rounded-lg border border-amber-300/90 bg-amber-50/90 px-3 py-1.5 text-[11px] font-medium text-amber-900">
+                <span className="h-2 w-2 shrink-0 animate-pulse rounded-full bg-amber-500" />
+                <span>个人档案已修改，点击下方按钮或按回车键刷新四态核验结果</span>
+              </div>
+            )}
+
             <button
-              type="button"
-              onClick={onApplyEvaluation}
-              disabled={
-                loading ||
-                !Number.isInteger(profile.enrollment_year) ||
-                profile.enrollment_year < 2000 ||
-                profile.enrollment_year > 2100
-              }
+              type="submit"
+              disabled={loading || !isEnrollmentYearValid}
               title={
-                !Number.isInteger(profile.enrollment_year) ||
-                profile.enrollment_year < 2000 ||
-                profile.enrollment_year > 2100
+                !isEnrollmentYearValid
                   ? "请先填写合法的 4 位入学年份（2000–2100）"
                   : undefined
               }
-              className="mt-3.5 inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-sysu-600 px-3.5 py-2.5 text-xs font-semibold text-white shadow-sm hover:bg-sysu-700 disabled:cursor-not-allowed disabled:opacity-55"
+              className={`mt-3.5 inline-flex w-full items-center justify-center gap-1.5 rounded-xl px-3.5 py-2.5 text-xs font-semibold text-white shadow-sm transition disabled:cursor-not-allowed disabled:opacity-55 ${
+                isProfileDirty
+                  ? "bg-sysu-700 ring-2 ring-amber-400/75 hover:bg-sysu-800"
+                  : "bg-sysu-600 hover:bg-sysu-700"
+              }`}
             >
               <RefreshCw className={`h-3.5 w-3.5 ${loading ? "animate-spin" : ""}`} />
-              运行确定性资格核验
+              {isProfileDirty ? "档案已改动 · 点击重新核验" : "运行确定性资格核验"}
             </button>
+            </form>
           </section>
 
           {/* What-if Scenario Simulator */}
@@ -1520,6 +1568,44 @@ export function WorkbenchView({
             </div>
           )}
 
+          {/* All-NOT_APPLICABLE Empty-State Guidance Banner (Module D) */}
+          {allNotApplicable && (
+            <div className="surface-card rounded-2xl border border-amber-300/90 bg-gradient-to-r from-amber-50/90 via-white to-sysu-50/60 p-4 text-xs">
+              <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+                <div className="flex items-start gap-2.5">
+                  <Info className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" />
+                  <div className="space-y-1">
+                    <div className="text-sm font-semibold text-slate-900">
+                      当前筛选结果全部为「不适用」（共 {notApplicableCount} 条）
+                    </div>
+                    <p className="leading-relaxed text-slate-600">
+                      当前已核验底库仅覆盖<strong>岭南学院</strong>（2022–2024 级既有批次）与
+                      <strong>旅游学院</strong>既有交换批次，因此您的当前学院/届别暂未命中适用项目。
+                      您可以前往视图 2 从教务系统拉取最新通知，或上传新通知文件加入本次会话比对。
+                    </p>
+                  </div>
+                </div>
+                <div className="flex shrink-0 flex-wrap items-center gap-2 sm:flex-col sm:items-end">
+                  <button
+                    type="button"
+                    onClick={onGoToParser}
+                    className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg bg-sysu-600 px-3.5 py-2 text-xs font-semibold text-white shadow-sm hover:bg-sysu-700"
+                  >
+                    <FileSearch className="h-3.5 w-3.5" />
+                    前往视图 2 拉取最新通知 / 上传新通知加入比对
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => onSelectDemoPreset(DEMO_PROFILE_PRESETS[0].id)}
+                    className="inline-flex items-center gap-1 whitespace-nowrap rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-[11px] font-medium text-slate-700 hover:border-sysu-600 hover:text-sysu-700"
+                  >
+                    切换「旅游学院大三」多态示例
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
+
           {/* Eligibility Result Cards */}
           {displayResults.length === 0 ? (
             <div className="rounded-xl border border-dashed border-slate-300 bg-white p-10 text-center text-sm text-slate-500">
@@ -1530,19 +1616,29 @@ export function WorkbenchView({
               {hiddenNotApplicableCount > 0 ? (
                 <div className="space-y-3">
                   <p className="text-sm font-semibold text-slate-800">
-                    当前档案下暂无本院适用项目（已默认隐藏 {hiddenNotApplicableCount} 条「不适用」项目）
+                    已默认折叠 {hiddenNotApplicableCount} 条「不适用」项目卡片
                   </p>
                   <p className="text-slate-500">
-                    目前项目库已收录岭南学院与旅游学院的 20 条真实交换项目；您可切换学院、录入新通知或展开查看不适用原因。
+                    可点击下方展开查看各条目的学院/届别不适用原因，或直接点击上方按钮前往视图 2 录入本院最新通知。
                   </p>
-                  <button
-                    type="button"
-                    onClick={() => setHideNotApplicable(false)}
-                    className="inline-flex items-center gap-1.5 rounded-lg border border-sysu-600/40 bg-sysu-50 px-3.5 py-1.5 text-xs font-semibold text-sysu-800 hover:bg-sysu-100"
-                  >
-                    <Eye className="h-3.5 w-3.5" />
-                    展开查看 {hiddenNotApplicableCount} 条不适用项目
-                  </button>
+                  <div className="flex flex-wrap items-center justify-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setHideNotApplicable(false)}
+                      className="inline-flex items-center gap-1.5 rounded-lg border border-sysu-600/40 bg-sysu-50 px-3.5 py-1.5 text-xs font-semibold text-sysu-800 hover:bg-sysu-100"
+                    >
+                      <Eye className="h-3.5 w-3.5" />
+                      展开查看 {hiddenNotApplicableCount} 条不适用项目
+                    </button>
+                    <button
+                      type="button"
+                      onClick={onGoToParser}
+                      className="inline-flex items-center gap-1.5 rounded-lg bg-sysu-600 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-sysu-700"
+                    >
+                      <FileSearch className="h-3.5 w-3.5" />
+                      前往视图 2 录入新通知
+                    </button>
+                  </div>
                 </div>
               ) : (
                 <div className="space-y-2.5">

@@ -147,6 +147,14 @@ export default function App() {
                     </span>
                     <span className="hidden sm:inline">{tab.label}</span>
                     <span className="sm:hidden">{tab.shortLabel}</span>
+                    {tab.id === "workbench" && state.sessionProjects.length > 0 && (
+                      <span
+                        title={`当前已加入 ${state.sessionProjects.length} 条本次会话临时项目`}
+                        className="ml-0.5 rounded-full bg-indigo-600 px-1.5 py-0.2 text-[10px] font-bold leading-4 text-white"
+                      >
+                        +{state.sessionProjects.length}
+                      </span>
+                    )}
                   </button>
                 );
               })}
@@ -174,6 +182,7 @@ export default function App() {
           <WorkbenchView
             profile={state.profile}
             setProfile={state.setProfile}
+            onSelectDemoPreset={(presetId) => void state.handleSelectDemoPreset(presetId)}
             filters={state.filters}
             setFilters={state.setFilters}
             projects={state.projects}
@@ -190,7 +199,10 @@ export default function App() {
             onRunSimulation={state.handleRunSimulation}
             onResetSimulation={state.handleResetSimulation}
             onRemoveSessionProject={state.handleRemoveSessionProject}
+            onClearSessionProjects={() => void state.handleClearSessionProjects()}
+            onResetProfile={() => void state.handleResetProfile()}
             onVerifyEvidence={state.handleVerifyEvidence}
+            onGoToParser={() => state.setActiveTab("parser")}
           />
         )}
 
@@ -203,6 +215,7 @@ export default function App() {
             aiOnline={Boolean(state.health?.ai_online)}
             onParseNotice={state.handleParseNotice}
             onAddSessionProject={state.handleAddSessionProject}
+            onGoToWorkbench={() => state.setActiveTab("workbench")}
           />
         )}
 

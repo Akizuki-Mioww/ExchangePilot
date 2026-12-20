@@ -113,6 +113,27 @@ class Settings(BaseSettings):
     llm_model: str = Field(default="deepseek-flash", alias="LLM_MODEL")
     llm_timeout_seconds: float = Field(default=60.0, alias="LLM_TIMEOUT_SECONDS")
 
+    # Compliant single-notice fetch settings (hard-limited to MAX_FETCH_ITEMS = 1)
+    public_fetch_allowed_domains: str = Field(
+        default="",
+        alias="EXCHANGEPILOT_PUBLIC_FETCH_ALLOWED_DOMAINS",
+    )
+    jwxt_entry_url: str = Field(
+        default="https://jwxt.sysu.edu.cn/",
+        alias="EXCHANGEPILOT_JWXT_ENTRY_URL",
+    )
+
+    def resolved_allowed_fetch_domains(self) -> tuple[str, ...]:
+        """Return normalized allowed domain suffixes (always includes sysu.edu.cn)."""
+        domains: list[str] = ["sysu.edu.cn"]
+        raw = (self.public_fetch_allowed_domains or "").strip()
+        if raw:
+            for item in raw.split(","):
+                cleaned = item.strip().lower().lstrip("*").lstrip(".")
+                if cleaned and cleaned not in domains:
+                    domains.append(cleaned)
+        return tuple(domains)
+
     @property
     def resolved_db_path(self) -> Path:
         return resolve_db_path(self.exchangepilot_db_path, runtime_root=RUNTIME_ROOT)

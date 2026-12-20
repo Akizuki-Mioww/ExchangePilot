@@ -2,6 +2,7 @@
 
 from backend.api.agent import router as agent_router
 from backend.api.evaluate import router as evaluate_router
+from backend.api.fetch import router as fetch_router
 from backend.api.notify import router as notify_router
 from backend.api.parse import router as parse_router
 from backend.api.plan import router as plan_router
@@ -12,6 +13,7 @@ from backend.api.timeline import router as timeline_router
 ALL_ROUTERS = (
     projects_router,
     parse_router,
+    fetch_router,
     evaluate_router,
     timeline_router,
     simulate_router,
