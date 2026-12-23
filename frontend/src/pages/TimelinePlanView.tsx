@@ -371,6 +371,12 @@ function buildMarkdownReport(
   return lines.join("\n");
 }
 
+const PRIORITY_LABELS: Record<string, string> = {
+  HIGH: "高优先",
+  MEDIUM: "中优先",
+  LOW: "低优先",
+};
+
 function PlanColumn({
   title,
   subtitle,
@@ -416,7 +422,7 @@ function PlanColumn({
                         : "bg-slate-200 text-slate-700"
                   }`}
                 >
-                  {item.priority}
+                  {PRIORITY_LABELS[item.priority] ?? item.priority}
                 </span>
               </div>
               <p className="mt-1.5 leading-relaxed text-slate-600">{item.detail}</p>
@@ -910,8 +916,8 @@ export function TimelinePlanView({
           </h2>
           <p className="mt-0.5 text-xs text-slate-500">
             {whatIfEnabled
-              ? "当前排期与规划基于 What-if 模拟档案计算；日期比较与学期重叠全部由确定性程序执行。"
-              : "基于当前个人申请档案与项目截止日、补交规则、交换起止年月自动计算。"}
+              ? "当前基于 What-if 模拟档案计算；截止日期与学期重叠均由规则程序精确校验。"
+              : "根据当前个人档案与各项目截止日、补交规则及交换起止时间自动生成。"}
           </p>
         </div>
 
@@ -1428,7 +1434,7 @@ export function TimelinePlanView({
         <div className="print-plan-grid grid grid-cols-1 gap-4 lg:grid-cols-3">
           <PlanColumn
             title="原文事实"
-            subtitle="严格来自确定性规则核验与原文日期记录"
+            subtitle="直接来自规则核验结论与通知原文日期"
             items={filteredPlan?.source_facts ?? []}
             headerClass="border-emerald-200 bg-emerald-50 text-emerald-950"
             icon={<ClipboardCheck className="h-4 w-4 text-emerald-700" />}
@@ -1438,8 +1444,8 @@ export function TimelinePlanView({
             title="AI 推断"
             subtitle={
               filteredPlan?.mode === "LIVE_AI"
-                ? "在线大模型生成的优先级与备考建议（不修改硬核验结论）"
-                : "无 Key 模式下由确定性规则模板生成并明确标注"
+                ? "在线大模型生成的申请优先级与备考建议（不修改核验结论）"
+                : "未配置 API Key 时由规则模板自动生成（已标注来源）"
             }
             items={filteredPlan?.ai_inferences ?? []}
             headerClass="border-indigo-200 bg-indigo-50 text-indigo-950"
@@ -1534,7 +1540,7 @@ export function TimelinePlanView({
                   className="h-3.5 w-3.5 accent-sysu-700"
                 />
                 <span>
-                  仅推送高风险（HIGH）预警（当前筛选范围共 <strong>{highRiskConflictsCount}</strong> 条高风险 / 全部{" "}
+                  仅推送高风险预警（当前筛选范围共 <strong>{highRiskConflictsCount}</strong> 条高风险 / 全部{" "}
                   <strong>{filteredConflicts.length}</strong> 条冲突预警）
                 </span>
               </label>

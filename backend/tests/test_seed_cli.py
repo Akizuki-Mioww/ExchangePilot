@@ -202,6 +202,13 @@ def test_python_m_backend_database_seed_subprocess(tmp_path: Path) -> None:
     assert proc.returncode == 0
     assert "[PASS]" in proc.stdout
     assert "VERIFIED-SUBPROC-01" in proc.stdout
+    assert "RuntimeWarning" not in proc.stderr
+
+    # Lazy re-exports from backend.database remain intact for callers
+    import backend.database as db_pkg
+
+    assert db_pkg.ensure_database_ready is ensure_database_ready
+    assert db_pkg.seed_database is seed_database
 
 
 def test_seed_and_validate_only_skip_eval_manifest_json(

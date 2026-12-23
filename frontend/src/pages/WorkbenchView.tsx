@@ -183,7 +183,7 @@ function collectProfileHints(profile: StudentProfile): string[] {
   }
   if (profile.gpa != null && profile.gpa > profile.gpa_scale) {
     hints.push(
-      `当前 GPA ${profile.gpa} 高于所选 ${profile.gpa_scale} 分制上限——核验将触发「分制不一致保护」并置为待核实，请确认分制与数值`
+      `当前 GPA（${profile.gpa}）超出了所选 ${profile.gpa_scale} 分制上限，核验时会自动按「分制不一致保护」标为待核实，请检查分制或数值`
     );
   }
   if (profile.language_scores.length === 0) {
@@ -753,8 +753,8 @@ export function WorkbenchView({
                   className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 focus:border-sysu-600 focus:outline-none"
                 >
                   <option value={4.0}>4.0 分制</option>
-                  <option value={5.0}>5.0 分制（触发分制保护）</option>
-                  <option value={100.0}>百分制（触发分制保护）</option>
+                  <option value={5.0}>5.0 分制（与 4.0 制不直接换算）</option>
+                  <option value={100.0}>百分制（与 4.0 制不直接换算）</option>
                 </select>
               </div>
 
@@ -1031,7 +1031,7 @@ export function WorkbenchView({
             {profileHints.length > 0 && (
               <div className="mt-3 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-[11px] leading-relaxed text-amber-900">
                 <div className="mb-1 font-semibold">
-                  录入提示（不阻断核验，后端确定性规则仍会校验）：
+                  录入提醒（仍可继续核验，系统会按规则复核）：
                 </div>
                 <ul className="list-disc space-y-0.5 pl-4">
                   {profileHints.map((hint, idx) => (
@@ -1063,7 +1063,7 @@ export function WorkbenchView({
               }`}
             >
               <RefreshCw className={`h-3.5 w-3.5 ${loading ? "animate-spin" : ""}`} />
-              {isProfileDirty ? "档案已改动 · 点击重新核验" : "运行确定性资格核验"}
+              {isProfileDirty ? "档案已改动 · 点击重新核验" : "开始资格核验"}
             </button>
             </form>
           </section>
@@ -1082,7 +1082,7 @@ export function WorkbenchView({
               )}
             </div>
             <p className="mb-3 text-xs text-slate-600">
-              调整假设 GPA、外语类型与成绩或出分日期，实时测算“新增满足条件”的项目。
+              调高假设 GPA、外语成绩或提前出分日，立刻看看能新解锁哪些项目。
             </p>
 
             <div className="space-y-3 text-xs">
@@ -1323,7 +1323,7 @@ export function WorkbenchView({
                 <label className="mb-1 block text-slate-600">国家/地区</label>
                 <input
                   type="text"
-                  placeholder="如 新加坡 / 欧洲"
+                  placeholder="如 欧洲 / 德国 / 日本 / 澳门"
                   value={filters.region}
                   onChange={(e) => setFilters({ ...filters, region: e.target.value })}
                   className="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 focus:border-sysu-600 focus:outline-none"
@@ -1371,7 +1371,7 @@ export function WorkbenchView({
                 <label className="mb-1 block text-slate-600">关键词搜索</label>
                 <input
                   type="text"
-                  placeholder="如 新加坡国立 / 慕尼黑 / 项目编号"
+                  placeholder="如 哥本哈根 / 博科尼 / 立教 / 项目编号"
                   value={filters.keyword}
                   onChange={(e) => setFilters({ ...filters, keyword: e.target.value })}
                   className="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 focus:border-sysu-600 focus:outline-none"
@@ -1579,9 +1579,9 @@ export function WorkbenchView({
                       当前筛选结果全部为「不适用」（共 {notApplicableCount} 条）
                     </div>
                     <p className="leading-relaxed text-slate-600">
-                      当前已核验底库仅覆盖<strong>岭南学院</strong>（2022–2024 级既有批次）与
-                      <strong>旅游学院</strong>既有交换批次，因此您的当前学院/届别暂未命中适用项目。
-                      您可以前往视图 2 从教务系统拉取最新通知，或上传新通知文件加入本次会话比对。
+                      当前内置项目库主要覆盖<strong>岭南学院</strong>（2022–2024 级）与
+                      <strong>旅游学院</strong>的既有批次，因此暂未匹配到您当前学院或届别的项目。
+                      您可以前往「新通知 AI 解析与复核」拉取教务系统最新通知，或上传本院通知加入本次比对。
                     </p>
                   </div>
                 </div>
@@ -1592,14 +1592,14 @@ export function WorkbenchView({
                     className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg bg-sysu-600 px-3.5 py-2 text-xs font-semibold text-white shadow-sm hover:bg-sysu-700"
                   >
                     <FileSearch className="h-3.5 w-3.5" />
-                    前往视图 2 拉取最新通知 / 上传新通知加入比对
+                    去拉取教务通知 / 上传本院新通知
                   </button>
                   <button
                     type="button"
                     onClick={() => onSelectDemoPreset(DEMO_PROFILE_PRESETS[0].id)}
                     className="inline-flex items-center gap-1 whitespace-nowrap rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-[11px] font-medium text-slate-700 hover:border-sysu-600 hover:text-sysu-700"
                   >
-                    切换「旅游学院大三」多态示例
+                    试用「旅游学院大三」示例档案
                   </button>
                 </div>
               </div>
@@ -1805,8 +1805,8 @@ export function WorkbenchView({
                           {qualitativeText && (
                             <p className="mt-1.5 rounded-md bg-slate-50 px-2 py-1 text-[11px] leading-snug text-slate-500">
                               {chk.dimension === "gpa_requirement"
-                                ? "提示：原文未设硬性数字线，请按定性条件自查并由院系择优评审。"
-                                : "提示：原文未设明确考试分数线，请按定性语言能力自查并结合院系评审要求准备。"}
+                                ? "说明：原文未设具体分数线，请对照上方定性要求自查，以院系综合评审为准。"
+                                : "说明：原文未设具体语言分数线，请对照上方要求自查语言能力，以院系评审为准。"}
                             </p>
                           )}
                           {chk.gap_value && (

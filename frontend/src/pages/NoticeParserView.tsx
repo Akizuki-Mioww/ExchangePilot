@@ -634,7 +634,7 @@ export function NoticeParserView({
       <div className="surface-card rounded-2xl px-4 py-3.5">
         <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
           <div className="font-semibold text-slate-900">
-            新通知解析与人工复核流程（安全隔离：确认后仅加入本次会话比对，绝不污染公共项目库）
+            新通知解析与人工复核（确认后仅用于本次会话比对，不会改动公共项目库）
           </div>
           <span
             className={`rounded-full px-2.5 py-0.5 font-medium ${
@@ -645,7 +645,7 @@ export function NoticeParserView({
           >
             {aiOnline
               ? "已检测到 API Key · 支持实时 AI 解析"
-              : "无 API Key 模式 · 实时解析将提示不可用，可加载明确标注的预存样例"}
+              : "未配置 API Key · 可先加载预存样例体验，配置后支持实时 AI 解析"}
           </span>
         </div>
       </div>
@@ -703,7 +703,7 @@ export function NoticeParserView({
                   : "点击选择、拖拽文件至此，或直接 Ctrl+V 粘贴截图"}
             </span>
             <span className="mt-1 text-[11px] leading-relaxed text-slate-500">
-              支持 .pdf、.docx、.xlsx、.txt、.png、.jpg、.jpeg、.webp；图片与扫描件 PDF 经云端视觉识别后须人工复核 GPA、语言小分及截止日期
+              支持 PDF、Word、Excel（.xlsx）、TXT 及常见图片；图片与扫描件识别后请重点核对 GPA、语言小分和截止日期
             </span>
             <input
               type="file"
@@ -799,7 +799,7 @@ export function NoticeParserView({
                 <div className="space-y-2.5 border-t border-slate-200/80 bg-white/75 px-3 py-3">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <p className="text-[11px] leading-relaxed text-slate-600">
-                      本机弹出官方无痕窗口由您手动完成 NetID 登录；读取后窗口保持开启，可不限次数切换公告连续读取，结束时点击关窗并销毁内存态。
+                      会在本机弹出临时无痕窗口供您手动登录 NetID；读取后窗口保持开启，可连续切换读取多条公告，用完点关窗即可清空登录态。
                     </p>
                     <button
                       type="button"
@@ -1212,9 +1212,9 @@ export function NoticeParserView({
 
           {!parseResult ? (
             <div className="rounded-xl border border-dashed border-slate-300 bg-slate-50 p-10 text-center text-xs text-slate-500">
-              请在左侧上传通知文件或粘贴正文后点击解析；若无 API Key，可直接点击
+              在左侧上传文件、拉取教务通知或粘贴正文后即可开始解析；暂未配置 API Key 时，可直接点击
               <strong className="text-indigo-700">「加载预存样例解析结果」</strong>
-              体验复核与会话比对流程。
+              体验复核与会话比对。
             </div>
           ) : (
             <div className="space-y-4">
@@ -1261,13 +1261,13 @@ export function NoticeParserView({
                 )}
 
                 {parseResult.mode === "UNAVAILABLE_NO_KEY" && (
-                  <button
-                    type="button"
-                    onClick={() => void onParseNotice({ useCachedSample: true })}
-                    className="mt-2.5 inline-flex items-center gap-1 rounded-md bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-indigo-700"
-                  >
-                    立即加载明确标注的预存样例解析结果
-                  </button>
+                    <button
+                      type="button"
+                      onClick={() => void onParseNotice({ useCachedSample: true })}
+                      className="mt-2.5 inline-flex items-center gap-1 rounded-md bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-indigo-700"
+                    >
+                      加载预存样例（演示数据）体验复核流程
+                    </button>
                 )}
               </div>
 
@@ -1856,7 +1856,7 @@ export function NoticeParserView({
                         className="inline-flex w-full items-center justify-center gap-1.5 rounded-lg bg-indigo-600 px-4 py-2.5 text-xs font-semibold text-white shadow-sm hover:bg-indigo-700"
                       >
                         <PlusCircle className="h-4 w-4" />
-                        确认人工复核并加入本次会话比对（不写入公共库）
+                        确认无误，加入本次比对（仅本次会话有效）
                       </button>
                     )}
                   </div>

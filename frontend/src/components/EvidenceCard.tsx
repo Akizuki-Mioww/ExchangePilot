@@ -168,7 +168,7 @@ export function EvidenceCard({
               type="text"
               value={keyword}
               onChange={(e) => setKeyword(e.target.value)}
-              placeholder="搜索证据关键词（提取要求 / 原文摘录 / 定位 / 缺失原因）"
+              placeholder="搜索原文关键词（如 GPA、雅思、截止日期、段落位置）"
               className="w-full bg-transparent text-xs text-slate-800 placeholder:text-slate-400 focus:outline-none"
             />
             {keyword && (
@@ -297,7 +297,7 @@ export function EvidenceCard({
                                 <span>
                                   {highlight(
                                     item.missing_reason ||
-                                      "原文仅作定性要求，未提供具体数字门槛，不作主观推算。"
+                                      "原文仅作定性要求，未给出具体分数线，不作主观推测。"
                                   )}
                                 </span>
                               </div>
@@ -333,7 +333,7 @@ export function EvidenceCard({
                                 </span>
                                 <span>
                                   {highlight(
-                                    item.missing_reason || "原文未提及，绝不虚构摘录。"
+                                    item.missing_reason || "原文未提及该项要求。"
                                   )}
                                 </span>
                               </div>

@@ -224,7 +224,7 @@ export function ProjectCompareModal({
               多项目横向对比矩阵（已选 {items.length}/4 个项目）
             </h2>
             <p className="mt-0.5 text-xs text-slate-500">
-              100% 基于结构化项目字段与确定性规则核验结果并排对比，零大模型介入、离线无 Key 可用。
+              直接基于项目原文条件与规则核验结果并排对比，离线无 Key 也能完整使用。
             </p>
           </div>
           <div className="flex items-center gap-2">

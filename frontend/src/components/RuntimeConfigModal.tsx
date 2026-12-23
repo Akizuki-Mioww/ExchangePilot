@@ -59,8 +59,7 @@ export function RuntimeConfigModal({
           <div className="flex items-start gap-2 rounded-lg border border-amber-200 bg-amber-50 p-2.5 text-xs text-amber-900">
             <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" />
             <p className="leading-relaxed">
-              API Key 仅保存在当前浏览器页面内存中，随请求头透传给本地后端，绝不写入
-              localStorage、源码、日志或构建产物。留空即自动使用无 Key 样例降级模式。
+              API Key 仅暂存在当前页面内存中（刷新即清空），绝不写入本地存储、源码或日志；留空时所有核验与排期功能依然可用。
             </p>
           </div>
 
