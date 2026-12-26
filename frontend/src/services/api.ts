@@ -62,10 +62,6 @@ export async function fetchProjects(filters?: Partial<ProjectFilterState>): Prom
   return requestJson<ProjectListResponse>(`/api/projects${qs ? `?${qs}` : ""}`);
 }
 
-export async function fetchDefaultProfile(): Promise<StudentProfile> {
-  return requestJson<StudentProfile>("/api/fixtures/default-profile");
-}
-
 export async function fetchSampleNotice(): Promise<SampleNoticeFixture> {
   return requestJson<SampleNoticeFixture>("/api/fixtures/sample-notice");
 }
@@ -211,28 +207,6 @@ export async function sendAgentChat(options: {
   });
 }
 
-export async function notifyFeishu(
-  payload: FeishuNotifyRequest
-): Promise<FeishuNotifyResponse> {
-  const response = await fetch("/api/notify/feishu", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(payload),
-  });
-  if (!response.ok) {
-    let detail = response.statusText;
-    try {
-      const errBody = (await response.json()) as { detail?: string };
-      if (errBody?.detail) detail = errBody.detail;
-    } catch {
-      const txt = await response.text();
-      if (txt) detail = txt;
-    }
-    throw new Error(detail || `HTTP ${response.status}`);
-  }
-  return (await response.json()) as FeishuNotifyResponse;
-}
-
 async function requestJsonWithDetail<T>(url: string, init?: RequestInit): Promise<T> {
   const response = await fetch(url, init);
   if (!response.ok) {
@@ -247,6 +221,16 @@ async function requestJsonWithDetail<T>(url: string, init?: RequestInit): Promis
     throw new Error(detail || `HTTP ${response.status}`);
   }
   return (await response.json()) as T;
+}
+
+export async function notifyFeishu(
+  payload: FeishuNotifyRequest
+): Promise<FeishuNotifyResponse> {
+  return requestJsonWithDetail<FeishuNotifyResponse>("/api/notify/feishu", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+  });
 }
 
 export async function fetchPublicNoticeUrl(url: string): Promise<FetchPublicUrlResponse> {

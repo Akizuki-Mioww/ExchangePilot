@@ -141,11 +141,3 @@ export function resolveSysuCollege(raw: string): SysuCollegeEntry | null {
   }
   return null;
 }
-
-export const QUICK_COLLEGE_NAMES = [
-  "岭南学院",
-  "旅游学院",
-  "管理学院",
-  "计算机学院",
-  "外国语学院",
-] as const;

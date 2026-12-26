@@ -361,13 +361,6 @@ export interface ToolCallTraceItem {
   ok: boolean;
 }
 
-export interface AgentChatRequest {
-  profile: StudentProfile;
-  messages: AgentMessage[];
-  session_projects: ProjectRecord[];
-  project_ids?: string[] | null;
-}
-
 export interface AgentChatResponse {
   mode: "LIVE_AI" | "UNAVAILABLE_NO_KEY" | "ERROR";
   mode_label: string;
@@ -420,10 +413,6 @@ export interface FetchedAttachment {
   name: string;
   url: string;
   file_type: string | null;
-}
-
-export interface FetchPublicUrlRequest {
-  url: string;
 }
 
 export interface FetchPublicUrlResponse {

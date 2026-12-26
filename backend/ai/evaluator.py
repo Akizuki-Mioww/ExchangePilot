@@ -44,7 +44,7 @@ from backend.ai.evidence import (
     verify_project_evidence,
 )
 from backend.ai.extractor import _LANGUAGE_TYPE_ALIASES, extract_notice_with_report
-from backend.config import FIXTURES_DIR, REPO_ROOT
+from backend.config import REPO_ROOT
 from backend.database.seed import (
     load_cached_sample_parse_result,
     load_default_profile,

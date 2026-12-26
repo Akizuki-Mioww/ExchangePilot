@@ -1,19 +1,21 @@
-"""Local interactive JWXT single-notice fetcher (Module B).
+"""Local interactive JWXT notice fetcher (Module B).
 
 Compliance & security red lines:
-- Hard-coded MAX_FETCH_ITEMS = 1: reads at most 1 latest notice per session, never
-  paginates, never loops over multiple details, and never polls in the background.
+- User-triggered only: reads only the notice page(s) explicitly opened or confirmed by
+  the user in a local session (single-item default, or optional continuous capture via
+  ``keep_open_after_capture=True`` until ``finish``/``cancel``); never crawls in the
+  background and never auto-downloads attachment binaries.
 - Zero credentials & zero persistence: NEVER accepts, stores, logs, or dumps NetID
   usernames, passwords, cookies, or storage_state files. Uses an ephemeral headed
   incognito browser context (`headless=False`) for user self-login and immediately
-  closes/destroys the browser context once the single notice is extracted.
+  closes/destroys the browser context when the session completes, finishes, or cancels.
 - Optional dependency isolation: Playwright is imported lazily ONLY when a session
   starts. Environments without `playwright` or Chromium degrade gracefully with
   `status="DEPENDENCY_MISSING"` and installation instructions without affecting
   FastAPI startup or any deterministic core feature.
-- Resilient two-phase UX: attempts automatic single-notice extraction after login;
-  if the JWXT frontend layout has changed, transitions to `WAITING_USER_OPEN_NOTICE`
-  so the user can open the desired 1 notice and click "读取当前页面（限 1 条）".
+- Resilient two-phase UX: supports manual open + click "读取当前已打开页面" (and optional
+  automatic notice location after login), returning cleaned text and attachment metadata
+  for session-only review without writing to the public SQLite knowledge base.
 """
 
 from __future__ import annotations
@@ -40,7 +42,6 @@ from backend.fetcher.public_url import (
 from backend.schemas.fetch import (
     JWXT_FETCH_COMPLIANCE_NOTE,
     JWXT_MAX_SESSION_ITEMS,
-    MAX_FETCH_ITEMS,
     FetchedAttachment,
     JwxtFetchedNoticeItem,
     JwxtSessionResponse,
@@ -794,25 +795,6 @@ def _auto_find_and_extract_notices(
             )
 
     return results
-
-
-def _auto_find_and_extract_single_notice(
-    context: Any,
-    page: Any,
-    *,
-    section_keyword: str,
-    notice_keywords: list[str],
-) -> tuple[ExtractedNoticeContent, str] | None:
-    """Backward-compatible single-item wrapper around ``_auto_find_and_extract_notices``."""
-    assert MAX_FETCH_ITEMS == 1
-    items = _auto_find_and_extract_notices(
-        context,
-        page,
-        section_keyword=section_keyword,
-        notice_keywords=notice_keywords,
-        max_items=MAX_FETCH_ITEMS,
-    )
-    return items[0] if items else None
 
 
 @dataclass

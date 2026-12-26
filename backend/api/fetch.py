@@ -1,14 +1,17 @@
-"""Compliant single-notice fetch routes (Public URL + Local Interactive JWXT).
+"""Compliant notice fetch routes (Public URL + Local Interactive JWXT).
 
 Routes:
-- POST /api/notices/fetch-public-url
-- POST /api/notices/jwxt/start-session          (localhost only)
-- GET  /api/notices/jwxt/session/{session_id}   (localhost only)
+- POST /api/notices/fetch-public-url                  (hard cap: MAX_FETCH_ITEMS = 1)
+- POST /api/notices/jwxt/start-session                (localhost only)
+- GET  /api/notices/jwxt/session/{session_id}         (localhost only)
 - POST /api/notices/jwxt/capture-current/{session_id} (localhost only)
-- POST /api/notices/jwxt/cancel/{session_id}    (localhost only)
+- POST /api/notices/jwxt/finish/{session_id}          (localhost only)
+- POST /api/notices/jwxt/cancel/{session_id}          (localhost only)
 
 Guardrails:
-- Hard single-item cap: MAX_FETCH_ITEMS = 1.
+- Public URL fetch enforces a hard single-item cap (MAX_FETCH_ITEMS = 1).
+- Local JWXT interactive sessions support user-triggered single or continuous capture
+  and immediately destroy the ephemeral browser context on finish/cancel.
 - Never collects/persists NetID credentials or cookies.
 - Never writes fetched text into the public SQLite project knowledge base.
 """

@@ -25,7 +25,6 @@ from pydantic import ValidationError
 from backend.ai.client import AIUnavailableError, DeepSeekClient
 from backend.ai.planner import (
     DISCLAIMER_TEXT,
-    REGION_MACRO_GROUPS,
     matches_region_preference,
     sanitize_no_guarantee_claims,
 )

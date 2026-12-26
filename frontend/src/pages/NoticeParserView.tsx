@@ -12,6 +12,7 @@ import {
   ExternalLink,
   FileText,
   FileUp,
+  Globe,
   Info,
   Loader2,
   Paperclip,
@@ -28,6 +29,7 @@ import { LANG_LEVEL_OPTIONS, LANG_OPTIONS, SUBSCORE_FIELDS } from "../constants/
 import {
   cancelJwxtSession,
   captureJwxtCurrent,
+  fetchPublicNoticeUrl,
   fetchSampleNotice,
   finishJwxtSession,
   getJwxtSession,
@@ -37,6 +39,7 @@ import type {
   ApplicationStatus,
   EligibleStudentsRule,
   FetchedAttachment,
+  FetchPublicUrlResponse,
   JwxtFetchedNoticeItem,
   JwxtSessionResponse,
   LanguageOption,
@@ -183,6 +186,14 @@ export function NoticeParserView({
   const [addedJwxtIndices, setAddedJwxtIndices] = useState<number[]>([]);
   const [lastParsedSignature, setLastParsedSignature] = useState<string | null>(null);
   const appliedJwxtCaptureKeyRef = useRef<string | null>(null);
+
+  // Module A (Fallback): Public SYSU notice URL fetch (zero extra dependencies)
+  const [publicUrlExpanded, setPublicUrlExpanded] = useState<boolean>(false);
+  const [publicUrlInput, setPublicUrlInput] = useState<string>("");
+  const [publicFetchLoading, setPublicFetchLoading] = useState<boolean>(false);
+  const [publicFetchResult, setPublicFetchResult] =
+    useState<FetchPublicUrlResponse | null>(null);
+  const [publicFetchError, setPublicFetchError] = useState<string | null>(null);
 
   const currentInputSignature = useMemo(() => {
     if (selectedFile) {
@@ -396,6 +407,44 @@ export function NoticeParserView({
       window.setTimeout(() => setCopiedInstallHint(false), 2000);
     } catch {
       // Clipboard may be unavailable in restricted contexts; command remains selectable.
+    }
+  };
+
+  const handleFetchPublicUrl = async () => {
+    const trimmed = publicUrlInput.trim();
+    if (!trimmed) {
+      setPublicFetchError("请先输入中大公开通知网页链接（如 https://lingnan.sysu.edu.cn/article/...）。");
+      setPublicFetchResult(null);
+      return;
+    }
+    setPublicFetchLoading(true);
+    setPublicFetchError(null);
+    setPublicFetchResult(null);
+    try {
+      const resp = await fetchPublicNoticeUrl(trimmed);
+      setPublicFetchResult(resp);
+      if (resp.status === "OK" && resp.raw_text) {
+        setSelectedFile(null);
+        setPastedImageHint(false);
+        setFileValidationError(null);
+        setRawText(resp.raw_text);
+        if (resp.source_url) {
+          setSourceUrl(resp.source_url);
+        }
+        setNoticeVersion(
+          buildNoticeVersionTag(resp.published_date, resp.title, "公开网页提取")
+        );
+        setFetchedAttachments(resp.attachments ?? []);
+        setFetchedComplianceNote(resp.compliance_note);
+        setFetchedMetaLabel(
+          "公开官网链接已合规提取 1 条" +
+            (resp.published_date ? ` · 发布于 ${resp.published_date}` : "")
+        );
+      }
+    } catch (err) {
+      setPublicFetchError(err instanceof Error ? err.message : "提取公开网页通知失败");
+    } finally {
+      setPublicFetchLoading(false);
     }
   };
 
@@ -1027,31 +1076,158 @@ export function NoticeParserView({
 
                       {jwxtSession.status === "DEPENDENCY_MISSING" &&
                         jwxtSession.install_hint && (
-                          <div className="flex items-center justify-between gap-2 rounded-md border border-amber-300/80 bg-white px-2.5 py-1.5 font-mono text-[11px] text-slate-800">
-                            <code className="truncate">{jwxtSession.install_hint}</code>
-                            <button
-                              type="button"
-                              onClick={() =>
-                                void handleCopyInstallHint(jwxtSession.install_hint!)
-                              }
-                              className="inline-flex shrink-0 items-center gap-1 rounded bg-amber-100 px-2 py-0.5 font-sans text-[10px] font-semibold text-amber-950 hover:bg-amber-200"
-                            >
-                              {copiedInstallHint ? (
-                                <>
-                                  <Check className="h-3 w-3" />
-                                  已复制
-                                </>
-                              ) : (
-                                <>
-                                  <Copy className="h-3 w-3" />
-                                  复制安装命令
-                                </>
-                              )}
-                            </button>
+                          <div className="space-y-1.5">
+                            <div className="flex items-center justify-between gap-2 rounded-md border border-amber-300/80 bg-white px-2.5 py-1.5 font-mono text-[11px] text-slate-800">
+                              <code className="truncate">{jwxtSession.install_hint}</code>
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  void handleCopyInstallHint(jwxtSession.install_hint!)
+                                }
+                                className="inline-flex shrink-0 items-center gap-1 rounded bg-amber-100 px-2 py-0.5 font-sans text-[10px] font-semibold text-amber-950 hover:bg-amber-200"
+                              >
+                                {copiedInstallHint ? (
+                                  <>
+                                    <Check className="h-3 w-3" />
+                                    已复制
+                                  </>
+                                ) : (
+                                  <>
+                                    <Copy className="h-3 w-3" />
+                                    复制安装命令
+                                  </>
+                                )}
+                              </button>
+                            </div>
+                            <div className="flex flex-wrap items-center justify-between gap-1 text-[10px] text-amber-900">
+                              <span>
+                                若为无需登录的学院官网通知，可直接免装依赖使用下方备选通道：
+                              </span>
+                              <button
+                                type="button"
+                                onClick={() => setPublicUrlExpanded(true)}
+                                className="font-semibold text-sysu-700 underline hover:text-sysu-900"
+                              >
+                                展开公开官网链接提取
+                              </button>
+                            </div>
                           </div>
                         )}
                     </div>
                   )}
+
+                  {/* Secondary Fallback (Module A): Public SYSU URL Fetch */}
+                  <div className="border-t border-dashed border-slate-200 pt-2.5">
+                    <button
+                      type="button"
+                      aria-expanded={publicUrlExpanded}
+                      onClick={() => setPublicUrlExpanded((prev) => !prev)}
+                      className="flex w-full items-center justify-between gap-2 rounded-lg px-1.5 py-1 text-left text-[11px] font-medium text-slate-600 hover:bg-slate-100/80 hover:text-slate-900"
+                    >
+                      <span className="inline-flex items-center gap-1.5">
+                        <Globe className="h-3.5 w-3.5 shrink-0 text-slate-400" />
+                        <span>备选：公开学院官网链接免登录提取（无需 Playwright）</span>
+                      </span>
+                      <span className="shrink-0 text-slate-400">
+                        {publicUrlExpanded ? (
+                          <ChevronUp className="h-3.5 w-3.5" />
+                        ) : (
+                          <ChevronDown className="h-3.5 w-3.5" />
+                        )}
+                      </span>
+                    </button>
+
+                    {publicUrlExpanded && (
+                      <div className="mt-2 space-y-2 rounded-lg border border-slate-200/90 bg-slate-50/75 p-2.5">
+                        <p className="text-[10px] leading-relaxed text-slate-500">
+                          适用于无需 NetID 登录的公开中大官网通知（仅放行 <code className="font-mono">*.sysu.edu.cn</code>，单次限 1 条，不自动下载附件）。
+                        </p>
+                        <div className="flex flex-col gap-1.5 sm:flex-row">
+                          <input
+                            type="url"
+                            value={publicUrlInput}
+                            onChange={(e) => setPublicUrlInput(e.target.value)}
+                            onKeyDown={(e) => {
+                              if (e.key === "Enter") {
+                                e.preventDefault();
+                                void handleFetchPublicUrl();
+                              }
+                            }}
+                            placeholder="https://lingnan.sysu.edu.cn/article/..."
+                            className="min-w-0 flex-1 rounded-md border border-slate-300 bg-white px-2.5 py-1.5 text-xs focus:border-sysu-600 focus:outline-none"
+                          />
+                          <button
+                            type="button"
+                            disabled={publicFetchLoading}
+                            onClick={() => void handleFetchPublicUrl()}
+                            className="inline-flex shrink-0 items-center justify-center gap-1 rounded-md border border-sysu-600/35 bg-white px-3 py-1.5 text-xs font-semibold text-sysu-700 hover:bg-sysu-50 disabled:cursor-not-allowed disabled:opacity-50"
+                          >
+                            {publicFetchLoading ? (
+                              <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                            ) : (
+                              <Globe className="h-3.5 w-3.5" />
+                            )}
+                            提取正文
+                          </button>
+                        </div>
+
+                        {publicFetchError && (
+                          <div className="flex items-start gap-1.5 rounded-md border border-rose-200 bg-rose-50 px-2.5 py-1.5 text-[11px] text-rose-800">
+                            <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-rose-600" />
+                            <span>{publicFetchError}</span>
+                          </div>
+                        )}
+
+                        {publicFetchResult && publicFetchResult.status !== "OK" && (
+                          <div
+                            className={`space-y-1.5 rounded-md border px-2.5 py-2 text-[11px] ${
+                              publicFetchResult.status === "AUTH_REQUIRED"
+                                ? "border-amber-300 bg-amber-50/85 text-amber-950"
+                                : "border-rose-200 bg-rose-50/85 text-rose-900"
+                            }`}
+                          >
+                            <div className="flex items-start gap-1.5">
+                              <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+                              <span className="leading-relaxed">{publicFetchResult.message}</span>
+                            </div>
+                            {publicFetchResult.status === "AUTH_REQUIRED" && (
+                              <button
+                                type="button"
+                                disabled={jwxtActionLoading || isJwxtActive}
+                                onClick={() =>
+                                  void handleStartJwxtSession(
+                                    publicFetchResult.source_url || publicUrlInput.trim()
+                                  )
+                                }
+                                className="inline-flex items-center gap-1 rounded-md bg-slate-800 px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-slate-900 disabled:opacity-50"
+                              >
+                                <ExternalLink className="h-3 w-3" />
+                                改用上方教务弹窗自登录拉取
+                              </button>
+                            )}
+                          </div>
+                        )}
+
+                        {publicFetchResult && publicFetchResult.status === "OK" && (
+                          <div className="space-y-1 rounded-md border border-emerald-200 bg-emerald-50/85 px-2.5 py-1.5 text-[11px] text-emerald-900">
+                            <div className="flex items-start gap-1.5">
+                              <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-600" />
+                              <span>
+                                已提取「{publicFetchResult.title || "公开通知"}」并回填至下方原文框，可直接点击「执行实时 AI 结构化解析」。
+                              </span>
+                            </div>
+                            {publicFetchResult.warnings.length > 0 && (
+                              <ul className="list-disc space-y-0.5 pl-5 text-[10px] text-emerald-800">
+                                {publicFetchResult.warnings.map((w, idx) => (
+                                  <li key={idx}>{w}</li>
+                                ))}
+                              </ul>
+                            )}
+                          </div>
+                        )}
+                      </div>
+                    )}
+                  </div>
                 </div>
               )}
             </div>
