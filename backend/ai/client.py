@@ -84,11 +84,6 @@ class VisionNotSupportedError(AIClientError):
     """Raised when the configured model/endpoint does not support image_url vision inputs."""
 
 
-# Backward-compatible exception aliases
-NoAPIKeyError = AIUnavailableError
-LLMClientError = AIClientError
-
-
 @dataclass
 class ChatJSONResult:
     """Structured return object for DeepSeekClient.chat_json().
@@ -806,7 +801,3 @@ class DeepSeekClient:
         if not isinstance(content, str):
             return ""
         return content.strip()
-
-
-# Backward-compatible class alias
-LLMClient = DeepSeekClient

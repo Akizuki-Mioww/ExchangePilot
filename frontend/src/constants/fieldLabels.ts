@@ -167,8 +167,6 @@ export interface StructuredFieldSummary {
   headline: string;
   subline?: string;
   kind: StructuredSummaryKind;
-  /** Backward-compatible flag: true only when kind === "missing". */
-  isMissing?: boolean;
 }
 
 function collectNonMissingQuotes(
@@ -297,7 +295,6 @@ export function getStructuredFieldSummary(
         kind: "explicit",
         headline: `最低 GPA：${gpa.min_gpa}${scaleStr}`,
         subline: gpa.scale_label && gpa.scale == null ? `分制标注：${gpa.scale_label}` : undefined,
-        isMissing: false,
       };
     }
 
@@ -307,7 +304,6 @@ export function getStructuredFieldSummary(
         kind: "qualitative",
         headline: "无硬性 GPA 数值线 · 按定性条件自查（择优评审）",
         subline: `自查要点：${qualitativeGpa}`,
-        isMissing: false,
       };
     }
 
@@ -317,7 +313,6 @@ export function getStructuredFieldSummary(
       subline:
         project?.missing_reasons?.gpa_requirement ||
         "建议联系学院外事秘书或查阅合作院校最新官方简章确认。",
-      isMissing: true,
     };
   }
 
@@ -331,14 +326,12 @@ export function getStructuredFieldSummary(
           kind: "qualitative",
           headline: "适用对象需结合原文条件自查",
           subline: `自查要点：${quotes.join("；")}`,
-          isMissing: false,
         };
       }
       return {
         kind: "missing",
         headline: "原文未明确说明适用学院、专业或年级",
         subline: "建议向学院外事秘书确认本院/本年级是否可申报。",
-        isMissing: true,
       };
     }
     const parts: string[] = [];
@@ -358,7 +351,6 @@ export function getStructuredFieldSummary(
     return {
       kind: "explicit",
       headline: parts.join(" · "),
-      isMissing: false,
     };
   }
 
@@ -383,7 +375,6 @@ export function getStructuredFieldSummary(
           kind: "qualitative",
           headline: "无明确考试分数线 · 按定性能力自查",
           subline: `自查要点：${qualitativeLang}`,
-          isMissing: false,
         };
       }
       return {
@@ -392,7 +383,6 @@ export function getStructuredFieldSummary(
         subline:
           project?.missing_reasons?.language_requirements ||
           "建议联系学院外事秘书或查阅合作院校最新官方简章确认。",
-        isMissing: true,
       };
     }
 
@@ -415,7 +405,6 @@ export function getStructuredFieldSummary(
             headline: `${examCn} ${subCn}单项 ≥ ${val}`,
             subline:
               matched[0].min_total != null ? `对应总分要求：≥ ${matched[0].min_total}` : undefined,
-            isMissing: false,
           };
         }
       }
@@ -430,14 +419,12 @@ export function getStructuredFieldSummary(
                 .map(formatLanguageOptionSummary)
                 .join(" ｜ ")}`
             : undefined,
-        isMissing: false,
       };
     }
 
     return {
       kind: "explicit",
       headline: explicitReqs.map(formatLanguageOptionSummary).join(" ｜ 或 "),
-      isMissing: false,
     };
   }
 
@@ -449,14 +436,12 @@ export function getStructuredFieldSummary(
       return {
         kind: "missing",
         headline: `网申截止：原文未提及（当前状态：${project.application_status}）`,
-        isMissing: true,
       };
     }
     return {
       kind: "explicit",
       headline: `网申截止：${project.application_deadline}`,
       subline: `申请状态：${project.application_status}`,
-      isMissing: false,
     };
   }
 
@@ -466,14 +451,12 @@ export function getStructuredFieldSummary(
         kind: "missing",
         headline: "语言截止：原文未单独提及",
         subline: `是否允许补交语言：${project.allow_late_language}`,
-        isMissing: true,
       };
     }
     return {
       kind: "explicit",
       headline: `语言成绩截止：${project.language_deadline}`,
       subline: `是否允许补交语言：${project.allow_late_language}`,
-      isMissing: false,
     };
   }
 
@@ -489,7 +472,6 @@ export function getStructuredFieldSummary(
           : val === "未知"
             ? "通知未写明是否允许补交，建议向教务部/学院确认"
             : undefined,
-      isMissing: val === "未知",
     };
   }
 
@@ -503,20 +485,17 @@ export function getStructuredFieldSummary(
           kind: "qualitative",
           headline: `交换周期：${rawPeriod}（未注明具体起止月份）`,
           subline: `对应学期批次：${project.academic_term}，具体月份请以接收校行前通知为准`,
-          isMissing: false,
         };
       }
       return {
         kind: "missing",
         headline: `交换周期：原文未提及起止年月（批次：${project.academic_term}）`,
-        isMissing: true,
       };
     }
     return {
       kind: "explicit",
       headline: `交换周期：${ep.start_ym ?? "未知"} 至 ${ep.end_ym ?? "未知"}`,
       subline: `对应学期批次：${project.academic_term}`,
-      isMissing: false,
     };
   }
 
@@ -527,13 +506,11 @@ export function getStructuredFieldSummary(
       return {
         kind: "missing",
         headline: "申请材料清单：原文未具体列明",
-        isMissing: true,
       };
     }
     return {
       kind: "explicit",
       headline: `需提交 ${docs.length} 项材料：${docs.join("、")}`,
-      isMissing: false,
     };
   }
 
@@ -547,7 +524,6 @@ export function getStructuredFieldSummary(
           : project.is_historical_batch === "否"
             ? `当期批次（${project.academic_term}）`
             : `批次归属未知（${project.academic_term}，待人工核实）`,
-      isMissing: project.is_historical_batch === "未知",
     };
   }
 
@@ -555,7 +531,6 @@ export function getStructuredFieldSummary(
     return {
       kind: "explicit",
       headline: `申请开放状态：${project.application_status}`,
-      isMissing: false,
     };
   }
 
@@ -563,7 +538,6 @@ export function getStructuredFieldSummary(
     return {
       kind: "qualitative",
       headline: project.conflict_note,
-      isMissing: false,
     };
   }
 

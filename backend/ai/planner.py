@@ -195,10 +195,6 @@ def sanitize_no_guarantee_claims(text: str) -> str:
     return sanitized
 
 
-# Backward-compatible internal alias
-_sanitize_no_guarantee_claims = sanitize_no_guarantee_claims
-
-
 def build_personalized_combo_hints(
     profile: StudentProfile,
     eval_resp: CheckEligibilityResponse,
@@ -784,8 +780,8 @@ def generate_plan(
             parsed_inferences.append(
                 PlanItem(
                     item_id=str(entry.get("item_id") or f"ai-inf-{idx}"),
-                    title=_sanitize_no_guarantee_claims(str(entry["title"]).strip()),
-                    detail=_sanitize_no_guarantee_claims(str(entry.get("detail") or "").strip()),
+                    title=sanitize_no_guarantee_claims(str(entry["title"]).strip()),
+                    detail=sanitize_no_guarantee_claims(str(entry.get("detail") or "").strip()),
                     project_id=safe_pid,
                     suggested_due_date=safe_due,
                     priority=safe_priority,
@@ -820,7 +816,7 @@ def generate_plan(
                 continue
             pid = entry.get("project_id")
             safe_pid = str(pid) if pid and str(pid) in valid_project_ids else None
-            detail_str = _sanitize_no_guarantee_claims(str(entry["detail"]).strip())
+            detail_str = sanitize_no_guarantee_claims(str(entry["detail"]).strip())
             if not detail_str or (safe_pid, detail_str) in existing_verify_keys:
                 continue
             # Skip near-duplicates already covered by deterministic items_to_verify
@@ -848,7 +844,7 @@ def generate_plan(
                 )
             )
 
-    overview = _sanitize_no_guarantee_claims(
+    overview = sanitize_no_guarantee_claims(
         str(llm_out.get("overview") or "已结合确定性核验与排期结果生成个性化申请规划（仅供决策辅助）。").strip()
     )
 

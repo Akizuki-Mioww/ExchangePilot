@@ -131,28 +131,9 @@ class ParsedDocument:
     error_message: str | None = None
 
     @property
-    def text(self) -> str:
-        """Backward-compatible alias for tagged_text."""
-        return self.tagged_text
-
-    @property
     def plain_text(self) -> str:
         """All block contents concatenated without location tags."""
         return "\n".join(block.text for block in self.blocks)
-
-    @property
-    def file_name(self) -> str:
-        """Backward-compatible alias for filename."""
-        return self.filename
-
-    @property
-    def file_type(self) -> str:
-        """Backward-compatible alias for doc_type."""
-        return self.doc_type
-
-
-# Backward-compatible type alias
-DocumentParseResult = ParsedDocument
 
 
 def _count_effective_chars(blocks: list[DocumentBlock]) -> int:
@@ -429,15 +410,6 @@ def parse_document(
         is_likely_relevant=False,
         error_message=f"不支持的文件格式：{suffix}",
     )
-
-
-def parse_document_bytes(
-    file_name: str,
-    content: bytes,
-    ai_client: Any | None = None,
-) -> ParsedDocument:
-    """Backward-compatible wrapper around parse_document(file_bytes, filename, ai_client)."""
-    return parse_document(content, file_name, ai_client=ai_client)
 
 
 def _rect_overlap_ratio(
