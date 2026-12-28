@@ -3,78 +3,82 @@
   "is_live_ai": false,
   "is_cached_sample": true,
   "source_label": "预存样例解析结果（演示样例，非实时 AI 抽取）",
-  "message": "已加载明确标注的预存样例解析结果（爱丁堡大学 2026 秋演示通知）。请人工复核高亮的不确定项与冲突说明后，再决定是否加入本次会话比对（不会写入公共项目库）。",
+  "message": "已加载明确标注的预存样例解析结果（香港大学 2027 秋演示通知，摘自教务部 2026-12-25 启事）。请人工复核高亮的 GPA 分制未明、TOEFL 新旧标准与附件2法经学院差异条款后，再决定是否加入本次会话比对（不会写入公共项目库）。",
   "file_name": "sample_notice.txt",
-  "extracted_text_preview": "【演示样例通知 · 非最终官方核验库】关于选拔 2026 年秋季学期赴英国爱丁堡大学校级交换生的通知：面向全校大二、大三本科生，GPA 不低于 3.2/4.0，雅思总分 6.5（单项 5.5），网申截止 2026-03-20，不接受补交语言成绩……",
+  "extracted_text_preview": "【演示样例通知 · 摘自中山大学教务部 2026-12-25 公开启事，非公共核验库】关于选派本科生赴香港大学交流学习的启事：2027年秋季学期（2027年9月-2027年12月），面向2025级、2026级不限专业，平均绩点3.0或以上（未写明分制），TOEFL 95（写/口25；2026-01-21起新制5.0/写口5.0）或IELTS 6.5（至2027年9月有效），2027-01-25截止……",
+  "needs_manual_review": true,
   "draft_project": {
-    "project_id": "SESSION-DEMO-EDIN-2026F",
-    "university": "爱丁堡大学（演示样例）",
-    "project_name": "爱丁堡大学 2026 秋季校级交换项目（预存样例解析）",
-    "country_region": "英国",
+    "project_id": "SESSION-DEMO-HKU-2027F",
+    "university": "香港大学（演示样例）",
+    "project_name": "香港大学 2027 秋季校级交换项目（预存样例解析）",
+    "country_region": "中国香港",
     "project_type": "校级",
-    "academic_term": "2026秋",
+    "academic_term": "2027秋",
     "eligible_students": {
       "all_colleges": true,
       "colleges": [],
       "majors": [],
-      "grades": ["大二", "大三"],
-      "raw_text": "全校全日制在读二、三年级本科生（含岭南学院等各专业学院）"
+      "grades": ["2025级", "2026级"],
+      "raw_text": "选派年级：2025级，2026级；选派专业：不限。（因香港大学李嘉诚医学院不接受交换生，医学院申请同学仅可申请理学院等其他院系进行交换。）"
     },
     "gpa_requirement": {
-      "min_gpa": 3.2,
-      "scale": 4.0,
-      "scale_label": "4.0分制",
-      "raw_text": "累计平均学分绩点（GPA）不低于 3.2/4.0"
+      "min_gpa": 3.0,
+      "scale": null,
+      "scale_label": null,
+      "raw_text": "平均绩点3.0或以上。（如有意向交换至香港大学法学院或经济学院，具体要求见附件2）"
     },
     "language_requirements": [
       {
         "test_type": "IELTS",
         "min_total": 6.5,
-        "min_subscores": {
-          "listening": 5.5,
-          "reading": 5.5,
-          "writing": 5.5,
-          "speaking": 5.5
-        },
-        "raw_text": "雅思总分不低于 6.5，各单项不低于 5.5（附件备注商学院课程可能要求单项 6.0，待核实）"
+        "min_subscores": {},
+        "raw_text": "IELTS-6.5分及以上（距离2027年9月仍在2年有效期内）。（如有意向交换至香港大学法学院或经济学院，具体要求见附件2）"
       },
       {
         "test_type": "TOEFL",
-        "min_total": 92.0,
+        "min_total": 95.0,
         "min_subscores": {
-          "listening": 20.0,
-          "reading": 20.0,
-          "writing": 20.0,
-          "speaking": 20.0
+          "writing": 25.0,
+          "speaking": 25.0
         },
-        "raw_text": "托福 iBT 总分不低于 92，各单项不低于 20"
+        "raw_text": "TOEFL成绩须达到95分及以上（2026年1月21日及之后参加的考试：总分5.0及以上，写作和口语单项均不低于5.0；2026年1月21日之前参加的考试：总分95及以上，写作和口语单项均不低于25，均须在同一次考试中取得）"
       }
     ],
-    "application_deadline": "2026-03-20",
-    "language_deadline": "2026-03-20",
+    "application_deadline": "2027-01-25",
+    "language_deadline": null,
     "required_documents": [
-      "中英文官方成绩单",
-      "有效雅思/托福成绩单",
-      "个人英文陈述（Personal Statement）",
-      "院系推荐表"
+      "申请表（附件1，需所在学院审核盖章）",
+      "成绩单（中英文版本）",
+      "英语水平证明",
+      "课程计划",
+      "个人陈述"
     ],
-    "source_url": "https://jwb.sysu.edu.cn/demo-fixture/2026f-edinburgh-sample",
+    "source_url": "https://jwxt.sysu.edu.cn/demo-fixture/2027f-hku-sample",
     "application_status": "开放",
-    "allow_late_language": "否",
+    "allow_late_language": "未知",
     "exchange_period": {
-      "start_ym": "2026-09",
-      "end_ym": "2026-12",
-      "raw_text": "2026年9月至2026年12月（2026年秋季一学期）"
+      "start_ym": "2027-09",
+      "end_ym": "2027-12",
+      "raw_text": "2027年秋季学期（2027年9月-2027年12月）"
     },
     "is_historical_batch": "否",
-    "conflict_note": "存在条款补充/潜在冲突：正文规定雅思各单项不低于 5.5，但附件《一览表》第 7 行备注选修商学院课程者外方可能要求单项不低于 6.0，两条证据已并列保留，请人工复核选课范围。",
+    "conflict_note": "存在多处待复核分制与附件差异条款：① 正文要求平均绩点 3.0 或以上但未注明分制（4.0/5.0），已触发分制保护；② 意向申请香港大学法学院或经济学院者须另核附件2《香港大学交流项目概要（2027-2028学年）.pdf》具体绩点与语言门槛；③ 香港大学李嘉诚医学院不接受交换生，医学院同学仅可申请理学院等其他院系；④ TOEFL 区分 2026-01-21 前后新旧两套评分标准（旧制 95/写口 25；新制 5.0/写口 5.0），请按实际考试日期人工核对。",
     "evidence": {
       "eligible_students": [
         {
-          "quote": "面向全校全日制在读二、三年级本科生（含岭南学院等各专业学院），政治思想表现良好。",
-          "location": "正文第1部分第1条",
-          "source_url": "https://jwb.sysu.edu.cn/demo-fixture/2026f-edinburgh-sample",
-          "notice_version": "预存样例通知 v1.0",
+          "quote": "选派年级：2025级，2026级；选派专业：不限。",
+          "location": "正文第二部分第（一）条",
+          "source_url": "https://jwxt.sysu.edu.cn/demo-fixture/2027f-hku-sample",
+          "notice_version": "教务部 2026-12-25 启事（预存样例 v2.0）",
+          "is_missing": false,
+          "missing_reason": null,
+          "conflict_flag": false
+        },
+        {
+          "quote": "因香港大学李嘉诚医学院不接受交换生，医学院申请同学仅可申请理学院等其他院系进行交换。",
+          "location": "正文第二部分第（三）条备注",
+          "source_url": "https://jwxt.sysu.edu.cn/demo-fixture/2027f-hku-sample",
+          "notice_version": "教务部 2026-12-25 启事（预存样例 v2.0）",
           "is_missing": false,
           "missing_reason": null,
           "conflict_flag": false
@@ -82,30 +86,39 @@
       ],
       "gpa_requirement": [
         {
-          "quote": "学业要求：累计平均学分绩点（GPA）不低于 3.2/4.0，无未通过必修课程记录。",
-          "location": "正文第1部分第2条",
-          "source_url": "https://jwb.sysu.edu.cn/demo-fixture/2026f-edinburgh-sample",
-          "notice_version": "预存样例通知 v1.0",
-          "is_missing": false,
-          "missing_reason": null,
-          "conflict_flag": false
-        }
-      ],
-      "language_requirements.ielts": [
-        {
-          "quote": "雅思（学术类）总分不低于 6.5，且听说读写各单项不低于 5.5（或托福 iBT 总分不低于 92，各单项不低于 20）。",
-          "location": "正文第1部分第3条",
-          "source_url": "https://jwb.sysu.edu.cn/demo-fixture/2026f-edinburgh-sample",
-          "notice_version": "预存样例通知 v1.0（正文）",
+          "quote": "学习成绩优良，重考或重修后无不及格成绩，具有较强的学习能力、实践能力和创新能力，平均绩点3.0或以上。",
+          "location": "正文第二部分第（三）条",
+          "source_url": "https://jwxt.sysu.edu.cn/demo-fixture/2027f-hku-sample",
+          "notice_version": "教务部 2026-12-25 启事（正文主门槛）",
           "is_missing": false,
           "missing_reason": null,
           "conflict_flag": true
         },
         {
-          "quote": "选修商学院（Business School）课程者，外方可能额外要求雅思单项不低于 6.0，请申报前自行核查外方官网最新课程门槛。",
-          "location": "附件《2026秋校级交换院校一览表》第7行备注",
-          "source_url": "https://jwb.sysu.edu.cn/demo-fixture/2026f-edinburgh-sample",
-          "notice_version": "预存样例通知 v1.0（附件一览表）",
+          "quote": "（如有意向交换至香港大学法学院或经济学院，具体要求见附件2，因香港大学李嘉诚医学院不接受交换生，医学院申请同学仅可申请理学院等其他院系进行交换。）",
+          "location": "正文第二部分第（三）条（指引附件2）",
+          "source_url": "https://jwxt.sysu.edu.cn/demo-fixture/2027f-hku-sample",
+          "notice_version": "教务部 2026-12-25 启事（附件2补充条款）",
+          "is_missing": false,
+          "missing_reason": null,
+          "conflict_flag": true
+        }
+      ],
+      "language_requirements.ielts": [
+        {
+          "quote": "TOEFL成绩须达到95分及以上（2026年1月21日及之后参加的考试：总分5.0及以上，写作和口语单项均不低于5.0；2026年1月21日之前参加的考试：总分95及以上，写作和口语单项均不低于25，均须在同一次考试中取得）或IELTS-6.5分及以上（距离2027年9月仍在2年有效期内）。",
+          "location": "正文第二部分第（五）条",
+          "source_url": "https://jwxt.sysu.edu.cn/demo-fixture/2027f-hku-sample",
+          "notice_version": "教务部 2026-12-25 启事（正文主门槛）",
+          "is_missing": false,
+          "missing_reason": null,
+          "conflict_flag": true
+        },
+        {
+          "quote": "（如有意向交换至香港大学法学院或经济学院，具体要求见附件2）",
+          "location": "正文第二部分第（五）条（指引附件2《香港大学交流项目概要》）",
+          "source_url": "https://jwxt.sysu.edu.cn/demo-fixture/2027f-hku-sample",
+          "notice_version": "教务部 2026-12-25 启事（附件2补充条款）",
           "is_missing": false,
           "missing_reason": null,
           "conflict_flag": true
@@ -113,10 +126,10 @@
       ],
       "application_deadline": [
         {
-          "quote": "校内网申截止时间为 2026 年 3 月 20 日 17:00。",
-          "location": "正文第3部分第1条",
-          "source_url": "https://jwb.sysu.edu.cn/demo-fixture/2026f-edinburgh-sample",
-          "notice_version": "预存样例通知 v1.0",
+          "quote": "2027年1月25日前，符合条件的学生填写申请表（附件1）、成绩单（中英文版本）、英语水平证明、课程计划、个人陈述",
+          "location": "正文第三部分第（一）条",
+          "source_url": "https://jwxt.sysu.edu.cn/demo-fixture/2027f-hku-sample",
+          "notice_version": "教务部 2026-12-25 启事（预存样例 v2.0）",
           "is_missing": false,
           "missing_reason": null,
           "conflict_flag": false
@@ -124,28 +137,42 @@
       ],
       "allow_late_language": [
         {
-          "quote": "报名时须同时提交有效语言成绩单，原则上不接受截止后补交语言成绩。",
-          "location": "正文第3部分第1条",
-          "source_url": "https://jwb.sysu.edu.cn/demo-fixture/2026f-edinburgh-sample",
-          "notice_version": "预存样例通知 v1.0",
-          "is_missing": false,
-          "missing_reason": null,
+          "quote": null,
+          "location": "正文第三部分第（一）条未见补交条款",
+          "source_url": "https://jwxt.sysu.edu.cn/demo-fixture/2027f-hku-sample",
+          "notice_version": "教务部 2026-12-25 启事（预存样例 v2.0）",
+          "is_missing": true,
+          "missing_reason": "原文未提及是否允许截止后补交语言成绩",
+          "conflict_flag": false
+        }
+      ],
+      "language_deadline": [
+        {
+          "quote": null,
+          "location": "正文第三部分第（一）条未见单独语言截止日期",
+          "source_url": "https://jwxt.sysu.edu.cn/demo-fixture/2027f-hku-sample",
+          "notice_version": "教务部 2026-12-25 启事（预存样例 v2.0）",
+          "is_missing": true,
+          "missing_reason": "原文未提及语言成绩单独补交截止日期",
           "conflict_flag": false
         }
       ],
       "exchange_period": [
         {
-          "quote": "交换学习期限为 2026 年 9 月至 2026 年 12 月（2026 年秋季一学期）。",
-          "location": "正文第2部分",
-          "source_url": "https://jwb.sysu.edu.cn/demo-fixture/2026f-edinburgh-sample",
-          "notice_version": "预存样例通知 v1.0",
+          "quote": "学习时间：2027年秋季学期（2027年9月-2027年12月）",
+          "location": "正文第一部分第（二）条",
+          "source_url": "https://jwxt.sysu.edu.cn/demo-fixture/2027f-hku-sample",
+          "notice_version": "教务部 2026-12-25 启事（预存样例 v2.0）",
           "is_missing": false,
           "missing_reason": null,
           "conflict_flag": false
         }
       ]
     },
-    "missing_reasons": {},
+    "missing_reasons": {
+      "allow_late_language": "原文未提及是否允许截止后补交语言成绩",
+      "language_deadline": "原文未提及语言成绩单独补交截止日期"
+    },
     "verification_status": "AI待复核",
     "verified_at": null,
     "is_demo_fixture": true,
@@ -153,17 +180,27 @@
   },
   "uncertain_fields": [
     {
-      "field_path": "language_requirements.ielts",
-      "reason": "正文要求雅思各单项 ≥ 5.5，但附件备注选修商学院课程可能要求单项 ≥ 6.0，已并列保留两条证据，需人工核对是否选修商科课程。",
+      "field_path": "gpa_requirement",
+      "reason": "正文要求平均绩点 3.0 或以上，但未注明分制（4.0/5.0）；且意向申请法学院或经济学院须另核附件2《香港大学交流项目概要》，需人工复核。",
       "severity": "HIGH"
     },
     {
-      "field_path": "required_documents",
-      "reason": "请确认“无未通过必修课程记录”是否需要教务系统额外证明。",
+      "field_path": "language_requirements.ielts",
+      "reason": "正文规定 IELTS ≥ 6.5（距 2027 年 9 月在 2 年有效期内）或 TOEFL 新旧两套分制（2026-01-21 前 95/写口 25；起新制 5.0/写口 5.0），但法学院/经济学院额外门槛见附件2，已并列保留双证据待人工确认。",
+      "severity": "HIGH"
+    },
+    {
+      "field_path": "eligible_students",
+      "reason": "香港大学李嘉诚医学院不接受交换生，医学院申请同学仅可申请理学院等其他院系进行交换，跨院选课范围需人工核实。",
+      "severity": "MEDIUM"
+    },
+    {
+      "field_path": "allow_late_language",
+      "reason": "原文未提及 2027-01-25 网申截止后是否允许补交语言成绩，已保守标为“未知”。",
       "severity": "MEDIUM"
     }
   ],
   "warnings": [
-    "本结果为明确标注的预存样例解析结果，仅用于无 API Key / 离线演示；复核确认后仅加入本次会话比对，不会写入公共数据库。"
+    "本结果为明确标注的预存样例解析结果（摘自教务部 2026-12-25 香港大学启事），仅用于无 API Key / 离线演示；复核确认后仅加入本次会话比对，不会写入公共数据库。"
   ]
 }

@@ -139,7 +139,7 @@ def test_parse_notice_no_key_and_cached_sample_and_irrelevant_file(client: TestC
     sample_data = sample_resp.json()
     assert sample_data["mode"] == "CACHED_SAMPLE"
     assert sample_data["is_cached_sample"] is True
-    assert sample_data["draft_project"]["project_id"] == "SESSION-DEMO-EDIN-2026F"
+    assert sample_data["draft_project"]["project_id"] == "SESSION-DEMO-HKU-2027F"
     assert len(sample_data["uncertain_fields"]) >= 1
 
     # 3. Uploading an irrelevant file reports DOCUMENT_ERROR

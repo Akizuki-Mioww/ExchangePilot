@@ -98,10 +98,10 @@ export const DEMO_PROFILE_PRESETS: readonly DemoProfilePreset[] = [
       language_scores: [
         {
           test_type: "IELTS",
-          total_score: 6.5,
+          total_score: 6.0,
           subscores: {
-            listening: 6.5,
-            reading: 6.5,
+            listening: 6.0,
+            reading: 6.0,
             writing: 6.0,
             speaking: 6.0,
           },
@@ -129,11 +129,11 @@ export const DEMO_PROFILE_PRESETS: readonly DemoProfilePreset[] = [
   },
   {
     id: "lingnan-2025-sophomore",
-    label: "岭南学院 2025 级大二",
-    shortLabel: "岭南 2025 级大二",
-    badge: "新通知引导",
+    label: "岭南学院 2025 级大二（香港大学 2027 秋演示）",
+    shortLabel: "岭南 2025 级大二（2027秋）",
+    badge: "新通知演示",
     description:
-      "当前既有 20 条核验库暂未覆盖 2025 级批次，可一键演示全「不适用」空态并引导前往视图 2 拉取或上传新通知。",
+      "匹配「香港大学 2027 秋（限 2025/2026 级）」最新教务启事样例；初始雅思 6.0（距 6.5 差 0.5），适合一键演示 What-if 提分模拟与成绩有效期预警。",
     buildProfile: (examDate, releaseDate) => ({
       college: "岭南学院",
       major: "金融学",
@@ -147,8 +147,8 @@ export const DEMO_PROFILE_PRESETS: readonly DemoProfilePreset[] = [
           total_score: 6.0,
           subscores: {
             listening: 6.0,
-            reading: 6.5,
-            writing: 5.5,
+            reading: 6.0,
+            writing: 6.0,
             speaking: 6.0,
           },
           score_valid_until: "2027-08-31",
@@ -157,22 +157,23 @@ export const DEMO_PROFILE_PRESETS: readonly DemoProfilePreset[] = [
       ],
       expected_exam_date: examDate,
       expected_score_release_date: releaseDate,
-      target_term: "2026秋",
-      preferred_regions: ["新加坡", "英国", "欧洲"],
+      target_term: "2027秋",
+      preferred_regions: ["中国香港", "新加坡", "英国", "欧洲"],
     }),
     buildDefaultWhatIf: (releaseDate) => ({
       gpa: 3.5,
       language_test_type: "IELTS",
-      language_total_score: 6.5,
+      language_total_score: 7.0,
       language_subscores: {
-        listening: 6.0,
-        reading: 6.5,
-        writing: 6.0,
-        speaking: 6.0,
+        listening: 7.0,
+        reading: 7.0,
+        writing: 6.5,
+        speaking: 6.5,
       },
       expected_score_release_date: releaseDate,
     }),
   },
 ];
 
-export const DEFAULT_DEMO_PRESET: DemoProfilePreset = DEMO_PROFILE_PRESETS[1];
+export const DEFAULT_DEMO_PRESET: DemoProfilePreset = DEMO_PROFILE_PRESETS[2];
+export const SAMPLE_BUNDLE_PRESET: DemoProfilePreset = DEMO_PROFILE_PRESETS[2];

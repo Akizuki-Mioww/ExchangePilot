@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import {
   DEFAULT_DEMO_PRESET,
   DEMO_PROFILE_PRESETS,
+  SAMPLE_BUNDLE_PRESET,
   formatLocalDateOffset,
 } from "../constants/demoProfiles";
 import {
@@ -35,7 +36,7 @@ import type {
 const DEFAULT_EXAM_DATE = formatLocalDateOffset(0);
 const DEFAULT_RELEASE_DATE = formatLocalDateOffset(14);
 
-const STORAGE_PROFILE_KEY = "exchangepilot:v1:profile";
+const STORAGE_PROFILE_KEY = "exchangepilot:v2:profile";
 const STORAGE_SESSION_PROJECTS_KEY = "exchangepilot:v1:session_projects";
 
 const INITIAL_PROFILE: StudentProfile = DEFAULT_DEMO_PRESET.buildProfile(
@@ -304,7 +305,7 @@ export function useExchangePilot() {
     setSimulation(null);
     setWhatIfOverrides(defaultWhatIf);
     await runCorePipeline(defaultProfile, filters, sessionProjects, false, defaultWhatIf);
-    showToast("已重置为默认脱敏档案（岭南学院 · 金融学）");
+    showToast("已重置为默认脱敏档案（岭南学院 2025 级大二 · 雅思 6.0）");
   }, [filters, sessionProjects, runCorePipeline, showToast]);
 
   const handleApplyEvaluation = useCallback(async () => {
@@ -362,8 +363,8 @@ export function useExchangePilot() {
     try {
       const examDate = formatLocalDateOffset(0);
       const releaseDate = formatLocalDateOffset(14);
-      const demoProfile = DEFAULT_DEMO_PRESET.buildProfile(examDate, releaseDate);
-      const demoWhatIf = DEFAULT_DEMO_PRESET.buildDefaultWhatIf(releaseDate);
+      const demoProfile = SAMPLE_BUNDLE_PRESET.buildProfile(examDate, releaseDate);
+      const demoWhatIf = SAMPLE_BUNDLE_PRESET.buildDefaultWhatIf(releaseDate);
       const [noticeFixture, cachedParse] = await Promise.all([
         fetchSampleNotice(),
         parseNotice({ useCachedSample: true }),
@@ -377,7 +378,7 @@ export function useExchangePilot() {
       setSimulation(null);
       setWhatIfOverrides(demoWhatIf);
       await runCorePipeline(demoProfile, INITIAL_FILTERS, sessionProjects, false, demoWhatIf);
-      showToast("已一键填入默认示例档案（岭南学院 · 金融学）并预载样例通知草稿");
+      showToast("已一键填入样例档案（岭南学院 2025 级大二 · 雅思 6.0）并预载香港大学 2027 秋样例通知");
     } catch (e) {
       setError(e instanceof Error ? e.message : "加载样例数据失败");
     } finally {

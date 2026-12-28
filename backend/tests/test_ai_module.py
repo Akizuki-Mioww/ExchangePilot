@@ -290,23 +290,23 @@ def test_verify_evidence_marks_real_quotes_verified_and_intercepts_fabricated_qu
     parsed_doc = parse_raw_text(notice_text, filename="sample_notice.txt")
 
     extracted = {
-        "project_id": "SESSION-TEST-EDIN",
-        "university": "爱丁堡大学",
-        "country_region": "英国",
+        "project_id": "SESSION-TEST-HKU",
+        "university": "香港大学",
+        "country_region": "中国香港",
         "project_type": "校级",
-        "academic_term": "2026秋",
+        "academic_term": "2027秋",
         "eligible_students": {
             "all_colleges": True,
             "colleges": [],
             "majors": [],
-            "grades": ["大二", "大三"],
-            "raw_text": "全校全日制在读二、三年级本科生",
+            "grades": ["2025级", "2026级"],
+            "raw_text": "选派年级：2025级，2026级；选派专业：不限。",
         },
         "gpa_requirement": {
-            "min_gpa": 3.2,
-            "scale": 4.0,
-            "scale_label": "4.0分制",
-            "raw_text": "累计平均学分绩点（GPA）不低于 3.2/4.0",
+            "min_gpa": 3.0,
+            "scale": None,
+            "scale_label": None,
+            "raw_text": "平均绩点3.0或以上",
         },
         "language_requirements": [
             {
@@ -316,21 +316,21 @@ def test_verify_evidence_marks_real_quotes_verified_and_intercepts_fabricated_qu
                 "raw_text": "雅思总分不低于 7.0",
             }
         ],
-        "application_deadline": "2026-03-20",
-        "allow_late_language": "否",
+        "application_deadline": "2027-01-25",
+        "allow_late_language": "未知",
         "evidence": {
             # Verbatim quote with minor full-width/half-width & spacing differences -> VERIFIED
             "eligible_students": [
                 {
-                    "quote": "面向全校全日制在读二、三年级本科生(含岭南学院等各专业学院),政治思想表现良好.",
-                    "location": "正文第5段",
+                    "quote": "选派年级: 2025级, 2026级; 选派专业: 不限.",
+                    "location": "正文第11段",
                     "is_missing": False,
                 }
             ],
             "gpa_requirement": [
                 {
-                    "quote": "累计平均学分绩点（GPA）不低于 3.2/4.0，无未通过必修课程记录。",
-                    "location": "正文第6段",
+                    "quote": "学习成绩优良，重考或重修后无不及格成绩，具有较强的学习能力、实践能力和创新能力，平均绩点3.0或以上。",
+                    "location": "正文第13段",
                     "is_missing": False,
                 }
             ],
@@ -338,22 +338,23 @@ def test_verify_evidence_marks_real_quotes_verified_and_intercepts_fabricated_qu
             "language_requirements.ielts": [
                 {
                     "quote": "外方强制要求雅思总分不低于 7.0，且写作必须达到 6.5 以上方可申请。",
-                    "location": "正文第7段",
+                    "location": "正文第15段",
                     "is_missing": False,
                 }
             ],
             "application_deadline": [
                 {
-                    "quote": "校内网申截止时间为 2026 年 3 月 20 日 17:00。",
-                    "location": "正文第11段",
+                    "quote": "2027年1月25日前，符合条件的学生填写申请表（附件1）、成绩单（中英文版本）、英语水平证明、课程计划、个人陈述",
+                    "location": "正文第19段",
                     "is_missing": False,
                 }
             ],
             "allow_late_language": [
                 {
-                    "quote": "报名时须同时提交有效语言成绩单，原则上不接受截止后补交语言成绩。",
-                    "location": "正文第11段",
-                    "is_missing": False,
+                    "quote": None,
+                    "location": "正文第三部分第（一）条未见补交条款",
+                    "is_missing": True,
+                    "missing_reason": "原文未提及是否允许截止后补交语言成绩",
                 }
             ],
         },
@@ -364,7 +365,7 @@ def test_verify_evidence_marks_real_quotes_verified_and_intercepts_fabricated_qu
     assert report.field_statuses["eligible_students"] == "VERIFIED"
     assert report.field_statuses["gpa_requirement"] == "VERIFIED"
     assert report.field_statuses["application_deadline"] == "VERIFIED"
-    assert report.field_statuses["allow_late_language"] == "VERIFIED"
+    assert report.field_statuses["allow_late_language"] == "MISSING_ANNOTATED"
     assert report.field_statuses["language_requirements.ielts"] == "UNVERIFIED"
 
     # Mandatory downgrade rule: unverified hard field added to uncertain_fields & needs_manual_review=True
@@ -592,53 +593,53 @@ def test_extractor_end_to_end_live_mock_runs_pydantic_and_evidence_check() -> No
         "is_valid_exchange_notice": True,
         "rejection_reason": None,
         "draft_project": {
-            "project_id": "SESSION-UPLOAD-EDIN-2026F",
-            "university": "爱丁堡大学",
-            "project_name": "爱丁堡大学 2026 秋季校级交换项目",
-            "country_region": "英国",
+            "project_id": "SESSION-UPLOAD-HKU-2027F",
+            "university": "香港大学",
+            "project_name": "香港大学 2027 秋季校级交换项目",
+            "country_region": "中国香港",
             "project_type": "校级",
-            "academic_term": "2026秋",
+            "academic_term": "2027秋",
             "eligible_students": {
                 "all_colleges": True,
                 "colleges": [],
                 "majors": [],
-                "grades": ["大二", "大三"],
-                "raw_text": "全校全日制在读二、三年级本科生",
+                "grades": ["2025级", "2026级"],
+                "raw_text": "选派年级：2025级，2026级；选派专业：不限。",
             },
             "gpa_requirement": {
-                "min_gpa": 3.2,
-                "scale": 4.0,
-                "scale_label": "4.0分制",
-                "raw_text": "累计平均学分绩点（GPA）不低于 3.2/4.0",
+                "min_gpa": 3.0,
+                "scale": None,
+                "scale_label": None,
+                "raw_text": "平均绩点3.0或以上",
             },
             "language_requirements": [
                 {
                     "test_type": "IELTS",
                     "min_total": 6.5,
-                    "min_subscores": {"listening": 5.5, "reading": 5.5, "writing": 5.5, "speaking": 5.5},
-                    "raw_text": "雅思（学术类）总分不低于 6.5，且听说读写各单项不低于 5.5",
+                    "min_subscores": {},
+                    "raw_text": "IELTS-6.5分及以上（距离2027年9月仍在2年有效期内）",
                 },
                 {
                     "test_type": "TOEFL",
-                    "min_total": 92.0,
-                    "min_subscores": {"listening": 20.0, "reading": 20.0, "writing": 20.0, "speaking": 20.0},
-                    "raw_text": "托福 iBT 总分不低于 92，各单项不低于 20",
+                    "min_total": 95.0,
+                    "min_subscores": {"writing": 25.0, "speaking": 25.0},
+                    "raw_text": "TOEFL成绩须达到95分及以上（写作和口语单项均不低于25）",
                 },
             ],
-            "application_deadline": "2026-03-20",
+            "application_deadline": "2027-01-25",
             "language_deadline": None,
-            "required_documents": ["中英文官方成绩单", "有效雅思/托福成绩单"],
+            "required_documents": ["申请表（附件1）", "成绩单（中英文版本）", "英语水平证明"],
             "source_url": None,
             "application_status": "开放",
-            "allow_late_language": "否",
-            "exchange_period": {"start_ym": "2026-09", "end_ym": "2026-12", "raw_text": "2026年9月至2026年12月"},
+            "allow_late_language": "未知",
+            "exchange_period": {"start_ym": "2027-09", "end_ym": "2027-12", "raw_text": "2027年9月-2027年12月"},
             "is_historical_batch": "否",
-            "conflict_note": "商学院选课可能额外要求雅思单项 6.0",
+            "conflict_note": "意向申请法学院或经济学院须另核附件2具体要求",
             "evidence": {
                 "eligible_students": [
                     {
-                        "quote": "面向全校全日制在读二、三年级本科生（含岭南学院等各专业学院），政治思想表现良好。",
-                        "location": "正文第6段",
+                        "quote": "选派年级：2025级，2026级；选派专业：不限。",
+                        "location": "正文第11段",
                         "is_missing": False,
                     }
                 ],
@@ -646,19 +647,19 @@ def test_extractor_end_to_end_live_mock_runs_pydantic_and_evidence_check() -> No
                     {
                         # Hallucinated quote to verify extractor downgrades it automatically!
                         "quote": "要求申请者平均绩点必须达到 3.8 以上并排名前 5%。",
-                        "location": "正文第7段",
+                        "location": "正文第13段",
                         "is_missing": False,
                     }
                 ],
                 "language_requirements.ielts": [
                     {
-                        "quote": "雅思（学术类）总分不低于 6.5，且听说读写各单项不低于 5.5（或托福 iBT 总分不低于 92，各单项不低于 20）。",
-                        "location": "正文第8段",
+                        "quote": "TOEFL成绩须达到95分及以上（2026年1月21日及之后参加的考试：总分5.0及以上，写作和口语单项均不低于5.0；2026年1月21日之前参加的考试：总分95及以上，写作和口语单项均不低于25，均须在同一次考试中取得）或IELTS-6.5分及以上（距离2027年9月仍在2年有效期内）。",
+                        "location": "正文第15段",
                         "is_missing": False,
                         "conflict_flag": True,
                     },
                     {
-                        "quote": "选修商学院（Business School）课程者，外方可能额外要求雅思单项不低于 6.0，请申报前自行核查外方官网最新课程门槛。",
+                        "quote": "（如有意向交换至香港大学法学院或经济学院，具体要求见附件2）",
                         "location": "正文第15段",
                         "is_missing": False,
                         "conflict_flag": True,
@@ -666,16 +667,17 @@ def test_extractor_end_to_end_live_mock_runs_pydantic_and_evidence_check() -> No
                 ],
                 "application_deadline": [
                     {
-                        "quote": "校内网申截止时间为 2026 年 3 月 20 日 17:00。",
-                        "location": "正文第12段",
+                        "quote": "2027年1月25日前，符合条件的学生填写申请表（附件1）、成绩单（中英文版本）、英语水平证明、课程计划、个人陈述",
+                        "location": "正文第19段",
                         "is_missing": False,
                     }
                 ],
                 "allow_late_language": [
                     {
-                        "quote": "报名时须同时提交有效语言成绩单，原则上不接受截止后补交语言成绩。",
-                        "location": "正文第12段",
-                        "is_missing": False,
+                        "quote": None,
+                        "location": "正文第19段未见补交说明",
+                        "is_missing": True,
+                        "missing_reason": "原文未提及",
                     }
                 ],
             },
@@ -691,8 +693,8 @@ def test_extractor_end_to_end_live_mock_runs_pydantic_and_evidence_check() -> No
 
     result = extract_notice_with_report(
         raw_text=notice_text,
-        source_url="https://jwb.sysu.edu.cn/test-edinburgh",
-        notice_version="2026秋 v1.0",
+        source_url="https://jwxt.sysu.edu.cn/test-hku",
+        notice_version="2027秋 v2.0",
         client=client,
     )
 
@@ -1314,20 +1316,20 @@ def test_extractor_truncation_warning_and_enum_drift_normalization() -> None:
         "rejection_reason": None,
         "draft_project": {
             "project_id": "",
-            "university": "爱丁堡大学",
+            "university": "香港大学",
             "country_region": None,  # Missing required string -> fallback "待核实" + HIGH alert
             "project_type": "校际",  # Alias -> "校级"
-            "academic_term": "2026秋",
+            "academic_term": "2027秋",
             "eligible_students": {
                 "all_colleges": True,
                 "colleges": None,
                 "majors": None,
-                "grades": "大二",  # Single string -> ["大二"]
+                "grades": "2025级",  # Single string -> ["2025级"]
             },
             "gpa_requirement": {
-                "min_gpa": "3.2",  # String float -> 3.2
-                "scale": "4.0",
-                "scale_label": "4.0分制",
+                "min_gpa": "3.0",  # String float -> 3.0
+                "scale": None,
+                "scale_label": None,
             },
             "language_requirements": [
                 {
@@ -1336,44 +1338,45 @@ def test_extractor_truncation_warning_and_enum_drift_normalization() -> None:
                     "min_subscores": {"写作": "5.5", "阅读": "待定"},
                 }
             ],
-            "application_deadline": "2026-03-20",
+            "application_deadline": "2027-01-25",
             "application_status": "报名中",  # Alias -> "开放"
             "allow_late_language": "不允许",  # Alias -> "否"
             "is_historical_batch": False,  # Bool -> "否"
             "evidence": {
                 "eligible_students": [
                     {
-                        "quote": "面向全校全日制在读二、三年级本科生（含岭南学院等各专业学院），政治思想表现良好。",
-                        "location": "正文第6段",
+                        "quote": "选派年级：2025级，2026级；选派专业：不限。",
+                        "location": "正文第11段",
                         "is_missing": False,
                     }
                 ],
                 "gpa_requirement": [
                     {
-                        "quote": "累计平均学分绩点（GPA）不低于 3.2/4.0",
-                        "location": "正文第7段",
+                        "quote": "平均绩点3.0或以上。",
+                        "location": "正文第13段",
                         "is_missing": False,
                     }
                 ],
                 "language_requirements.ielts": [
                     {
-                        "quote": "雅思（学术类）总分不低于 6.5，且听说读写各单项不低于 5.5",
-                        "location": "正文第8段",
+                        "quote": "IELTS-6.5分及以上（距离2027年9月仍在2年有效期内）。",
+                        "location": "正文第15段",
                         "is_missing": False,
                     }
                 ],
                 "application_deadline": [
                     {
-                        "quote": "校内网申截止时间为 2026 年 3 月 20 日 17:00。",
-                        "location": "正文第12段",
+                        "quote": "2027年1月25日前，符合条件的学生填写申请表（附件1）",
+                        "location": "正文第19段",
                         "is_missing": False,
                     }
                 ],
                 "allow_late_language": [
                     {
-                        "quote": "原则上不接受截止后补交语言成绩。",
-                        "location": "正文第12段",
-                        "is_missing": False,
+                        "quote": None,
+                        "location": "正文第19段未见补交说明",
+                        "is_missing": True,
+                        "missing_reason": "原文未提及",
                     }
                 ],
             },
@@ -1387,7 +1390,7 @@ def test_extractor_truncation_warning_and_enum_drift_normalization() -> None:
 
     res = extract_notice_with_report(
         raw_text=long_notice,
-        reference_date=date(2026, 3, 1),
+        reference_date=date(2026, 12, 28),
         client=ai_client,
     )
     resp = res.response
@@ -1400,7 +1403,7 @@ def test_extractor_truncation_warning_and_enum_drift_normalization() -> None:
     assert resp.draft_project.is_historical_batch.value == "否"
     assert resp.draft_project.country_region == "待核实"
     assert resp.draft_project.gpa_requirement is not None
-    assert resp.draft_project.gpa_requirement.min_gpa == 3.2
+    assert resp.draft_project.gpa_requirement.min_gpa == 3.0
     assert resp.draft_project.language_requirements is not None
     assert resp.draft_project.language_requirements[0].test_type == "IELTS"
     assert resp.draft_project.language_requirements[0].min_subscores == {"writing": 5.5}

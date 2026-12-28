@@ -75,8 +75,8 @@ def get_sample_notice() -> dict[str, str]:
     """Return built-in sample exchange notice text for View 2 one-click demo."""
     return {
         "file_name": "sample_notice.txt",
-        "source_label": "演示样例通知（非最终官方核验库）",
-        "source_url": "https://jwb.sysu.edu.cn/demo-fixture/2026f-edinburgh-sample",
-        "notice_version": "预存样例通知 v1.0",
+        "source_label": "演示样例通知（摘自中大教务部 2026-12-25 香港大学启事，非公共核验库）",
+        "source_url": "https://jwxt.sysu.edu.cn/demo-fixture/2027f-hku-sample",
+        "notice_version": "教务部 2026-12-25 启事（预存样例 v2.0）",
         "raw_text": load_sample_notice_text(),
     }

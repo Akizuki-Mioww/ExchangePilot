@@ -434,8 +434,8 @@ def build_demo_eval_cases() -> list[EvalNoticeCase]:
         else None
     )
     if gold_sample is not None:
-        # In sample_notice.txt, language_deadline is not separately mentioned (no late submission)
-        gold_sample["university"] = "爱丁堡大学"
+        # In sample_notice.txt, language_deadline is not separately mentioned
+        gold_sample["university"] = "香港大学"
         gold_sample["language_deadline"] = None
 
     blank_form_text = (
@@ -448,14 +448,14 @@ def build_demo_eval_cases() -> list[EvalNoticeCase]:
 
     return [
         EvalNoticeCase(
-            case_id="DEMO-POS-EDIN-2026F",
-            title="爱丁堡大学 2026 秋演示样例通知（正例）",
+            case_id="DEMO-POS-HKU-2027F",
+            title="香港大学 2027 秋演示样例通知（正例）",
             raw_text=load_sample_notice_text(),
-            source_url="https://jwb.sysu.edu.cn/demo-fixture/2026f-edinburgh-sample",
-            notice_version="预存样例通知 v1.0",
+            source_url="https://jwxt.sysu.edu.cn/demo-fixture/2027f-hku-sample",
+            notice_version="教务部 2026-12-25 启事（预存样例 v2.0）",
             expect_valid_notice=True,
             gold_project=gold_sample,
-            notes="包含多语种替代、不允许补交及正文/附件商学院雅思单项冲突条款。",
+            notes="摘自教务部 2026-12-25 启事：包含 2025/2026 级限定、GPA 未注明分制保护、TOEFL 新旧分制及附件2法/经学院差异条款。",
         ),
         EvalNoticeCase(
             case_id="DEMO-NEG-BLANK-FORM",
