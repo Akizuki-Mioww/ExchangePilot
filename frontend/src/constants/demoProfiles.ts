@@ -19,6 +19,36 @@ export function formatLocalDateOffset(daysOffset: number): string {
   return `${y}-${m}-${day}`;
 }
 
+const TWO_YEAR_VALID_LANGS = new Set(["IELTS", "TOEFL", "DUOLINGO", "TOPIK"]);
+
+export function hasTwoYearValidity(testType: string): boolean {
+  return TWO_YEAR_VALID_LANGS.has(testType);
+}
+
+export function addYearsToIsoDate(
+  isoDate: string | null | undefined,
+  years = 2
+): string | null {
+  if (!isoDate) return null;
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(isoDate.trim());
+  if (!match) return null;
+  const year = Number(match[1]) + years;
+  const month = Number(match[2]);
+  const day = Number(match[3]);
+  const maxDay = new Date(year, month, 0).getDate();
+  const clampedDay = Math.min(day, maxDay);
+  return `${String(year).padStart(4, "0")}-${String(month).padStart(2, "0")}-${String(
+    clampedDay
+  ).padStart(2, "0")}`;
+}
+
+export function defaultScoreValidUntil(
+  releaseDate: string | null | undefined,
+  testType: string
+): string | null {
+  return hasTwoYearValidity(testType) ? addYearsToIsoDate(releaseDate, 2) : null;
+}
+
 /**
  * Curated anonymized demo profiles designed for the 20 real verified SYSU projects
  * (12 Lingnan 2024F–2026F + 8 Tourism 2026S–2027S) without altering any official dataset.
@@ -52,7 +82,7 @@ export const DEMO_PROFILE_PRESETS: readonly DemoProfilePreset[] = [
             writing: 5.0,
             speaking: 5.5,
           },
-          score_valid_until: "2028-06-30",
+          score_valid_until: defaultScoreValidUntil(releaseDate, "IELTS"),
           is_estimated: false,
         },
         {
@@ -105,7 +135,7 @@ export const DEMO_PROFILE_PRESETS: readonly DemoProfilePreset[] = [
             writing: 6.0,
             speaking: 6.0,
           },
-          score_valid_until: "2027-08-31",
+          score_valid_until: defaultScoreValidUntil(releaseDate, "IELTS"),
           is_estimated: false,
         },
       ],
@@ -133,7 +163,7 @@ export const DEMO_PROFILE_PRESETS: readonly DemoProfilePreset[] = [
     shortLabel: "岭南 2025 级大二（2027秋）",
     badge: "新通知演示",
     description:
-      "匹配「香港大学 2027 秋（限 2025/2026 级）」最新教务启事样例；初始雅思 6.0（距 6.5 差 0.5），适合一键演示 What-if 提分模拟与成绩有效期预警。",
+      "匹配「香港大学 2027 秋（限 2025/2026 级）」最新教务启事样例；初始雅思 6.0（距 6.5 差 0.5），适合一键演示 What-if 提分模拟与出分排期核验。",
     buildProfile: (examDate, releaseDate) => ({
       college: "岭南学院",
       major: "金融学",
@@ -151,7 +181,7 @@ export const DEMO_PROFILE_PRESETS: readonly DemoProfilePreset[] = [
             writing: 6.0,
             speaking: 6.0,
           },
-          score_valid_until: "2027-08-31",
+          score_valid_until: defaultScoreValidUntil(releaseDate, "IELTS"),
           is_estimated: false,
         },
       ],

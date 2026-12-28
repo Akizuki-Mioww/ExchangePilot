@@ -36,7 +36,7 @@ import type {
 const DEFAULT_EXAM_DATE = formatLocalDateOffset(0);
 const DEFAULT_RELEASE_DATE = formatLocalDateOffset(14);
 
-const STORAGE_PROFILE_KEY = "exchangepilot:v2:profile";
+const STORAGE_PROFILE_KEY = "exchangepilot:v3:profile";
 const STORAGE_SESSION_PROJECTS_KEY = "exchangepilot:v1:session_projects";
 
 const INITIAL_PROFILE: StudentProfile = DEFAULT_DEMO_PRESET.buildProfile(

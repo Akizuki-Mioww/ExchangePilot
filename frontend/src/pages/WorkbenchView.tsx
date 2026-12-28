@@ -26,7 +26,12 @@ import {
 } from "../components/ProjectCompareModal";
 import { SampleQuickBar } from "../components/SampleQuickBar";
 import { EligibilityBadge } from "../components/StatusBadge";
-import { DEMO_PROFILE_PRESETS } from "../constants/demoProfiles";
+import {
+  DEMO_PROFILE_PRESETS,
+  addYearsToIsoDate,
+  defaultScoreValidUntil,
+  hasTwoYearValidity,
+} from "../constants/demoProfiles";
 import {
   LANG_LEVEL_OPTIONS,
   LANG_OPTIONS,
@@ -316,7 +321,10 @@ export function WorkbenchView({
           test_type: "TOEFL",
           total_score: null,
           subscores: {},
-          score_valid_until: null,
+          score_valid_until: defaultScoreValidUntil(
+            profile.expected_score_release_date,
+            "TOEFL"
+          ),
           is_estimated: false,
         },
       ],
@@ -849,9 +857,23 @@ export function WorkbenchView({
                 <input
                   type="date"
                   value={profile.expected_score_release_date ?? ""}
-                  onChange={(e) =>
-                    setProfile({ ...profile, expected_score_release_date: e.target.value || null })
-                  }
+                  onChange={(e) => {
+                    const nextRelease = e.target.value || null;
+                    const prevDefault = addYearsToIsoDate(profile.expected_score_release_date, 2);
+                    const nextDefault = addYearsToIsoDate(nextRelease, 2);
+                    const nextScores = profile.language_scores.map((item) => {
+                      if (!hasTwoYearValidity(item.test_type)) return item;
+                      if (!item.score_valid_until || item.score_valid_until === prevDefault) {
+                        return { ...item, score_valid_until: nextDefault };
+                      }
+                      return item;
+                    });
+                    setProfile({
+                      ...profile,
+                      expected_score_release_date: nextRelease,
+                      language_scores: nextScores,
+                    });
+                  }}
                   className="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 focus:border-sysu-600 focus:outline-none"
                 />
               </div>
@@ -880,12 +902,25 @@ export function WorkbenchView({
                           onChange={(e) => {
                             const nextType = e.target.value;
                             const nextLevelOpts = LANG_LEVEL_OPTIONS[nextType];
+                            const prevAutoValid = defaultScoreValidUntil(
+                              profile.expected_score_release_date,
+                              lang.test_type
+                            );
+                            const nextAutoValid = defaultScoreValidUntil(
+                              profile.expected_score_release_date,
+                              nextType
+                            );
+                            const nextValidUntil =
+                              !lang.score_valid_until || lang.score_valid_until === prevAutoValid
+                                ? nextAutoValid
+                                : lang.score_valid_until;
                             if (nextLevelOpts) {
                               updateScore(index, {
                                 test_type: nextType,
                                 total_score: null,
                                 level: nextLevelOpts[1]?.value ?? nextLevelOpts[0]?.value ?? null,
                                 subscores: {},
+                                score_valid_until: nextValidUntil,
                               });
                             } else {
                               updateScore(index, {
@@ -893,6 +928,7 @@ export function WorkbenchView({
                                 level: null,
                                 subscores:
                                   nextType === "IELTS" || nextType === "TOEFL" ? lang.subscores : {},
+                                score_valid_until: nextValidUntil,
                               });
                             }
                           }}
@@ -977,6 +1013,7 @@ export function WorkbenchView({
                           </label>
                           <input
                             type="date"
+                            title="默认按预计出分日后两年自动计算，可手动修改"
                             value={lang.score_valid_until ?? ""}
                             onChange={(e) =>
                               updateScore(index, { score_valid_until: e.target.value || null })
